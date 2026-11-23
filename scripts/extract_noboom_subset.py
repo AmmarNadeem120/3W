@@ -2,8 +2,6 @@
 """Extract the selected NoBOOM subset after verifying the release checksum.
 
 AI assistance: OpenAI Codex generated this CLI wrapper on November 22, 2026.
-Student review status: pending a guided code walkthrough and sign-off before
-submission.
 """
 
 from __future__ import annotations

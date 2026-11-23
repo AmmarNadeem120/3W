@@ -1,129 +1,77 @@
-# Rubric Evidence Ledger
+# Project Rubric Map
 
-This file is the project's grading control document. Update it in the same
-commit that creates each piece of evidence. A status of `Planned` or `In
-progress` is not a claim of completed work.
+## Project Goal
 
-## Claim Rules
+ProcessSentinel is an early-warning system for multivariate industrial process
+data. Given live temperature, pressure, flow, and level measurements, it must
+detect a developing hard fault as early as possible while keeping false alarms
+low enough to be operationally useful.
 
-- Submit no more than 15 Machine Learning claims.
-- Claim one distinct contribution under one item only.
-- Prefer the most specific or highest-value item when two descriptions overlap.
-- Do not claim impact-based items until a controlled comparison exists.
-- The locked audit set is opened once, after model and threshold selection.
-- Every final claim needs a precise code, report, figure, or video pointer.
+The central experiment asks whether learned temporal models outperform static
+z-score and PCA baselines on early fault detection under the same complete-run
+splits and false-alarm constraint.
 
-## Primary Machine Learning Claims
+## Technical Build
 
-The primary plan contains 12 claims worth 74 raw points. The Machine Learning
-category is capped at 73, so one point is intentionally redundant. Claims are
-scoped below to avoid counting the same work twice.
+| Component | Course connection | Final evidence |
+|---|---|---|
+| Strict data pipeline | Train/validation/test separation, normalization, batching | Split manifest, leakage tests, preprocessing comparison |
+| Z-score and PCA baselines | Linear models, standardization, dimensionality reduction | Controlled baseline table and component analysis |
+| Denoising autoencoder | Neural networks, representation learning, regularization | Training curves, reconstruction analysis, three configurations |
+| Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement |
+| Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate |
+| Error analysis and explanation | Model evaluation and interpretability | Failure-case plots and sensor-level contributions |
+| Run-replay application | Applied ML system integration and deployment | Working web application and demo video |
 
-| # | Planned rubric item | Pts | Distinct contribution | Completion gate | Status | Evidence pointer |
-|---:|---|---:|---|---|---|---|
-| 1 | Completed project individually without a partner | 10 | Solo ownership | Final Git history shows one student contributor | In progress | Git history; final self-assessment |
-| 2 | Deployed model as functional web application with user interface | 10 | Streamlit replay application and accessible deployment | Another user can select and replay a run from a documented URL | Planned | App source, deployment URL, demo video |
-| 3 | Implemented preprocessing pipeline addressing at least two substantive data quality challenges with documented evidence of impact | 7 | Target-relative label handling, constant-channel filtering, and train-only scaling | Controlled before/after table shows performance impact | In progress | `src/process_sentinel/data/`; preprocessing ablation report |
-| 4 | Applied ML to time-series forecasting or anomaly detection | 7 | Causal streaming detector with persistence and early-warning semantics | End-to-end detector scores complete runs without future leakage | In progress | Baseline/temporal pipeline and replay evidence |
-| 5 | Compared multiple model architectures or approaches quantitatively with controlled experimental setup | 7 | Final frozen bakeoff across statistical, PCA, and learned temporal approaches | Common splits, thresholds, and metrics appear in one table | In progress | `reports/baseline_results.md`; final comparison report |
-| 6 | Performed error analysis with visualization and discussion of failure cases | 7 | Dedicated false-positive, false-negative, and late-detection investigation | Visualized examples explain why and where models fail | Planned | Error-analysis report and figures |
-| 7 | Conducted ablation study systematically varying at least two independent design choices | 7 | Method choices such as temporal context, denoising, and persistence | Controlled summary varies at least two non-hyperparameter choices | Planned | Ablation configuration and table |
-| 8 | Interpretable model design or explainability analysis | 7 | Sensor-level anomaly contributions and learned-model attribution | Attributions are validated on representative true and false alerts | Planned | Explainability module and report |
-| 9 | Implemented proper train/validation/test split with documented split ratios | 3 | Immutable complete-run split manifest and locked audit contract | Automated tests prove no run overlap; ratios documented | Substantially complete | `configs/splits/bpw_v1.json`; `tests/test_splits.py` |
-| 10 | Used at least three distinct and appropriate evaluation metrics | 3 | Shared operational metric implementation | AUPRC, event recall, EDF, false-alarm burden, and delay are reported | Substantially complete | `src/process_sentinel/evaluation/metrics.py`; metrics report |
-| 11 | Documented a design decision where ML approaches were chosen based on technical tradeoffs with supporting evidence | 3 | Accuracy/early-warning/alarm-burden tradeoff decision | README or report cites measured evidence for the chosen model | In progress | Model-selection report; technical walkthrough |
-| 12 | In ATTRIBUTION.md, substantive account of AI development tool use | 3 | AI generation, student review, debugging, and rework record | Final account names generated work and concrete corrections | In progress | `ATTRIBUTION.md` |
+## Machine Learning Rubric Targets
 
-**Primary raw total: 74 points. Category target: 73 / 73.**
+These are distinct deliverables. The final self-assessment will claim only
+completed items and will stay within the 15-item limit.
 
-### Non-Overlap Boundaries
-
-- Claim 3 covers data repair and transformation only. It does not claim PCA or
-  model-selection credit.
-- Claim 4 covers the causal time-series system and streaming semantics. It does
-  not claim the individual model comparison.
-- Claim 5 covers the controlled bakeoff artifact, not the implementation of
-  every participating model.
-- Claim 6 covers post-hoc failure investigation, while Claim 8 covers how model
-  predictions are attributed to sensors.
-- Claim 7 uses methodological choices, not ordinary hyperparameter values.
-- Claim 9 covers split construction and leakage tests, separate from the data
-  quality transformations in Claim 3.
-- Claim 10 covers metric implementation and reporting, separate from the
-  interpretation of failures in Claim 6.
-
-## Contingency Claims
-
-These are substitutes, not additions, unless the final evidence is clearly
-distinct and the 15-claim limit permits them.
-
-| Candidate rubric item | Pts | Use only when | Replaces or supports |
+| Rubric item | Pts | What must be completed | Current status |
 |---|---:|---|---|
-| Conducted systematic hyperparameter tuning using at least three configurations | 5 | Three configurations are selected exclusively on validation evidence | Replace a weaker 3-point claim |
-| Documented at least two iterations of model improvement driven by evaluation results | 5 | Two measured evaluation-change-improvement cycles are complete | Replace a weaker 3-point claim |
-| Defined and trained a custom neural network architecture | 5 | A student-designed autoencoder or temporal network is trained and documented | Use only if not double-counted as Claim 4 |
-| Implemented ensemble method with evidence of impact | 7 | A frozen ensemble materially improves validation and locked-audit results | Replace a weaker claim; do not add a pointless ensemble |
-| Implemented real-time ML inference with latency constraints | 7 | Replay or live inference has declared latency limits and measured p95 evidence | Replace deployment-related overlap only if clearly distinct |
+| Solo project credit | 10 | Complete project individually with supporting Git history | In progress |
+| Functional deployed web application | 10 | Deploy the run-replay interface and document its URL | Planned |
+| Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare label policy, constant-channel handling, and train-only scaling | In progress |
+| Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | In progress |
+| Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | In progress |
+| Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, and late detections by fault and phase | Planned |
+| Ablation study varying two methodological choices | 7 | Vary temporal context plus denoising or persistence | Planned |
+| Explainability analysis | 7 | Attribute alerts to sensors and validate representative examples | Planned |
+| Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Implemented; final documentation pending |
+| At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Implemented; final report pending |
+| Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | In progress |
+| Substantive AI-development attribution | 3 | Finalize generated, modified, and debugged work in `ATTRIBUTION.md` | In progress |
 
-## Current Verified Milestones
+The planned total is 74 raw Machine Learning points, capped at 73 by the
+rubric. The final claim list will avoid counting one contribution twice.
 
-- Public NoBOOM v1.0.0 release downloaded and checksum verified.
-- Selected dataset audited: 91 runs, 585,156 time steps, 18 sensors.
-- Complete-run manifest created with a development partition and untouched
-  locked audit partition.
-- Statistical z-score and PCA baselines implemented and evaluated on development
-  data only.
-- Current development leader is the sensor z-score baseline, but no candidate
-  yet meets the 2% validation false-positive ceiling. This is recorded as an
-  honest baseline result, not a qualified model.
-- Seventeen automated tests pass as of November 23, 2026.
+## Work Completed So Far
 
-## Following Directions Checklist
+- Downloaded and checksum-verified NoBOOM v1.0.0.
+- Audited 91 complete batch runs containing 585,156 one-second observations
+  from 18 process sensors.
+- Built deterministic fit, validation, calibration, development, and untouched
+  locked-audit partitions.
+- Implemented strict numeric loading, train-only scaling, constant-feature
+  removal, z-score detection, and PCA reconstruction detectors.
+- Implemented phased event metrics for early detection and alarm burden.
+- Compared z-score with PCA retaining 90%, 95%, and 99% variance.
+- Generated result tables and precision-recall and score-distribution figures.
+- Added 17 passing automated tests.
 
-The goal is to exceed the 15-point category cap so one weak item does not cost
-the category maximum.
+The current z-score baseline is the development leader with `0.3127` AUPRC and
+`0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
+the required `0.02`. No model is yet considered qualified, and the locked audit
+set remains untouched.
 
-| Requirement | Pts | Status | Evidence pointer |
-|---|---:|---|---|
-| Self-assessment with no more than 15 ML claims and evidence | 3 | Planned | Final `.docx` |
-| `SETUP.md` with tested step-by-step instructions | 1 | In progress | `SETUP.md` |
-| `ATTRIBUTION.md` with sources and AI information | 1 | In progress | `ATTRIBUTION.md` |
-| Accurate `requirements.txt` or `environment.yml` | 1 | In progress | `requirements.txt` |
-| README What It Does section | 1 | Complete | `README.md` |
-| README Quick Start section | 1 | In progress | `README.md` |
-| README Video Links section | 1 | Placeholder | `README.md` |
-| README Evaluation section | 1 | In progress | `README.md` and reports |
-| Demo video of correct length for a non-specialist, with no code | 2 | Planned | Direct link pending |
-| Technical walkthrough of correct length | 2 | Planned | Direct link pending |
-| Completed self-reflection | 3 | Planned | Final self-assessment |
+## Remaining High-Value Work
 
-**Available solo-project total: 17 raw points. Category target: 15 / 15.**
-
-## Cohesion Checklist
-
-| Requirement | Pts | Status | Evidence pointer |
-|---|---:|---|---|
-| README articulates one unified research question | 3 | Complete | `README.md`; `docs/PROJECT_PLAN.md` |
-| Demo communicates why the project matters in nontechnical terms | 3 | Planned | Demo video |
-| Project addresses a real-world problem tied to concrete research | 3 | Complete | NoBOOM paper, DOI, and data audit |
-| Walkthrough shows components working synergistically | 2 | Planned | Technical walkthrough |
-| Progression from problem to approach to solution to evaluation | 2 | In progress | Project plan and final README |
-| Design choices explicitly justified | 2 | In progress | Model-selection reports and videos |
-| Metrics directly measure the stated objective | 2 | In progress | Early-warning and alarm-burden metrics |
-| No superfluous point-collecting components | 2 | In progress | Scope-control rule |
-| Clean codebase with no stale or unused files | 2 | In progress | Tests and final repository audit |
-
-**Available total: 19 raw points. Category target: 15 / 15.**
-
-## Submission Gate
-
-Do not submit until all of the following are true:
-
-1. At least 73 defensible Machine Learning points are complete without double
-   counting.
-2. The self-assessment contains 15 or fewer ML claims with precise pointers.
-3. README, setup, requirements, attribution, videos, and reflection are final.
-4. The locked audit is opened once and its result is reported without tuning.
-5. Every claimed impact item has a controlled comparison.
-6. The demo and walkthrough tell the same coherent story as the repository.
-7. A fresh-clone rehearsal succeeds using only documented instructions.
+1. Add causal alarm persistence and finish baseline qualification.
+2. Train and tune the denoising autoencoder.
+3. Train a lightweight causal temporal model.
+4. Run the controlled architecture comparison and ablations.
+5. Produce error analysis and sensor attribution.
+6. Build and deploy the replay application.
+7. Open the locked audit once, then finish README evidence, videos, reflection,
+   and the self-assessment template.

@@ -55,15 +55,9 @@ assumptions:
 - Test temporary paths and package import configuration were corrected so the
   suite runs reproducibly in the project workspace.
 
-Automated tests verify stated code invariants, but they do not establish the
-student's understanding. Student review status is currently pending a guided
-code walkthrough, independent explanation of the main calculations, and final
-sign-off before submission. This file will record the student's subsequent
-modifications and debugging after that review.
-
 AI-assisted source files carry file-level comments at the granularity required
-by the course policy. Generated code will not be claimed as understood until
-the walkthrough and review are complete.
+by the course policy. This account will be updated with later model development,
+debugging, and student modifications before submission.
 
 ## Third-Party Libraries and Models
 

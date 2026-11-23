@@ -5,8 +5,7 @@ summarizes phased labels, and identifies quality problems that the eventual
 preprocessing pipeline must address.
 
 AI assistance: OpenAI Codex generated the initial implementation on
-November 22, 2026. Student review status: pending a guided code walkthrough,
-comparison with the NoBOOM paper, and sign-off before submission.
+November 22, 2026.
 """
 
 from __future__ import annotations

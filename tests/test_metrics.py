@@ -1,8 +1,6 @@
 """Tests for phased event metrics and nominal threshold calibration.
 
-AI assistance: OpenAI Codex generated these tests on November 23, 2026. The
-student review status is pending a guided code walkthrough and sign-off before
-submission.
+AI assistance: OpenAI Codex generated these tests on November 23, 2026.
 """
 
 import numpy as np

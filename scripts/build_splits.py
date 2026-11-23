@@ -2,8 +2,6 @@
 """Build the immutable run-level split manifest used by experiments.
 
 AI assistance: OpenAI Codex generated this CLI wrapper on November 23, 2026.
-Student review status: pending a guided code walkthrough and sign-off before
-submission.
 """
 
 from __future__ import annotations

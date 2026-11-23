@@ -1,8 +1,7 @@
 """Point-wise and event-wise metrics for phased anomaly labels.
 
 AI assistance: OpenAI Codex generated the initial implementation on
-November 23, 2026. Student review status: pending a guided code walkthrough
-and sign-off before submission.
+November 23, 2026.
 """
 
 from __future__ import annotations

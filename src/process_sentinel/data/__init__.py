@@ -1,8 +1,7 @@
 """Dataset inspection and preprocessing utilities.
 
 AI assistance: OpenAI Codex generated the initial module scaffold on
-November 22, 2026. Student review status: pending a guided code walkthrough
-and sign-off before submission.
+November 22, 2026.
 """
 
 from .audit import audit_dataset, render_markdown
