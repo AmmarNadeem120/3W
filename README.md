@@ -10,11 +10,12 @@ Can a temporal anomaly detector identify industrial process faults earlier than 
 
 ## Project Status
 
-**Phase 2: classical baselines complete.** The standalone sensor z-score and
-PCA reconstruction baselines are complete under one complete-run evaluation
-protocol. The locked test remains untouched. Neither baseline satisfies the
-project's 2% validation false-positive target, so the next milestone is the
-denoising autoencoder.
+**Phase 3: denoising autoencoder complete.** The sensor z-score, PCA
+reconstruction, and custom denoising-autoencoder milestones are complete under
+one complete-run evaluation protocol. The locked test remains untouched. The
+autoencoder modestly improves AUPRC and validation false-positive rate over the
+classical baselines, but does not yet meet the project's 2% target. The next
+milestone is the causal temporal model.
 
 ## Quick Start
 
@@ -72,6 +73,14 @@ validation false-positive rate is `0.2812`. See the
 [`PCA baseline report`](reports/pca_baseline.md). This confirms that dominant
 linear correlations alone do not separate normal operating changes from hard
 faults reliably.
+
+The custom denoising autoencoder evaluates three validation-selected
+architectures. The selected 1,313-parameter model uses a 17-16-12-8 latent
+bottleneck and achieves `0.3211` AUPRC, `0.6452` event recall, and a `0.0478`
+validation false-positive rate. The compact candidate reaches the best
+development AUPRC (`0.3270`) but is not selected because development fault
+labels do not choose the architecture. See the
+[`denoising autoencoder report`](reports/denoising_autoencoder.md).
 
 ## Data
 

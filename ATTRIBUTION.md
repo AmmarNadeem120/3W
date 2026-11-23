@@ -43,6 +43,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - PCA reconstruction model, four-configuration experiment, fitted artifact,
   explained-variance and residual visualizations, and tests on November 23,
   2026.
+- Custom denoising autoencoder, run-balanced training pipeline, three-candidate
+  validation search, training curves, fitted artifact, score and replay
+  visualizations, and tests on November 23, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

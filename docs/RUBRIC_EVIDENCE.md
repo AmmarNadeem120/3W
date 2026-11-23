@@ -18,7 +18,7 @@ splits and false-alarm constraint.
 | Strict data pipeline | Train/validation/test separation, normalization, batching | Split manifest, leakage tests, preprocessing comparison |
 | Sensor z-score baseline | Standardization and baseline comparison | Fitted artifact, focused result report, and replay plot |
 | PCA baseline | Linear models and dimensionality reduction | Fitted artifact, configuration table, scree plot, and residual analysis |
-| Denoising autoencoder | Neural networks, representation learning, regularization | Training curves, reconstruction analysis, three configurations |
+| Denoising autoencoder | Neural networks, representation learning, regularization | Custom architecture, training curves, reconstruction analysis, three configurations |
 | Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement |
 | Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate |
 | Error analysis and explanation | Model evaluation and interpretability | Failure-case plots and sensor-level contributions |
@@ -36,6 +36,11 @@ completed items and will stay within the 15-item limit.
 | Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare label policy, constant-channel handling, and train-only scaling | In progress |
 | Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | In progress |
 | Created baseline model for comparison | 3 | Fit, calibrate, and report the standalone sensor z-score model | Complete |
+| Defined and trained a custom neural-network architecture | 5 | Custom denoising autoencoder | Complete |
+| Systematic hyperparameter tuning using validation data | 5 | Three autoencoder configurations selected without development fault labels | Complete |
+| Tracked and visualized training curves | 3 | Training and validation reconstruction-loss figure | Complete |
+| Used appropriate data loading with batching and shuffling | 3 | Run-balanced randomized PyTorch mini-batches | Complete |
+| Applied at least two regularization techniques | 5 | Dropout, AdamW weight decay, and early stopping | Complete |
 | Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | In progress |
 | Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, and late detections by fault and phase | Planned |
 | Ablation study varying two methodological choices | 7 | Vary temporal context plus denoising or persistence | Planned |
@@ -59,10 +64,13 @@ rubric. The final claim list will avoid counting one contribution twice.
   removal, and the sensor z-score detector.
 - Implemented PCA reconstruction scoring and evaluated four retained-variance
   configurations using 4, 6, 8, and 10 components.
+- Implemented and trained three custom denoising autoencoders using Gaussian
+  corruption, feature masking, layer normalization, dropout, L2 weight decay,
+  learning-rate scheduling, gradient clipping, and early stopping.
 - Implemented phased event metrics for early detection and alarm burden.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 20 passing automated tests.
+- Added 24 passing automated tests.
 
 The current z-score baseline is the development leader with `0.3127` AUPRC and
 `0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
@@ -71,9 +79,8 @@ set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Train and tune the denoising autoencoder.
-2. Train a lightweight causal temporal model.
-3. Run the controlled architecture comparison and ablations.
-4. Produce error analysis, sensor attribution, and the replay application.
-5. Open the locked test once, then finish README evidence, videos, reflection,
+1. Train a lightweight causal temporal model.
+2. Run the controlled architecture comparison and ablations.
+3. Produce error analysis, sensor attribution, and the replay application.
+4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.

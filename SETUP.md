@@ -95,6 +95,17 @@ This evaluates four retained-variance configurations, writes the fitted
 development-leading artifact to `models/pca_baseline.json`, and produces a
 focused report plus explained-variance, score-distribution, and replay figures.
 
+Train and evaluate the three denoising-autoencoder configurations:
+
+```powershell
+python scripts/run_denoising_autoencoder.py --config configs/denoising_autoencoder.yaml
+```
+
+This CPU experiment uses all nominal fit observations, run-balanced shuffled
+mini-batches, validation-only architecture selection, and early stopping. It
+writes a portable JSON model, candidate metrics, training curves, score
+distributions, and an explained replay example.
+
 The command refuses a configuration that enables the locked test during
-development. Commands for learned models and the replay application will be
+development. Commands for the temporal model and replay application will be
 added one milestone at a time after implementation and testing.

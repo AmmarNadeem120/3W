@@ -70,7 +70,7 @@ model must be compared against it under the same split and metrics.
 
 ## Phase 3: Learned Models
 
-- Denoising autoencoder trained primarily on normal windows.
+- Denoising autoencoder trained on nominal observations: complete.
 - Lightweight temporal convolutional network or Transformer.
 - Training curves, early stopping, regularization, and deterministic seeds.
 - At least three documented hyperparameter configurations selected on validation data.
