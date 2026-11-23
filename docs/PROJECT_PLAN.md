@@ -59,12 +59,13 @@ Fallback order if the gate fails:
 
 ## Phase 2: Baselines
 
-- Rolling z-score or EWMA baseline.
-- PCA baseline with squared prediction error and Hotelling T-squared.
+- Complete the standalone sensor z-score baseline first.
+- Add PCA only as the next separately reviewed baseline.
 - Thresholds selected on the calibration partition under a declared false-alarm budget.
 - Baseline report containing stream predictions, event metrics, detection delay, and failure examples.
 
-The PCA baseline is the minimum viable scientific result. If later models fail, the project still retains a complete and defensible experiment.
+The sensor z-score model is the minimum viable scientific result. Every later
+model must be compared against it under the same split and metrics.
 
 ## Phase 3: Learned Models
 

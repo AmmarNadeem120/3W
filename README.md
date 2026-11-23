@@ -10,12 +10,11 @@ Can a temporal anomaly detector identify industrial process faults earlier than 
 
 ## Project Status
 
-**Phase 2: alarm qualification and learned models.** The NoBOOM feasibility
-gate, complete-run split manifest, shared evaluation metrics, and first
-statistical/PCA bakeoff are complete. The locked audit remains untouched. No
-baseline currently satisfies the declared 2% validation false-positive ceiling,
-so the next milestone is causal persistence filtering followed by learned
-temporal models.
+**Phase 1: sensor z-score baseline.** The NoBOOM feasibility gate,
+complete-run split manifest, shared evaluation metrics, and standalone sensor
+z-score baseline are complete. The locked test remains untouched. The baseline
+does not satisfy the project's 2% validation false-positive target, which gives
+the next model a concrete performance target.
 
 ## Quick Start
 
@@ -28,7 +27,7 @@ curl.exe -L --fail --output data/raw/noboom-v1.0.0.zip "https://www.kaggle.com/a
 python scripts/extract_noboom_subset.py
 python scripts/audit_dataset.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --json-out reports/data_audit_bpw.json --markdown-out reports/data_audit_bpw.md
 python scripts/build_splits.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --output configs/splits/bpw_v1.json
-python scripts/run_baselines.py --config configs/baseline.yaml
+python scripts/run_zscore_baseline.py --config configs/zscore_baseline.yaml
 python -m pytest
 ```
 
@@ -44,19 +43,23 @@ The downloaded archive and extracted CSV files remain outside Git. The checksum-
 
 ## Evaluation
 
-All windows from one physical run stay in the same split. Normalization, dimensionality reduction, model fitting, and threshold calibration use training or validation data only. The locked test split is opened after model selection.
+All measurements from one physical run stay in the same split. Normalization,
+model fitting, and threshold calibration use training or validation data only.
+The locked test split is opened after model selection.
 
-Primary metrics are area under the precision-recall curve, event-level F1, false alarms per hour, and detection delay. Evaluation will also include fault-type breakdowns, out-of-distribution holdouts, controlled ablations, confidence intervals, and representative failure cases.
+Primary metrics are area under the precision-recall curve, event recall,
+early-detection frequency, point F1, false-alarm burden, and detection delay.
+Evaluation will later include fault-type breakdowns, out-of-distribution
+holdouts, controlled ablations, confidence intervals, and representative
+failure cases.
 
 ### Current Development Result
 
-The sensor z-score baseline currently leads the development comparison with
-`0.3127` AUPRC and `0.7097` event recall. Its validation false-positive rate is
-`0.0540`, above the `0.02` qualification ceiling. It is therefore a development
-leader, not a qualified final model. PCA variants at 90%, 95%, and 99% retained
-variance also fail the ceiling. See
-[`reports/baseline_results.md`](reports/baseline_results.md) for the controlled
-comparison. The locked audit partition has not been scored.
+The standalone sensor z-score baseline achieves `0.3127` AUPRC and `0.7097`
+event recall. Its validation false-positive rate is `0.0540`, above the
+project's `0.02` target, so it is a reference baseline rather than a qualified
+final model. See the [`sensor z-score report`](reports/zscore_baseline.md). The
+locked test partition has not been scored.
 
 ## Data
 

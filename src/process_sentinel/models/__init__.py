@@ -4,6 +4,6 @@ AI assistance: OpenAI Codex generated the initial package scaffold on
 November 23, 2026.
 """
 
-from .baselines import PCAReconstructionDetector, SensorZScoreDetector
+from .baselines import SensorZScoreDetector
 
-__all__ = ["PCAReconstructionDetector", "SensorZScoreDetector"]
+__all__ = ["SensorZScoreDetector"]

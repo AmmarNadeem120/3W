@@ -1,0 +1,17 @@
+dataset_root: data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water
+split_manifest: configs/splits/bpw_v1.json
+target_label: Label (advanced/hard fault)
+
+threshold:
+  target_calibration_false_positive_rate: 0.01
+  maximum_validation_false_positive_rate: 0.02
+
+evaluation_partition: development_test
+locked_test_enabled: false
+
+outputs:
+  model: models/zscore_baseline.json
+  metrics: reports/zscore_baseline.json
+  report: reports/zscore_baseline.md
+  distribution_figure: reports/figures/zscore_score_distribution.png
+  example_figure: reports/figures/zscore_example_run.png

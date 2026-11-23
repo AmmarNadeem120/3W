@@ -36,6 +36,7 @@ artifacts/*
 !artifacts/.gitkeep
 models/*
 !models/.gitkeep
+!models/*.json
 runs/*
 !runs/.gitkeep
 

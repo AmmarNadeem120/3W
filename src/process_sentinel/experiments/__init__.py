@@ -4,6 +4,6 @@ AI assistance: OpenAI Codex generated the initial package scaffold on
 November 23, 2026.
 """
 
-from .baseline import run_baseline_experiment
+from .zscore import run_zscore_baseline
 
-__all__ = ["run_baseline_experiment"]
+__all__ = ["run_zscore_baseline"]

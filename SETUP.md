@@ -75,15 +75,16 @@ Build the deterministic complete-run split manifest:
 python scripts/build_splits.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --output configs/splits/bpw_v1.json
 ```
 
-Run the development-only z-score and PCA comparison:
+Run only the current sensor z-score milestone:
 
 ```powershell
-python scripts/run_baselines.py --config configs/baseline.yaml
+python scripts/run_zscore_baseline.py --config configs/zscore_baseline.yaml
 ```
 
-The command writes `reports/baseline_metrics.json`,
-`reports/baseline_results.md`, and two figures beneath `reports/figures/`. It
-refuses a configuration that enables the locked audit during model selection.
+This writes a portable model artifact to `models/zscore_baseline.json`, focused
+metrics and methodology under `reports/zscore_baseline.*`, and two diagnostic
+figures under `reports/figures/`.
 
-Commands for learned models and the replay application will be added only after
-those entry points are implemented and tested.
+The command refuses a configuration that enables the locked test during
+development. Commands for PCA, learned models, and the replay application will
+be added one milestone at a time after implementation and testing.

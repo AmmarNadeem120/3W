@@ -16,7 +16,8 @@ splits and false-alarm constraint.
 | Component | Course connection | Final evidence |
 |---|---|---|
 | Strict data pipeline | Train/validation/test separation, normalization, batching | Split manifest, leakage tests, preprocessing comparison |
-| Z-score and PCA baselines | Linear models, standardization, dimensionality reduction | Controlled baseline table and component analysis |
+| Sensor z-score baseline | Standardization and baseline comparison | Fitted artifact, focused result report, and replay plot |
+| PCA baseline | Linear models and dimensionality reduction | Later controlled comparison and component analysis |
 | Denoising autoencoder | Neural networks, representation learning, regularization | Training curves, reconstruction analysis, three configurations |
 | Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement |
 | Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate |
@@ -34,6 +35,7 @@ completed items and will stay within the 15-item limit.
 | Functional deployed web application | 10 | Deploy the run-replay interface and document its URL | Planned |
 | Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare label policy, constant-channel handling, and train-only scaling | In progress |
 | Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | In progress |
+| Created baseline model for comparison | 3 | Fit, calibrate, and report the standalone sensor z-score model | Complete |
 | Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | In progress |
 | Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, and late detections by fault and phase | Planned |
 | Ablation study varying two methodological choices | 7 | Vary temporal context plus denoising or persistence | Planned |
@@ -43,7 +45,7 @@ completed items and will stay within the 15-item limit.
 | Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | In progress |
 | Substantive AI-development attribution | 3 | Finalize generated, modified, and debugged work in `ATTRIBUTION.md` | In progress |
 
-The planned total is 74 raw Machine Learning points, capped at 73 by the
+The planned total is 77 raw Machine Learning points, capped at 73 by the
 rubric. The final claim list will avoid counting one contribution twice.
 
 ## Work Completed So Far
@@ -54,24 +56,24 @@ rubric. The final claim list will avoid counting one contribution twice.
 - Built deterministic fit, validation, calibration, development, and untouched
   locked-audit partitions.
 - Implemented strict numeric loading, train-only scaling, constant-feature
-  removal, z-score detection, and PCA reconstruction detectors.
+  removal, and the sensor z-score detector.
 - Implemented phased event metrics for early detection and alarm burden.
-- Compared z-score with PCA retaining 90%, 95%, and 99% variance.
-- Generated result tables and precision-recall and score-distribution figures.
-- Added 17 passing automated tests.
+- Generated a portable fitted model, focused results, a score-distribution
+  figure, and a representative run replay plot.
+- Added 16 passing automated tests.
 
 The current z-score baseline is the development leader with `0.3127` AUPRC and
 `0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
-the required `0.02`. No model is yet considered qualified, and the locked audit
+the project's `0.02` operational target. No model is yet considered qualified, and the locked audit
 set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Add causal alarm persistence and finish baseline qualification.
-2. Train and tune the denoising autoencoder.
-3. Train a lightweight causal temporal model.
-4. Run the controlled architecture comparison and ablations.
-5. Produce error analysis and sensor attribution.
-6. Build and deploy the replay application.
-7. Open the locked audit once, then finish README evidence, videos, reflection,
+1. Decide whether to add causal persistence to the z-score baseline.
+2. Implement the PCA baseline as the next distinct milestone.
+3. Train and tune the denoising autoencoder.
+4. Train a lightweight causal temporal model.
+5. Run the controlled architecture comparison and ablations.
+6. Produce error analysis, sensor attribution, and the replay application.
+7. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.

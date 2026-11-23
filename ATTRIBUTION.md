@@ -35,9 +35,11 @@ OpenAI Codex generated or substantially drafted the following work:
   plan, rubric ledger, and smoke test on November 22, 2026.
 - Checksum-validating NoBOOM subset extraction, dataset audit, and associated
   tests on November 22, 2026.
-- Strict run loading, deterministic split-manifest construction, z-score and
-  PCA baselines, phased event metrics, development-only experiment runner,
+- Strict run loading, deterministic split-manifest construction, the sensor
+  z-score baseline, phased event metrics, development-only experiment runner,
   plots, and tests on November 23, 2026.
+- Standalone sensor z-score artifact, focused report, score-distribution plot,
+  and representative run replay plot on November 23, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:
