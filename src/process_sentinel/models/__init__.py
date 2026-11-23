@@ -5,5 +5,6 @@ November 23, 2026.
 """
 
 from .baselines import SensorZScoreDetector
+from .pca import PCAReconstructionDetector
 
-__all__ = ["SensorZScoreDetector"]
+__all__ = ["PCAReconstructionDetector", "SensorZScoreDetector"]

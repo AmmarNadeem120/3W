@@ -17,7 +17,7 @@ splits and false-alarm constraint.
 |---|---|---|
 | Strict data pipeline | Train/validation/test separation, normalization, batching | Split manifest, leakage tests, preprocessing comparison |
 | Sensor z-score baseline | Standardization and baseline comparison | Fitted artifact, focused result report, and replay plot |
-| PCA baseline | Linear models and dimensionality reduction | Later controlled comparison and component analysis |
+| PCA baseline | Linear models and dimensionality reduction | Fitted artifact, configuration table, scree plot, and residual analysis |
 | Denoising autoencoder | Neural networks, representation learning, regularization | Training curves, reconstruction analysis, three configurations |
 | Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement |
 | Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate |
@@ -57,10 +57,12 @@ rubric. The final claim list will avoid counting one contribution twice.
   locked-audit partitions.
 - Implemented strict numeric loading, train-only scaling, constant-feature
   removal, and the sensor z-score detector.
+- Implemented PCA reconstruction scoring and evaluated four retained-variance
+  configurations using 4, 6, 8, and 10 components.
 - Implemented phased event metrics for early detection and alarm burden.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 16 passing automated tests.
+- Added 20 passing automated tests.
 
 The current z-score baseline is the development leader with `0.3127` AUPRC and
 `0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
@@ -69,11 +71,9 @@ set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Decide whether to add causal persistence to the z-score baseline.
-2. Implement the PCA baseline as the next distinct milestone.
-3. Train and tune the denoising autoencoder.
-4. Train a lightweight causal temporal model.
-5. Run the controlled architecture comparison and ablations.
-6. Produce error analysis, sensor attribution, and the replay application.
-7. Open the locked test once, then finish README evidence, videos, reflection,
+1. Train and tune the denoising autoencoder.
+2. Train a lightweight causal temporal model.
+3. Run the controlled architecture comparison and ablations.
+4. Produce error analysis, sensor attribution, and the replay application.
+5. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.

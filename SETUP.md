@@ -85,6 +85,16 @@ This writes a portable model artifact to `models/zscore_baseline.json`, focused
 metrics and methodology under `reports/zscore_baseline.*`, and two diagnostic
 figures under `reports/figures/`.
 
+Run the PCA reconstruction milestone:
+
+```powershell
+python scripts/run_pca_baseline.py --config configs/pca_baseline.yaml
+```
+
+This evaluates four retained-variance configurations, writes the fitted
+development-leading artifact to `models/pca_baseline.json`, and produces a
+focused report plus explained-variance, score-distribution, and replay figures.
+
 The command refuses a configuration that enables the locked test during
-development. Commands for PCA, learned models, and the replay application will
-be added one milestone at a time after implementation and testing.
+development. Commands for learned models and the replay application will be
+added one milestone at a time after implementation and testing.

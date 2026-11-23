@@ -59,8 +59,9 @@ Fallback order if the gate fails:
 
 ## Phase 2: Baselines
 
-- Complete the standalone sensor z-score baseline first.
-- Add PCA only as the next separately reviewed baseline.
+- Standalone sensor z-score baseline: complete.
+- PCA reconstruction baseline with four retained-variance configurations:
+  complete.
 - Thresholds selected on the calibration partition under a declared false-alarm budget.
 - Baseline report containing stream predictions, event metrics, detection delay, and failure examples.
 

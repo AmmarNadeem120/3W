@@ -10,11 +10,11 @@ Can a temporal anomaly detector identify industrial process faults earlier than 
 
 ## Project Status
 
-**Phase 1: sensor z-score baseline.** The NoBOOM feasibility gate,
-complete-run split manifest, shared evaluation metrics, and standalone sensor
-z-score baseline are complete. The locked test remains untouched. The baseline
-does not satisfy the project's 2% validation false-positive target, which gives
-the next model a concrete performance target.
+**Phase 2: classical baselines complete.** The standalone sensor z-score and
+PCA reconstruction baselines are complete under one complete-run evaluation
+protocol. The locked test remains untouched. Neither baseline satisfies the
+project's 2% validation false-positive target, so the next milestone is the
+denoising autoencoder.
 
 ## Quick Start
 
@@ -36,10 +36,15 @@ The downloaded archive and extracted CSV files remain outside Git. The checksum-
 ## Planned Models
 
 1. Rolling statistical baseline such as z-score or EWMA.
-2. PCA with squared prediction error and Hotelling T-squared scores.
+2. PCA reconstruction using squared prediction error (the Q statistic).
 3. Denoising autoencoder trained on normal operating windows.
 4. Lightweight temporal convolutional network or Transformer.
 5. An ensemble only if validation evidence shows a material improvement.
+
+The four core families are intentional: statistical thresholding, linear
+multivariate representation, nonlinear representation learning, and temporal
+sequence learning. Additional models are out of scope unless one answers a
+specific failure revealed by these experiments.
 
 ## Evaluation
 
@@ -60,6 +65,13 @@ event recall. Its validation false-positive rate is `0.0540`, above the
 project's `0.02` target, so it is a reference baseline rather than a qualified
 final model. See the [`sensor z-score report`](reports/zscore_baseline.md). The
 locked test partition has not been scored.
+
+The PCA baseline evaluates 4, 6, 8, and 10 retained components. The 4-component
+configuration leads PCA with `0.2836` AUPRC and `0.6452` event recall, but its
+validation false-positive rate is `0.2812`. See the
+[`PCA baseline report`](reports/pca_baseline.md). This confirms that dominant
+linear correlations alone do not separate normal operating changes from hard
+faults reliably.
 
 ## Data
 

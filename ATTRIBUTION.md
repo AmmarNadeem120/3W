@@ -40,6 +40,9 @@ OpenAI Codex generated or substantially drafted the following work:
   plots, and tests on November 23, 2026.
 - Standalone sensor z-score artifact, focused report, score-distribution plot,
   and representative run replay plot on November 23, 2026.
+- PCA reconstruction model, four-configuration experiment, fitted artifact,
+  explained-variance and residual visualizations, and tests on November 23,
+  2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:
