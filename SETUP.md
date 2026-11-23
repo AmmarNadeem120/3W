@@ -1,0 +1,72 @@
+# ProcessSentinel Setup
+
+## Prerequisites
+
+- Windows 10 or later, Linux, or macOS
+- Python 3.11
+- Git
+- At least 8 GB of free disk space for the initial dataset audit
+
+A CUDA-capable GPU is optional. Every baseline and the first neural model must remain runnable on CPU, although training will be slower.
+
+## Install
+
+From the repository root:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+On Linux or macOS, activate the environment with:
+
+```bash
+source .venv/bin/activate
+```
+
+## Verify the Environment
+
+```powershell
+python --version
+python -m pytest
+```
+
+The smoke test should pass before dataset or experiment work begins.
+
+## Dataset Setup
+
+Download NoBOOM v1.0.0 from the public Kaggle API:
+
+```powershell
+curl.exe -L --fail --output data/raw/noboom-v1.0.0.zip "https://www.kaggle.com/api/v1/datasets/download/faebs94/noboom-anomaly-detection-in-chemical-processes?datasetVersionNumber=1"
+```
+
+Extract only the selected batch-distillation subset. The extractor verifies the known release checksum before writing files:
+
+```powershell
+python scripts/extract_noboom_subset.py
+```
+
+Reproduce the Phase 0 audit:
+
+```powershell
+python scripts/audit_dataset.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --json-out reports/data_audit_bpw.json --markdown-out reports/data_audit_bpw.md
+```
+
+Expected release SHA-256:
+
+```text
+812153A4EF49CF84CC27581D904CC85AD7FCAD1ECB222E16CE91B605E143B40F
+```
+
+Downloaded data lives beneath `data/raw/` and must not be committed. Deterministic processed data will live beneath `data/processed/` and must be reproducible from scripts and configuration checked into Git.
+
+## GPU Notes
+
+The dependency file installs the standard PyTorch package. CUDA-specific installation instructions will be added only after the training environment is tested. Experiment metadata must record whether each run used CPU or CUDA.
+
+## Reproducing Experiments
+
+The data extraction and audit commands above are implemented and tested. Commands for preprocessing, baselines, neural models, evaluation, and the replay application will be added only after those entry points become real.

@@ -1,0 +1,97 @@
+# ProcessSentinel Project Plan
+
+## Objective
+
+Build and evaluate a leak-resistant early-warning system for multivariate industrial process data. The project must answer one question: whether temporal context improves fault detection speed without creating an unacceptable false-alarm burden.
+
+## Non-Negotiable Decisions
+
+- Use only data that can legally and safely appear in a course project.
+- Split complete runs before generating windows.
+- Fit every transformation on training data only.
+- Reserve a calibration set for alert thresholds.
+- Keep the locked test set out of model and threshold selection.
+- Report unadjusted event and stream metrics rather than inflated point-adjusted scores.
+- Build the user interface after the evaluation pipeline is trustworthy.
+- Add new model families only when they test a stated hypothesis.
+
+## Phase 0: Data Feasibility Gate
+
+**Decision: PASS on November 22, 2026 for the hard-fault target.**
+
+The selected `batch_dist_ternary_1_butanol_2_propanol_water` subset contains 91 complete runs, 34 operating points, 585,156 time steps, and 18 sensor features. It has one consistent schema and no missing, nonnumeric, duplicate-time, or infinite values. All 28 nominal training runs are clean for the advanced hard-fault label, and 46 of 63 test runs contain hard-fault phases.
+
+Five nominal files contain advanced soft-fault phases. This is intentional target-relative labeling rather than hard-fault contamination. These runs remain eligible for the primary hard-fault benchmark and provide a documented secondary-label challenge for later experiments. See `reports/data_audit_bpw.md`.
+
+Deliverables:
+
+- Verified NoBOOM source, version, license, and citation.
+- Inventory of files, processes, runs, sensors, phases, labels, and missingness.
+- Documented official split or a deterministic run-level split policy.
+- Small local sample that loads without manual editing.
+- Reproduction target selected from the paper or repository.
+- Go or no-go decision recorded in this document.
+
+Exit criteria:
+
+- At least one process has enough independent normal and anomalous runs for train, validation, calibration, and test partitions.
+- Run identifiers make window leakage preventable.
+- Labels support detection-delay and false-alarm evaluation.
+- The selected data can be redistributed by reference, even if raw files cannot be committed.
+
+All Phase 0 exit criteria are satisfied for the primary hard-fault task.
+
+Fallback order if the gate fails:
+
+1. Tennessee Eastman Process benchmark with the same research question.
+2. Public composite-curing imagery for a run-level defect-detection project.
+3. A public autoclave thermal dataset plus a clearly documented simulator.
+
+## Phase 1: Reproducible Data Pipeline
+
+- Download or validate raw files with checksums where available.
+- Convert source data into a common run-by-time-by-sensor contract.
+- Quantify missing values, constant sensors, outliers, sampling gaps, and label imbalance.
+- Create deterministic train, validation, calibration, and locked-test manifests.
+- Normalize from training statistics only.
+- Generate fixed windows without crossing run or phase boundaries.
+- Test leakage invariants and shape contracts.
+
+## Phase 2: Baselines
+
+- Rolling z-score or EWMA baseline.
+- PCA baseline with squared prediction error and Hotelling T-squared.
+- Thresholds selected on the calibration partition under a declared false-alarm budget.
+- Baseline report containing stream predictions, event metrics, detection delay, and failure examples.
+
+The PCA baseline is the minimum viable scientific result. If later models fail, the project still retains a complete and defensible experiment.
+
+## Phase 3: Learned Models
+
+- Denoising autoencoder trained primarily on normal windows.
+- Lightweight temporal convolutional network or Transformer.
+- Training curves, early stopping, regularization, and deterministic seeds.
+- At least three documented hyperparameter configurations selected on validation data.
+- Optional ensemble only after individual models are frozen and only when validation evidence improves.
+
+## Phase 4: Controlled Evaluation
+
+- Common evaluation code for every model.
+- AUPRC, event F1, false alarms per hour, and detection delay.
+- Bootstrap confidence intervals at the complete-run level.
+- Fault-type, process-phase, and sensor-level error analysis.
+- Out-of-distribution holdout by fault type or process.
+- Ablations for temporal context, whitening, and denoising.
+- Qualitative replay examples showing true positives, false positives, false negatives, and late detections.
+
+## Phase 5: Application and Delivery
+
+- Streamlit run replay with synchronized sensor traces and anomaly score.
+- Warning threshold, first-detection marker, and contributing-sensor view.
+- Saved example runs for a reliable demonstration.
+- Public or instructor-accessible deployment.
+- Final README, setup guide, attribution, evaluation results, videos, and self-assessment evidence pointers.
+
+## Scope Control
+
+The initial scope excludes LLMs, RAG, reinforcement learning, diffusion models, and automated control actions. They do not answer the research question. The system detects and explains anomalies; it does not claim to operate a real industrial process.
