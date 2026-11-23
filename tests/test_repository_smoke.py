@@ -1,7 +1,8 @@
 """Repository smoke tests.
 
 AI assistance: OpenAI Codex generated this initial test on November 22, 2026.
-The student reviewed and accepted it as part of the repository scaffold.
+Student review status: pending a guided code walkthrough and sign-off before
+submission.
 """
 
 import process_sentinel

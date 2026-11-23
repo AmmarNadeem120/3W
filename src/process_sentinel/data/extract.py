@@ -1,8 +1,8 @@
 """Safely extract one dataset from the NoBOOM release archive.
 
 AI assistance: OpenAI Codex generated the initial implementation on
-November 22, 2026. The student reviewed the archive-boundary checks and must
-update the expected checksum when selecting a different dataset release.
+November 22, 2026. Student review status: pending a guided code walkthrough
+and sign-off before submission.
 """
 
 from __future__ import annotations

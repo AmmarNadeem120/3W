@@ -1,7 +1,8 @@
 """Tests for the run-level NoBOOM data audit.
 
 AI assistance: OpenAI Codex generated these tests on November 22, 2026. The
-student reviewed the fixtures and expected calculations.
+student review status is pending a guided code walkthrough and sign-off before
+submission.
 """
 
 from pathlib import Path

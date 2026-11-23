@@ -67,6 +67,23 @@ Downloaded data lives beneath `data/raw/` and must not be committed. Determinist
 
 The dependency file installs the standard PyTorch package. CUDA-specific installation instructions will be added only after the training environment is tested. Experiment metadata must record whether each run used CPU or CUDA.
 
-## Reproducing Experiments
+## Reproducing the Baselines
 
-The data extraction and audit commands above are implemented and tested. Commands for preprocessing, baselines, neural models, evaluation, and the replay application will be added only after those entry points become real.
+Build the deterministic complete-run split manifest:
+
+```powershell
+python scripts/build_splits.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --output configs/splits/bpw_v1.json
+```
+
+Run the development-only z-score and PCA comparison:
+
+```powershell
+python scripts/run_baselines.py --config configs/baseline.yaml
+```
+
+The command writes `reports/baseline_metrics.json`,
+`reports/baseline_results.md`, and two figures beneath `reports/figures/`. It
+refuses a configuration that enables the locked audit during model selection.
+
+Commands for learned models and the replay application will be added only after
+those entry points are implemented and tested.

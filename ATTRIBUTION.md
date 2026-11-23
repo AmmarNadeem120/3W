@@ -29,16 +29,41 @@ The PCA, latent-factor, autoencoder, neural-network training, and Transformer de
 
 ## AI Development Tools
 
-OpenAI Codex assisted with the initial repository structure and first drafts of `README.md`, `SETUP.md`, `ATTRIBUTION.md`, `docs/PROJECT_PLAN.md`, `docs/RUBRIC_EVIDENCE.md`, package metadata, and the smoke test on November 22, 2026.
+OpenAI Codex generated or substantially drafted the following work:
 
-For subsequent work, this section will record:
+- Initial repository structure, package metadata, README, setup guide, project
+  plan, rubric ledger, and smoke test on November 22, 2026.
+- Checksum-validating NoBOOM subset extraction, dataset audit, and associated
+  tests on November 22, 2026.
+- Strict run loading, deterministic split-manifest construction, z-score and
+  PCA baselines, phased event metrics, development-only experiment runner,
+  plots, and tests on November 23, 2026.
 
-- What code or prose an AI tool generated.
-- What was changed after generation.
-- Bugs, incorrect assumptions, or design problems found and corrected by the student.
-- Decisions and experiments performed independently by the student.
+Codex also diagnosed and revised several incorrect or incomplete initial
+assumptions:
 
-AI-assisted source files will carry file-, class-, or function-level comments at the granularity required by the course policy. Generated code will not be accepted without review, testing, and demonstrated understanding.
+- The first audit incorrectly treated soft-fault labels in five nominal files
+  as contamination. The audit was changed to make the target label explicit
+  while preserving secondary labels for later analysis.
+- The first split policy grouped all nominal data by operating point, making
+  ordinary validation unintentionally out-of-distribution. The normal split
+  was changed to preserve complete runs; operating-point holdout remains a
+  separate planned OOD experiment.
+- The first thresholded baselines exceeded the declared validation false-alarm
+  ceiling. The report preserves that negative result rather than calling the
+  development leader a qualified model.
+- Test temporary paths and package import configuration were corrected so the
+  suite runs reproducibly in the project workspace.
+
+Automated tests verify stated code invariants, but they do not establish the
+student's understanding. Student review status is currently pending a guided
+code walkthrough, independent explanation of the main calculations, and final
+sign-off before submission. This file will record the student's subsequent
+modifications and debugging after that review.
+
+AI-assisted source files carry file-level comments at the granularity required
+by the course policy. Generated code will not be claimed as understood until
+the walkthrough and review are complete.
 
 ## Third-Party Libraries and Models
 

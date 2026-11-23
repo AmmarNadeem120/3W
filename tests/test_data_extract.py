@@ -1,7 +1,8 @@
 """Tests for checksum validation and bounded NoBOOM extraction.
 
 AI assistance: OpenAI Codex generated these tests on November 22, 2026. The
-student reviewed the archive fixtures and expected safety behavior.
+student review status is pending a guided code walkthrough and sign-off before
+submission.
 """
 
 from pathlib import Path

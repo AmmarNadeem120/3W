@@ -2,7 +2,8 @@
 """Write JSON and Markdown evidence for an extracted NoBOOM dataset.
 
 AI assistance: OpenAI Codex generated this CLI wrapper on November 22, 2026.
-The student reviewed and accepted it as part of the Phase 0 data audit.
+Student review status: pending a guided code walkthrough and sign-off before
+submission.
 """
 
 from __future__ import annotations
