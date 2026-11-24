@@ -141,5 +141,16 @@ This performs inference only; it does not retrain the neural models. It tests
 256 policy configurations per model, holds out complete operating points in
 five folds, writes `reports/alarm_control.*`, and never loads the locked test.
 
+Run the stage-aware, sensor-residual preprocessing comparison:
+
+```powershell
+python scripts/run_score_calibration.py --config configs/score_calibration.yaml
+```
+
+This compares 16 batch-stage and sensor-tail aggregation configurations per
+model with operating-point grouped cross-validation. The resulting report
+explicitly marks configurations that fail either the performance-improvement
+or 2% validation-FPR requirement as unqualified.
+
 Every development command refuses a configuration that enables the locked
 test.

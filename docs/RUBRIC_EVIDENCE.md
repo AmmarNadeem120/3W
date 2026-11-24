@@ -33,7 +33,7 @@ completed items and will stay within the 15-item limit.
 |---|---:|---|---|
 | Solo project credit | 10 | Complete project individually with supporting Git history | In progress |
 | Functional deployed web application | 10 | Deploy the run-replay interface and document its URL | Planned |
-| Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare label policy, constant-channel handling, and train-only scaling | In progress |
+| Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare target-relative labels, constant channels, batch-stage drift, and heterogeneous sensor residuals | Complete; impact report generated |
 | Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | Complete |
 | Created baseline model for comparison | 3 | Fit, calibrate, and report the standalone sensor z-score model | Complete |
 | Defined and trained a custom neural-network architecture | 5 | Custom denoising autoencoder | Complete |
@@ -81,9 +81,12 @@ rubric. The final claim list will avoid counting one contribution twice.
 - Added portable loaders for the committed neural checkpoints and a one-command
   dataset setup that verifies all 91 runs, 585,156 rows, source fingerprint,
   and committed partitions.
+- Compared 16 stage-aware and sensor-tail residual calibrations per model.
+  PCA AUPRC improved from 0.2836 to 0.3087, but no configuration both improved
+  cross-validated AUPRC and met the 2% validation-FPR requirement.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 36 passing automated tests.
+- Added 38 passing automated tests.
 
 The current z-score baseline is the development leader with `0.3127` AUPRC and
 `0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
@@ -92,7 +95,7 @@ set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Add operating-regime-aware calibration and sensor-tail score aggregation.
+1. Train a supervised causal verifier using base-model residuals and sensor dynamics.
 2. Reproduce a published NoBOOM sequence baseline under the same protocol.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,

@@ -7,6 +7,7 @@ November 23, 2026.
 from .autoencoder import run_autoencoder_experiment
 from .alarm_control import run_alarm_control_experiment
 from .pca import run_pca_baseline
+from .score_calibration import run_score_calibration_experiment
 from .temporal import run_temporal_experiment
 from .zscore import run_zscore_baseline
 
@@ -14,6 +15,7 @@ __all__ = [
     "run_autoencoder_experiment",
     "run_alarm_control_experiment",
     "run_pca_baseline",
+    "run_score_calibration_experiment",
     "run_temporal_experiment",
     "run_zscore_baseline",
 ]

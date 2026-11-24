@@ -63,6 +63,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Exact ALARM integration, causal alarm-control policy search, grouped
   operating-point cross-validation, portable checkpoint loading, and the
   one-command NoBOOM data verifier on November 23, 2026.
+- Batch-stage/sensor residual calibration, four aggregation rules,
+  operating-point cross-validation, diagnostic artifact, figures, and tests on
+  November 23, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

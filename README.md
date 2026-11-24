@@ -101,6 +101,13 @@ fragments from `37.68` to `2.59`. The Transformer reduces fragments from
 showing that model-score calibration across operating regimes is the next
 limiting factor. See the [`alarm-control report`](reports/alarm_control.md).
 
+A follow-up preprocessing study compares 16 combinations of batch-stage bins
+and sensor-tail aggregation per model. PCA AUPRC improves from `0.2836` to
+`0.3087` out of fold, but its validation FPR remains `0.3148`; the other model
+families do not improve AUPRC. No configuration is promoted. This rules out
+residual rescaling alone and motivates a supervised causal verifier. See the
+[`score-calibration report`](reports/score_calibration.md).
+
 ## Data
 
 The primary source is [NoBOOM](https://github.com/wagner-d/noboom), a public industrial anomaly-detection benchmark introduced at NeurIPS 2025. The first experiments use `batch_dist_ternary_1_butanol_2_propanol_water`: 91 complete runs, 585,156 time steps, 18 sensors, and phased hard-, soft-, and controller-fault labels. See the [Phase 0 audit](reports/data_audit_bpw.md).
