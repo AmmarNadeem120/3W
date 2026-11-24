@@ -197,3 +197,14 @@ counterfactual score-drop evidence. It does not load the locked test.
 
 Every development command refuses a configuration that enables the locked
 test.
+
+## Run Replay Application
+
+Start the local application from the repository root:
+
+```powershell
+streamlit run app.py
+```
+
+Open `http://127.0.0.1:8501`. The application loads committed checkpoints and
+scores development runs only; the locked test is not offered by the interface.

@@ -32,7 +32,7 @@ completed items and will stay within the 15-item limit.
 | Rubric item | Pts | What must be completed | Current status |
 |---|---:|---|---|
 | Solo project credit | 10 | Complete project individually with supporting Git history | In progress |
-| Functional deployed web application | 10 | Deploy the run-replay interface and document its URL | Planned |
+| Functional deployed web application | 10 | Chronological Streamlit replay with model, alarm, sensor, and event views | Implemented locally; public hosting pending |
 | Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare target-relative labels, constant channels, batch-stage drift, and heterogeneous sensor residuals | Complete; impact report generated |
 | Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | Complete |
 | Applied a distinct model architecture specific to time series | 7 | Adapt published LSTM-P and causal dilated TCN predictors | Complete |
@@ -101,9 +101,11 @@ rubric. The final claim list will avoid counting one contribution twice.
 - Validated sensor residual explanations across 31 events. First-alert top-three
   sensors contain the dominant fault sensor in 74-92% of detected events, and
   exact counterfactual removal drops applicable scores by median 65-98%.
+- Built and browser-tested a responsive Streamlit replay application covering
+  every development run and committed detector while excluding the locked set.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 48 passing automated tests.
+- Added 50 passing automated tests.
 
 The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the
@@ -113,8 +115,8 @@ locked audit set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Build the chronological run-replay web application around frozen models.
-2. Consolidate model comparison, confidence intervals, and final selection.
+1. Consolidate model comparison, confidence intervals, and final selection.
+2. Package or host the replay application at an instructor-accessible URL.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.

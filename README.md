@@ -31,6 +31,7 @@ python scripts/build_splits.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butan
 python scripts/run_zscore_baseline.py --config configs/zscore_baseline.yaml
 python scripts/run_alarm_control.py --config configs/alarm_control.yaml
 python -m pytest
+streamlit run app.py
 ```
 
 The downloaded archive and extracted CSV files remain outside Git. The checksum-validating extractor unpacks only the selected 79 MB subset rather than the complete 7.65 GB release.
@@ -142,6 +143,12 @@ fault residual in `74–92%` of detected events across model families. Exact
 counterfactual removal lowers applicable model scores by a median `65–98%`,
 supporting sensor residuals as useful diagnostic evidence without claiming they
 prove root cause. See the [`error-analysis report`](reports/error_analysis.md).
+
+The Streamlit replay application exposes development runs only and loads the
+committed detector artifacts without retraining. It supports model and run
+selection, raw/controlled alarms, chronological stepping, phase-aware sensor
+and score traces, live sensor evidence, and event-delay tables. The locked
+partition is unavailable by construction.
 
 ## Data
 

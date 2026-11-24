@@ -92,6 +92,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Development-only operating-point/phase error analysis, batch-stage false
   alarm analysis, sensor attribution agreement, exact counterfactual score-drop
   validation, report, and figures on November 24, 2026.
+- Responsive Streamlit chronological replay application, cached model loading,
+  raw/controlled alarm views, sensor evidence, event tables, browser testing,
+  and replay helper tests on November 24, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:
