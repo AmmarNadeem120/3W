@@ -150,6 +150,14 @@ selection, raw/controlled alarms, chronological stepping, phase-aware sensor
 and score traces, live sensor evidence, and event-delay tables. The locked
 partition is unavailable by construction.
 
+The controlled comparison freezes alarm-controlled z-score as the operational
+selection and the TCN sequence predictor as the research leader. Complete-run
+bootstrap intervals are intentionally wide, reflecting only 31 development
+runs. Z-score is selected because it alone meets both the `2%` validation-FPR
+and recall-preservation gates; the decision is stored in
+[`models/final_selection.json`](models/final_selection.json) before locked-test
+access.
+
 ## Data
 
 The primary source is [NoBOOM](https://github.com/wagner-d/noboom), a public industrial anomaly-detection benchmark introduced at NeurIPS 2025. The first experiments use `batch_dist_ternary_1_butanol_2_propanol_water`: 91 complete runs, 585,156 time steps, 18 sensors, and phased hard-, soft-, and controller-fault labels. See the [Phase 0 audit](reports/data_audit_bpw.md).

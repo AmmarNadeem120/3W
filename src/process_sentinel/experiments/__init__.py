@@ -13,6 +13,7 @@ from .supervised import run_supervised_experiment
 from .sequence import run_sequence_experiment
 from .ensemble import run_ensemble_experiment
 from .error_analysis import run_error_analysis
+from .comparison import run_controlled_comparison
 from .zscore import run_zscore_baseline
 
 __all__ = [
@@ -25,5 +26,6 @@ __all__ = [
     "run_sequence_experiment",
     "run_ensemble_experiment",
     "run_error_analysis",
+    "run_controlled_comparison",
     "run_zscore_baseline",
 ]

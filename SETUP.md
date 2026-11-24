@@ -208,3 +208,12 @@ streamlit run app.py
 
 Open `http://127.0.0.1:8501`. The application loads committed checkpoints and
 scores development runs only; the locked test is not offered by the interface.
+
+Freeze the controlled development comparison and final selection artifact:
+
+```powershell
+python scripts/run_controlled_comparison.py --config configs/controlled_comparison.yaml
+```
+
+This computes 300 complete-run bootstrap samples per model and writes
+`models/final_selection.json`. It refuses locked-test configurations.

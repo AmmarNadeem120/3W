@@ -52,7 +52,7 @@ completed items and will stay within the 15-item limit.
 | Explainability analysis | 7 | Attribute alerts to sensors and validate agreement plus counterfactual score drops | Complete |
 | Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Implemented; final documentation pending |
 | At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Implemented; final report pending |
-| Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | Complete alarm-control iteration; final model choice pending |
+| Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | Complete; z-score operational selection versus TCN research leader |
 | Substantive AI-development attribution | 3 | Finalize generated, modified, and debugged work in `ATTRIBUTION.md` | In progress |
 
 The planned total is 77 raw Machine Learning points, capped at 73 by the
@@ -103,9 +103,12 @@ rubric. The final claim list will avoid counting one contribution twice.
   exact counterfactual removal drops applicable scores by median 65-98%.
 - Built and browser-tested a responsive Streamlit replay application covering
   every development run and committed detector while excluding the locked set.
+- Computed 300 complete-run bootstrap samples per model and froze the final
+  operational selection before locked-test access. Z-score alone satisfies both
+  FPR and recall-preservation gates; the TCN remains the research leader.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 50 passing automated tests.
+- Added 51 passing automated tests.
 
 The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the
@@ -115,7 +118,7 @@ locked audit set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Consolidate model comparison, confidence intervals, and final selection.
+1. Run the frozen z-score policy once on the locked test partition.
 2. Package or host the replay application at an instructor-accessible URL.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,

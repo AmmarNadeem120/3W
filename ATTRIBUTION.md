@@ -95,6 +95,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Responsive Streamlit chronological replay application, cached model loading,
   raw/controlled alarm views, sensor evidence, event tables, browser testing,
   and replay helper tests on November 24, 2026.
+- Controlled model comparison, complete-run bootstrap confidence intervals,
+  pre-test operational selection artifact, report, and figures on November 24,
+  2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

@@ -1,0 +1,39 @@
+{
+  "alarm_policy": {
+    "cooldown_steps": 300,
+    "minimum_alarm_steps": 1,
+    "onset_threshold_multiplier": 1.0,
+    "persistence_hits": 1,
+    "persistence_window": 1,
+    "release_threshold_ratio": 0.8
+  },
+  "dataset_fingerprint_sha256": "9e14d090400bf6542e9a9d224937375bd2b87fa35d0b1b82ed18470926aa4c08",
+  "development_metrics": {
+    "alarm_score": -124.97113544894171,
+    "alarm_score_per_event": -4.0313269499658615,
+    "average_alarm_segments_per_detected_event": 2.590909090909091,
+    "average_precision": 0.31266228985076694,
+    "early_detection_frequency": 0.13636363636363635,
+    "event_recall": 0.7096774193548387,
+    "false_alarm_segments": 261,
+    "late_detection_frequency": 0.3181818181818182,
+    "median_detection_delay_steps": 134.5,
+    "point_f1": 0.17462648771840972,
+    "point_false_positive_rate": 0.030862900061655738,
+    "point_precision": 0.4390678721507704,
+    "point_recall": 0.10898631349369409
+  },
+  "locked_test_scored": false,
+  "model_artifact": "models/zscore_baseline.json",
+  "reason": "Only the alarm-controlled z-score policy satisfies both the 2% nominal validation-FPR ceiling and the recall-preservation gate.",
+  "research_leader": "sequence",
+  "schema": "process_sentinel_final_selection/v1",
+  "selected_model": "zscore",
+  "selection_gates": {
+    "maximum_event_recall_loss": 0.05,
+    "maximum_validation_false_positive_rate": 0.02
+  },
+  "split_manifest_sha256": "592f08432e9b13ff7d7b733e84f6fabe4f9e44b467aaff3e36ee4d8b5741da46",
+  "target_label": "Label (advanced/hard fault)",
+  "threshold": 6.334222620728849
+}
