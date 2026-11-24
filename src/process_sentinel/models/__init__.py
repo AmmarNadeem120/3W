@@ -13,7 +13,20 @@ from .autoencoder import (
 )
 from .baselines import SensorZScoreDetector
 from .pca import PCAReconstructionDetector
-from .loading import load_autoencoder_artifact, load_temporal_checkpoint
+from .loading import (
+    load_autoencoder_artifact,
+    load_sequence_checkpoint,
+    load_temporal_checkpoint,
+)
+from .sequence import (
+    MultiHorizonLSTM,
+    MultiHorizonSequenceDetector,
+    MultiHorizonTCN,
+    MultiHorizonWindowDataset,
+    SequenceArchitecture,
+    SequenceTrainingSettings,
+    train_sequence_model,
+)
 from .temporal import (
     CausalTemporalTransformer,
     CausalWindowDataset,
@@ -36,7 +49,15 @@ __all__ = [
     "TemporalTransformerDetector",
     "TrainingSettings",
     "load_autoencoder_artifact",
+    "load_sequence_checkpoint",
     "load_temporal_checkpoint",
+    "MultiHorizonLSTM",
+    "MultiHorizonSequenceDetector",
+    "MultiHorizonTCN",
+    "MultiHorizonWindowDataset",
+    "SequenceArchitecture",
+    "SequenceTrainingSettings",
+    "train_sequence_model",
     "train_denoising_autoencoder",
     "train_temporal_transformer",
 ]

@@ -163,5 +163,16 @@ subsamples nominal observations, and uses nested grouped cross-validation for
 candidate selection and reporting. Its artifact is retained even when rejected
 so the negative comparison remains reproducible.
 
+Train the published-style multi-horizon LSTM-P and causal TCN challengers:
+
+```powershell
+python scripts/run_sequence_predictors.py --config configs/sequence_predictors.yaml
+```
+
+The published LSTM configuration uses 50 historical seconds, hidden widths 30
+and 20, and predicts three future vectors. The experiment also evaluates a
+longer LSTM and two dilated TCNs, then fits covariance-aware residual scoring
+from nominal calibration runs.
+
 Every development command refuses a configuration that enables the locked
 test.

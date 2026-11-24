@@ -38,6 +38,20 @@ code:
 - Adaptation: project naming, validation, complete-run aggregation, tests, and
   integration with the shared ProcessSentinel evaluator
 
+### TimeSeAD Sequence Baselines
+
+The LSTM-P and temporal-convolutional challenger designs are adapted from the
+MIT-licensed TimeSeAD research implementations:
+
+- Repository: https://github.com/wagner-d/TimeSeAD
+- Revision: `bb8efa9ce17f9cfb0bab77df08c32d986de8429e`
+- License: MIT
+- Relevant sources: `timesead/models/prediction/lstm_prediction.py` and
+  `timesead/models/prediction/tcn_prediction.py`
+- Adaptation: run-balanced causal windows, train-only preprocessing,
+  multi-horizon online residual alignment, locked-test guard, common project
+  metrics, model selection, and artifact export
+
 ## AI Development Tools
 
 OpenAI Codex generated or substantially drafted the following work:
@@ -69,6 +83,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Causal sensor-dynamics feature builder and nested grouped supervised verifier,
   including the rejected diagnostic artifact and controlled comparison, on
   November 23, 2026.
+- Published-style multi-horizon LSTM-P and causal TCN architectures,
+  run-balanced training, covariance-aware residual scoring, controlled
+  comparison, artifacts, and tests on November 24, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

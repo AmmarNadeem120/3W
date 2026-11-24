@@ -30,6 +30,14 @@ from .temporal import (
     TemporalTransformerDetector,
     TrainedTemporalModel,
 )
+from .sequence import (
+    MultiHorizonSequenceDetector,
+    SequenceArchitecture,
+    SequenceTrainingSettings,
+    TrainedSequenceModel,
+    build_sequence_model,
+)
+from sklearn.covariance import LedoitWolf
 
 
 def _restore_scaler(metadata: dict[str, Any]) -> StandardScaler:
@@ -134,3 +142,56 @@ def load_temporal_checkpoint(
         mixed_precision_used=False,
     )
     return TemporalTransformerDetector(trained)
+
+
+def load_sequence_checkpoint(
+    path: Path, device: str = "cpu"
+) -> MultiHorizonSequenceDetector:
+    """Load a multi-horizon LSTM/TCN checkpoint for inference."""
+    resolved_device = torch.device(device)
+    if resolved_device.type == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is not available")
+    checkpoint = torch.load(path, map_location=resolved_device, weights_only=True)
+    if checkpoint.get("schema") != "process_sentinel_sequence_predictor_model/v1":
+        raise ValueError("Unsupported sequence checkpoint schema")
+    metadata = checkpoint["metadata"]
+    architecture_values = dict(metadata["architecture"])
+    for key in ("hidden_dims", "filters", "dilations"):
+        architecture_values[key] = tuple(architecture_values.get(key, ()))
+    architecture = SequenceArchitecture(**architecture_values)
+    settings = SequenceTrainingSettings(**metadata["training_settings"])
+    preprocessor = _restore_preprocessor(
+        metadata["preprocessor"], TemporalPreprocessor
+    )
+    model = build_sequence_model(
+        len(preprocessor.selected_feature_names), architecture
+    ).to(resolved_device)
+    model.load_state_dict(checkpoint["state_dict"])
+    model.eval()
+    trained = TrainedSequenceModel(
+        model=model,
+        preprocessor=preprocessor,
+        architecture=architecture,
+        settings=settings,
+        history=[],
+        best_epoch=int(metadata["best_epoch"]),
+        best_validation_loss=float(metadata["best_validation_loss"]),
+        stopped_early=bool(metadata["stopped_early"]),
+        device=resolved_device.type,
+        mixed_precision_used=False,
+    )
+    detector = MultiHorizonSequenceDetector(trained)
+    residual = LedoitWolf()
+    residual.location_ = np.asarray(metadata["residual_mean"], dtype=np.float64)
+    residual.covariance_ = np.asarray(
+        metadata["residual_covariance"], dtype=np.float64
+    )
+    residual.precision_ = np.asarray(
+        metadata["residual_precision"], dtype=np.float64
+    )
+    residual.n_features_in_ = len(residual.location_)
+    detector.residual_model_ = residual
+    detector.residual_scales_ = np.sqrt(
+        np.maximum(np.diag(residual.covariance_), 1e-8)
+    ).reshape(architecture.prediction_horizon, -1)
+    return detector

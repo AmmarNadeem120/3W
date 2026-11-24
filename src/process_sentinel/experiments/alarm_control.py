@@ -32,6 +32,7 @@ from process_sentinel.models import (
     PCAReconstructionDetector,
     SensorZScoreDetector,
     load_autoencoder_artifact,
+    load_sequence_checkpoint,
     load_temporal_checkpoint,
 )
 
@@ -81,6 +82,7 @@ def _model_scores(
     target_label: str,
     feature_names: tuple[str, ...],
     fit_runs,
+    calibration_runs,
     validation_runs,
     development_runs,
 ) -> dict[str, dict[str, Any]]:
@@ -136,6 +138,39 @@ def _model_scores(
             transformer.score(run.features) for run in development_runs
         ],
     }
+    if "sequence" in paths:
+        sequence_artifact = _read_json(paths["sequence"].with_suffix(".json"))
+        _validate_artifact(sequence_artifact, manifest, target_label)
+        sequence = load_sequence_checkpoint(paths["sequence"], device="cpu")
+        result["sequence"] = {
+            "threshold": float(sequence_artifact["threshold"]),
+            "validation": [sequence.score(run.features) for run in validation_runs],
+            "development": [sequence.score(run.features) for run in development_runs],
+        }
+        diagonal_calibration = [
+            np.mean(sequence.feature_scores(run.features), axis=1)
+            for run in calibration_runs
+        ]
+        diagonal_threshold = float(
+            np.quantile(
+                np.concatenate(
+                    [scores[sequence.warmup_steps :] for scores in diagonal_calibration]
+                ),
+                0.99,
+                method="higher",
+            )
+        )
+        result["sequence_diagonal"] = {
+            "threshold": diagonal_threshold,
+            "validation": [
+                np.mean(sequence.feature_scores(run.features), axis=1)
+                for run in validation_runs
+            ],
+            "development": [
+                np.mean(sequence.feature_scores(run.features), axis=1)
+                for run in development_runs
+            ],
+        }
     return result
 
 
@@ -449,23 +484,25 @@ def _render_report(result: dict[str, Any]) -> str:
             "",
             "AUPRC does not change because alarm control transforms thresholded decisions, not the underlying continuous ranking scores.",
             "",
-            "## Final Policies for Locked Evaluation",
+            "## Diagnostic Final Policies",
             "",
-            "These policies are fitted after cross-validation and frozen for the eventual one-time locked-test evaluation.",
+            "A policy is qualified only when its nominal validation FPR is at most 2% and grouped cross-validated event recall loses no more than the configured tolerance relative to raw thresholding.",
             "",
-            "| Model | Policy | Validation FPR | Development event recall | Development ALARM/event | Development AAF |",
-            "|---|---|---:|---:|---:|---:|",
+            "| Model | Policy | Validation FPR | Cross-validated event recall | Development-fit ALARM/event | Development-fit AAF | Qualified |",
+            "|---|---|---:|---:|---:|---:|---|",
         ]
     )
     for name, values in result["models"].items():
         validation = values["final_validation_normal"]
         development = values["final_development_fit"]
+        cross_validated = values["cross_validated_development"]
         lines.append(
             f"| `{name}` | `{values['final_policy_name']}` | "
             f"{validation['point_false_positive_rate']:.4f} | "
-            f"{development['event_recall']:.4f} | "
+            f"{cross_validated['event_recall']:.4f} | "
             f"{development['alarm_score_per_event']:.4f} | "
-            f"{development['average_alarm_segments_per_detected_event']:.2f} |"
+            f"{development['average_alarm_segments_per_detected_event']:.2f} | "
+            f"{'yes' if values['qualified'] else 'no'} |"
         )
     lines.extend(
         [
@@ -502,6 +539,9 @@ def run_alarm_control_experiment(config_path: Path) -> dict[str, Any]:
     fit_runs, feature_names = _load_partition(
         dataset_root, manifest, "fit_normal", target_label
     )
+    calibration_runs, _ = _load_partition(
+        dataset_root, manifest, "calibration_normal", target_label, feature_names
+    )
     validation_runs, _ = _load_partition(
         dataset_root, manifest, "validation_normal", target_label, feature_names
     )
@@ -524,6 +564,7 @@ def run_alarm_control_experiment(config_path: Path) -> dict[str, Any]:
         target_label,
         feature_names,
         fit_runs,
+        calibration_runs,
         validation_runs,
         development_runs,
     )
@@ -552,6 +593,16 @@ def run_alarm_control_experiment(config_path: Path) -> dict[str, Any]:
             groups,
             threshold,
             settings,
+        )
+        controlled["qualified"] = (
+            controlled["final_validation_normal"]["point_false_positive_rate"]
+            <= float(settings["maximum_validation_false_positive_rate"])
+            and controlled["cross_validated_development"]["event_recall"]
+            >= max(
+                0.0,
+                raw_development["event_recall"]
+                - float(settings["maximum_event_recall_loss"]),
+            )
         )
         models[name] = {
             "threshold": threshold,

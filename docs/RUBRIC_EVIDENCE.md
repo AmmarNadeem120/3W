@@ -35,6 +35,7 @@ completed items and will stay within the 15-item limit.
 | Functional deployed web application | 10 | Deploy the run-replay interface and document its URL | Planned |
 | Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare target-relative labels, constant channels, batch-stage drift, and heterogeneous sensor residuals | Complete; impact report generated |
 | Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | Complete |
+| Applied a distinct model architecture specific to time series | 7 | Adapt published LSTM-P and causal dilated TCN predictors | Complete |
 | Created baseline model for comparison | 3 | Fit, calibrate, and report the standalone sensor z-score model | Complete |
 | Defined and trained a custom neural-network architecture | 5 | Custom denoising autoencoder | Complete |
 | Systematic hyperparameter tuning using validation data | 5 | Three autoencoder configurations selected without development fault labels | Complete |
@@ -87,19 +88,24 @@ rubric. The final claim list will avoid counting one contribution twice.
 - Built and nested-cross-validated a 102-feature supervised causal verifier.
   Its AUPRC of 0.1762 was below every base detector, establishing that the
   available labeled signatures do not generalize across operating points.
+- Adapted the published TimeSeAD LSTM-P and causal TCN sequence predictors.
+  Both detect 87.1% of development events; LSTM-P reaches 0.3402 strict F1 and
+  the TCN reaches 0.3196 AUPRC. Alarm control reduces TCN AAF to 1.25 while
+  retaining 77.4% grouped cross-validated event recall.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 40 passing automated tests.
+- Added 44 passing automated tests.
 
-The current z-score baseline is the development leader with `0.3127` AUPRC and
-`0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
-the project's `0.02` operational target. No model is yet considered qualified, and the locked audit
-set remains untouched.
+The published-style TCN is the development event-recall leader at `0.8710` and
+reaches `0.3385` strict F1, while the selected denoising autoencoder retains the
+best AUPRC at `0.3211`. Alarm-controlled z-score is the only policy currently
+qualified under both the 2% validation-FPR and recall-preservation gates. The
+locked audit set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Reproduce a published NoBOOM sequence baseline under the same protocol.
-2. Test a temporal convolutional sequence model motivated by published TEP results.
+1. Test a validation-selected ensemble of complementary score rankings.
+2. Produce per-operating-point, per-phase, and per-sensor error analysis.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.

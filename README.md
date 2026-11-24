@@ -15,8 +15,8 @@ the denoising autoencoder, and the causal temporal Transformer are complete
 under one complete-run evaluation protocol. The locked test remains untouched.
 Exact ALARM scoring and a 256-policy causal alarm-control study are also
 complete. The next performance milestone is operating-regime-aware score
-calibration, motivated by held-out false alarms concentrated at specific
-operating points.
+combination and failure analysis, motivated by complementary precision/recall
+behavior across the completed models.
 
 ## Quick Start
 
@@ -93,7 +93,7 @@ code automatically enables CUDA mixed precision when rerun with a CUDA PyTorch
 build on the 3060 Ti.
 
 The causal alarm-control experiment reproduces NoBOOM's ALARM metric and tests
-256 persistence, hysteresis, minimum-duration, cooldown, and onset-threshold
+384 persistence, hysteresis, minimum-duration, cooldown, and onset-threshold
 combinations per model. In grouped operating-point cross-validation, the
 z-score detector preserves `0.7097` event recall while reducing average alarm
 fragments from `37.68` to `2.59`. The Transformer reduces fragments from
@@ -115,6 +115,19 @@ and event recall is `0.4194`, despite excellent final nominal validation FPR.
 The result shows that labeled fault signatures do not transfer reliably across
 operating points in this small dataset. See the
 [`supervised verifier report`](reports/supervised_verifier.md).
+
+Published-style nominal sequence predictors are the strongest challengers so
+far. The 50-second, three-horizon LSTM-P reaches `0.3137` AUPRC, `0.3402`
+strict F1, and `0.8710` event recall. The analogous causal TCN reaches `0.3196`
+AUPRC, `0.3385` F1, and the same `0.8710` event recall. Alarm control reduces
+the TCN to `1.25` alarm segments per detected event while retaining `0.7742`
+cross-validated event recall, but its validation FPR remains too high. See the
+[`sequence predictor report`](reports/sequence_predictors.md).
+
+Under the strict qualification gate, alarm-controlled z-score is currently the
+only qualified operational policy (`0.25%` validation FPR with `0.7097`
+cross-validated event recall). The TCN is retained as the strongest detector,
+not mislabeled as deployment-ready.
 
 ## Data
 
