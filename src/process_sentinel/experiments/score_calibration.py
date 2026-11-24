@@ -75,7 +75,7 @@ def _validate_artifact(
         raise ValueError("Model artifact and experiment use different target labels")
 
 
-def _detectors(
+def load_completed_detectors(
     repo_root: Path,
     config: dict[str, Any],
     manifest: dict[str, Any],
@@ -448,7 +448,7 @@ def run_score_calibration_experiment(config_path: Path) -> dict[str, Any]:
     development_labels = [run.labels for run in development_runs]
     groups = np.asarray([run.operating_point for run in development_runs])
     settings = dict(config["calibration"])
-    detectors = _detectors(
+    detectors = load_completed_detectors(
         repo_root,
         config,
         manifest,

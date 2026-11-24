@@ -84,9 +84,12 @@ rubric. The final claim list will avoid counting one contribution twice.
 - Compared 16 stage-aware and sensor-tail residual calibrations per model.
   PCA AUPRC improved from 0.2836 to 0.3087, but no configuration both improved
   cross-validated AUPRC and met the 2% validation-FPR requirement.
+- Built and nested-cross-validated a 102-feature supervised causal verifier.
+  Its AUPRC of 0.1762 was below every base detector, establishing that the
+  available labeled signatures do not generalize across operating points.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 38 passing automated tests.
+- Added 40 passing automated tests.
 
 The current z-score baseline is the development leader with `0.3127` AUPRC and
 `0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
@@ -95,8 +98,8 @@ set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Train a supervised causal verifier using base-model residuals and sensor dynamics.
-2. Reproduce a published NoBOOM sequence baseline under the same protocol.
+1. Reproduce a published NoBOOM sequence baseline under the same protocol.
+2. Test a temporal convolutional sequence model motivated by published TEP results.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.

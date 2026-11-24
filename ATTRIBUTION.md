@@ -66,6 +66,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Batch-stage/sensor residual calibration, four aggregation rules,
   operating-point cross-validation, diagnostic artifact, figures, and tests on
   November 23, 2026.
+- Causal sensor-dynamics feature builder and nested grouped supervised verifier,
+  including the rejected diagnostic artifact and controlled comparison, on
+  November 23, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

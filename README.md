@@ -108,6 +108,14 @@ families do not improve AUPRC. No configuration is promoted. This rules out
 residual rescaling alone and motivates a supervised causal verifier. See the
 [`score-calibration report`](reports/score_calibration.md).
 
+The supervised causal verifier combines standardized sensors, four past-only
+change horizons, rolling base-detector scores, and elapsed time in a nested
+operating-point evaluation. It is rejected: AUPRC is `0.1762`, F1 is `0.1752`,
+and event recall is `0.4194`, despite excellent final nominal validation FPR.
+The result shows that labeled fault signatures do not transfer reliably across
+operating points in this small dataset. See the
+[`supervised verifier report`](reports/supervised_verifier.md).
+
 ## Data
 
 The primary source is [NoBOOM](https://github.com/wagner-d/noboom), a public industrial anomaly-detection benchmark introduced at NeurIPS 2025. The first experiments use `batch_dist_ternary_1_butanol_2_propanol_water`: 91 complete runs, 585,156 time steps, 18 sensors, and phased hard-, soft-, and controller-fault labels. See the [Phase 0 audit](reports/data_audit_bpw.md).

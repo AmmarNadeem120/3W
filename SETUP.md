@@ -152,5 +152,16 @@ model with operating-point grouped cross-validation. The resulting report
 explicitly marks configurations that fail either the performance-improvement
 or 2% validation-FPR requirement as unqualified.
 
+Run the nested operating-point evaluation for the supervised causal verifier:
+
+```powershell
+python scripts/run_supervised_verifier.py --config configs/supervised_verifier.yaml
+```
+
+The verifier retains every labeled fault observation, deterministically
+subsamples nominal observations, and uses nested grouped cross-validation for
+candidate selection and reporting. Its artifact is retained even when rejected
+so the negative comparison remains reproducible.
+
 Every development command refuses a configuration that enables the locked
 test.
