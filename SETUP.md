@@ -217,3 +217,9 @@ python scripts/run_controlled_comparison.py --config configs/controlled_comparis
 
 This computes 300 complete-run bootstrap samples per model and writes
 `models/final_selection.json`. It refuses locked-test configurations.
+
+## Locked Evaluation Status
+
+The one-time locked evaluation has already been completed and is committed at
+`reports/locked_test.*`. Do not delete that evidence or rerun the command. The
+runner refuses to overwrite the existing metrics file.

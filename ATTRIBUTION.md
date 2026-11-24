@@ -98,6 +98,8 @@ OpenAI Codex generated or substantially drafted the following work:
 - Controlled model comparison, complete-run bootstrap confidence intervals,
   pre-test operational selection artifact, report, and figures on November 24,
   2026.
+- Guarded one-time locked-test runner, complete-run locked confidence intervals,
+  final comparison figure, and locked report on November 24, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

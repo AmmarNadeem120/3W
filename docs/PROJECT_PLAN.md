@@ -113,6 +113,11 @@ model must be compared against it under the same split and metrics.
 - Public or instructor-accessible deployment.
 - Final README, setup guide, attribution, evaluation results, videos, and self-assessment evidence pointers.
 
+The final operational z-score policy was frozen before locked access and scored
+once on November 24, 2026. It meets the 2% FPR objective on the locked set
+(`0.68%`) while detecting `63.0%` of events. No post-test model or threshold
+tuning is permitted.
+
 ## Scope Control
 
 The initial scope excludes LLMs, RAG, reinforcement learning, diffusion models, and automated control actions. They do not answer the research question. The system detects and explains anomalies; it does not claim to operate a real industrial process.

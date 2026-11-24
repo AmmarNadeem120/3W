@@ -158,6 +158,17 @@ and recall-preservation gates; the decision is stored in
 [`models/final_selection.json`](models/final_selection.json) before locked-test
 access.
 
+### Locked-Test Result
+
+The frozen alarm-controlled z-score policy was evaluated once on the 32 locked
+runs containing 46 hard-fault events. It achieves `0.3825` AUPRC, `0.8050`
+point precision, `0.6304` event recall, `0.1724` early-detection frequency, and
+`0.0068` point FPR. Alarm fragmentation falls to `1.90` segments per detected
+event. Median detection delay is `212 s`, point recall is `0.0916`, and
+ALARM/event remains negative (`-1.4047`), so the final conclusion is strong
+selectivity with incomplete and sometimes delayed coverage. See the
+[`locked-test report`](reports/locked_test.md). No post-test tuning is planned.
+
 ## Data
 
 The primary source is [NoBOOM](https://github.com/wagner-d/noboom), a public industrial anomaly-detection benchmark introduced at NeurIPS 2025. The first experiments use `batch_dist_ternary_1_butanol_2_propanol_water`: 91 complete runs, 585,156 time steps, 18 sensors, and phased hard-, soft-, and controller-fault labels. See the [Phase 0 audit](reports/data_audit_bpw.md).

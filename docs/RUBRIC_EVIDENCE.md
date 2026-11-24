@@ -106,6 +106,9 @@ rubric. The final claim list will avoid counting one contribution twice.
 - Computed 300 complete-run bootstrap samples per model and froze the final
   operational selection before locked-test access. Z-score alone satisfies both
   FPR and recall-preservation gates; the TCN remains the research leader.
+- Executed the frozen policy once on 32 locked runs and 46 fault events. Locked
+  AUPRC is 0.3825, precision 0.8050, event recall 0.6304, FPR 0.0068, and AAF
+  1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
 - Added 51 passing automated tests.
@@ -118,8 +121,8 @@ locked audit set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Run the frozen z-score policy once on the locked test partition.
-2. Package or host the replay application at an instructor-accessible URL.
+1. Package or host the replay application at an instructor-accessible URL.
+2. Finish final README tables, videos, reflection, and self-assessment evidence.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.
