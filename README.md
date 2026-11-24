@@ -129,6 +129,12 @@ only qualified operational policy (`0.25%` validation FPR with `0.7097`
 cross-validated event recall). The TCN is retained as the strongest detector,
 not mislabeled as deployment-ready.
 
+A calibration-tail ensemble search evaluates every mean/max combination of two
+to five completed detectors in grouped cross-validation. The selected
+autoencoder-plus-z-score ensemble reaches `0.3130` AUPRC and `0.7419` event
+recall, but neither beats the best base AUPRC nor meets the 2% validation-FPR
+ceiling, so it is rejected. See the [`ensemble report`](reports/ensemble.md).
+
 ## Data
 
 The primary source is [NoBOOM](https://github.com/wagner-d/noboom), a public industrial anomaly-detection benchmark introduced at NeurIPS 2025. The first experiments use `batch_dist_ternary_1_butanol_2_propanol_water`: 91 complete runs, 585,156 time steps, 18 sensors, and phased hard-, soft-, and controller-fault labels. See the [Phase 0 audit](reports/data_audit_bpw.md).

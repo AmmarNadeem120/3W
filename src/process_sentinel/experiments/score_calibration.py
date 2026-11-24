@@ -32,6 +32,7 @@ from process_sentinel.models import (
     PCAReconstructionDetector,
     SensorZScoreDetector,
     load_autoencoder_artifact,
+    load_sequence_checkpoint,
     load_temporal_checkpoint,
 )
 
@@ -99,7 +100,7 @@ def load_completed_detectors(
         temporal_artifact,
     ):
         _validate_artifact(artifact, manifest, target_label)
-    return {
+    result = {
         "zscore": {
             "detector": SensorZScoreDetector(feature_names).fit(fit_arrays),
             "threshold": float(zscore_artifact["threshold"]),
@@ -119,6 +120,14 @@ def load_completed_detectors(
             "threshold": float(temporal_artifact["threshold"]),
         },
     }
+    if "sequence" in paths:
+        sequence_artifact = _read_json(paths["sequence"].with_suffix(".json"))
+        _validate_artifact(sequence_artifact, manifest, target_label)
+        result["sequence"] = {
+            "detector": load_sequence_checkpoint(paths["sequence"], device="cpu"),
+            "threshold": float(sequence_artifact["threshold"]),
+        }
+    return result
 
 
 def _feature_scores(detector, runs) -> list[np.ndarray]:

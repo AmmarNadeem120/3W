@@ -1,0 +1,70 @@
+{
+  "aggregation": "mean",
+  "configuration": "mean__autoencoder_zscore",
+  "dataset_fingerprint_sha256": "9e14d090400bf6542e9a9d224937375bd2b87fa35d0b1b82ed18470926aa4c08",
+  "members": [
+    "autoencoder",
+    "zscore"
+  ],
+  "normalizers": {
+    "autoencoder": {
+      "calibration_quantiles": {
+        "0.5": 0.19860249757766724,
+        "0.9": 0.8670313119888307,
+        "0.95": 1.2291616022586822,
+        "0.99": 2.3994096994400023,
+        "0.999": 6.182942959308299
+      },
+      "calibration_rows": 27260,
+      "minimum_survival": 1e-06
+    },
+    "pca": {
+      "calibration_quantiles": {
+        "0.5": 5.27501187760455,
+        "0.9": 9.957614122112478,
+        "0.95": 12.02432093970862,
+        "0.99": 16.43405349740391,
+        "0.999": 86.26374626073081
+      },
+      "calibration_rows": 27260,
+      "minimum_survival": 1e-06
+    },
+    "sequence": {
+      "calibration_quantiles": {
+        "0.5": 28.090515003926328,
+        "0.9": 78.09484635162912,
+        "0.95": 129.4082244746951,
+        "0.99": 256.4308722528666,
+        "0.999": 845.4785552270895
+      },
+      "calibration_rows": 27052,
+      "minimum_survival": 1e-06
+    },
+    "transformer": {
+      "calibration_quantiles": {
+        "0.5": 0.011184289585798979,
+        "0.9": 0.03699923492968083,
+        "0.95": 0.0875239517539739,
+        "0.99": 0.49556450903415883,
+        "0.999": 1.1646012570858102
+      },
+      "calibration_rows": 27140,
+      "minimum_survival": 1e-06
+    },
+    "zscore": {
+      "calibration_quantiles": {
+        "0.5": 1.9307206310905478,
+        "0.9": 3.256836424471517,
+        "0.95": 4.073455519686358,
+        "0.99": 6.328993939443749,
+        "0.999": 11.688452576899573
+      },
+      "calibration_rows": 27260,
+      "minimum_survival": 1e-06
+    }
+  },
+  "qualified": false,
+  "schema": "process_sentinel_ensemble_model/v1",
+  "target_label": "Label (advanced/hard fault)",
+  "threshold": 1.9930478638969613
+}

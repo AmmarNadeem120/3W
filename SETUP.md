@@ -174,5 +174,16 @@ and 20, and predicts three future vectors. The experiment also evaluates a
 longer LSTM and two dilated TCNs, then fits covariance-aware residual scoring
 from nominal calibration runs.
 
+Evaluate all calibrated mean/max score ensembles without retraining the base
+models:
+
+```powershell
+python scripts/run_ensemble.py --config configs/ensemble.yaml
+```
+
+This searches every two-to-five-model subset in five grouped folds. The
+ensemble is retained only when out-of-fold AUPRC exceeds every base model and
+the selected validation FPR is at most 2%.
+
 Every development command refuses a configuration that enables the locked
 test.

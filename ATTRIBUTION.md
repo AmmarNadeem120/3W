@@ -86,6 +86,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Published-style multi-horizon LSTM-P and causal TCN architectures,
   run-balanced training, covariance-aware residual scoring, controlled
   comparison, artifacts, and tests on November 24, 2026.
+- Calibration-tail normalization and grouped cross-validation across 52
+  score-level model ensembles, including the rejected ensemble artifact and
+  report, on November 24, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

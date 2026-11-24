@@ -8,6 +8,7 @@ from .alarm import alarm_score, alarm_score_runs
 from .alarm_policy import AlarmPolicy, apply_alarm_policy, apply_alarm_policy_runs
 from .metrics import calibrate_threshold, contiguous_segments, evaluate_runs
 from .score_calibration import StageResidualCalibrator, aggregate_evidence
+from .ensemble import EmpiricalTailNormalizer
 
 __all__ = [
     "AlarmPolicy",
@@ -20,4 +21,5 @@ __all__ = [
     "evaluate_runs",
     "StageResidualCalibrator",
     "aggregate_evidence",
+    "EmpiricalTailNormalizer",
 ]

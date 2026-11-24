@@ -11,6 +11,7 @@ from .score_calibration import run_score_calibration_experiment
 from .temporal import run_temporal_experiment
 from .supervised import run_supervised_experiment
 from .sequence import run_sequence_experiment
+from .ensemble import run_ensemble_experiment
 from .zscore import run_zscore_baseline
 
 __all__ = [
@@ -21,5 +22,6 @@ __all__ = [
     "run_temporal_experiment",
     "run_supervised_experiment",
     "run_sequence_experiment",
+    "run_ensemble_experiment",
     "run_zscore_baseline",
 ]

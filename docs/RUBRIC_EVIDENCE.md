@@ -92,9 +92,12 @@ rubric. The final claim list will avoid counting one contribution twice.
   Both detect 87.1% of development events; LSTM-P reaches 0.3402 strict F1 and
   the TCN reaches 0.3196 AUPRC. Alarm control reduces TCN AAF to 1.25 while
   retaining 77.4% grouped cross-validated event recall.
+- Evaluated 52 calibrated score ensembles in grouped cross-validation. The
+  selected autoencoder-plus-z-score pair reached 0.3130 AUPRC and was rejected
+  because it did not beat the 0.3211 base result or meet the 2% FPR ceiling.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 44 passing automated tests.
+- Added 46 passing automated tests.
 
 The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the
@@ -104,8 +107,8 @@ locked audit set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Test a validation-selected ensemble of complementary score rankings.
-2. Produce per-operating-point, per-phase, and per-sensor error analysis.
+1. Produce per-operating-point, per-phase, and per-sensor error analysis.
+2. Validate sensor explanations and counterfactual score behavior.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.
