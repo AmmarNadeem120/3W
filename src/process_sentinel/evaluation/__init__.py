@@ -9,6 +9,7 @@ from .alarm_policy import AlarmPolicy, apply_alarm_policy, apply_alarm_policy_ru
 from .metrics import calibrate_threshold, contiguous_segments, evaluate_runs
 from .score_calibration import StageResidualCalibrator, aggregate_evidence
 from .ensemble import EmpiricalTailNormalizer
+from .analysis import event_detection_rows, false_alarm_stages, phase_point_recall
 
 __all__ = [
     "AlarmPolicy",
@@ -22,4 +23,7 @@ __all__ = [
     "StageResidualCalibrator",
     "aggregate_evidence",
     "EmpiricalTailNormalizer",
+    "event_detection_rows",
+    "false_alarm_stages",
+    "phase_point_recall",
 ]

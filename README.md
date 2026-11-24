@@ -135,6 +135,14 @@ autoencoder-plus-z-score ensemble reaches `0.3130` AUPRC and `0.7419` event
 recall, but neither beats the best base AUPRC nor meets the 2% validation-FPR
 ceiling, so it is rejected. See the [`ensemble report`](reports/ensemble.md).
 
+Development error analysis localizes the remaining sequence-model misses to
+operating points 010, 011, and 018, while false alarms are concentrated at
+operating points 001 and 032. First-alert top-three sensors contain the dominant
+fault residual in `74–92%` of detected events across model families. Exact
+counterfactual removal lowers applicable model scores by a median `65–98%`,
+supporting sensor residuals as useful diagnostic evidence without claiming they
+prove root cause. See the [`error-analysis report`](reports/error_analysis.md).
+
 ## Data
 
 The primary source is [NoBOOM](https://github.com/wagner-d/noboom), a public industrial anomaly-detection benchmark introduced at NeurIPS 2025. The first experiments use `batch_dist_ternary_1_butanol_2_propanol_water`: 91 complete runs, 585,156 time steps, 18 sensors, and phased hard-, soft-, and controller-fault labels. See the [Phase 0 audit](reports/data_audit_bpw.md).

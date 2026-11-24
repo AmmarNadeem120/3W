@@ -47,9 +47,9 @@ completed items and will stay within the 15-item limit.
 | Gradient clipping or mixed precision | 3 | Gradient clipping on every learned-model update; CUDA AMP path implemented | Complete |
 | Measured inference time or computational efficiency | 3 | Per-observation inference timing for learned models | Complete |
 | Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | Complete; final consolidated table pending |
-| Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, and late detections by fault and phase | Planned |
+| Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, late detections, operating points, and phases | Complete |
 | Ablation study varying two methodological choices | 7 | Vary persistence, hysteresis, onset threshold, minimum duration, and cooldown | Complete alarm-control study; final summary pending |
-| Explainability analysis | 7 | Attribute alerts to sensors and validate representative examples | Planned |
+| Explainability analysis | 7 | Attribute alerts to sensors and validate agreement plus counterfactual score drops | Complete |
 | Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Implemented; final documentation pending |
 | At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Implemented; final report pending |
 | Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | Complete alarm-control iteration; final model choice pending |
@@ -95,9 +95,15 @@ rubric. The final claim list will avoid counting one contribution twice.
 - Evaluated 52 calibrated score ensembles in grouped cross-validation. The
   selected autoencoder-plus-z-score pair reached 0.3130 AUPRC and was rejected
   because it did not beat the 0.3211 base result or meet the 2% FPR ceiling.
+- Localized misses and false alarms by operating point, run, phase, and batch
+  stage. Sequence misses concentrate at operating points 010, 011, and 018;
+  false alarms concentrate at 001 and nominal-only 032.
+- Validated sensor residual explanations across 31 events. First-alert top-three
+  sensors contain the dominant fault sensor in 74-92% of detected events, and
+  exact counterfactual removal drops applicable scores by median 65-98%.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 46 passing automated tests.
+- Added 48 passing automated tests.
 
 The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the
@@ -107,8 +113,8 @@ locked audit set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Produce per-operating-point, per-phase, and per-sensor error analysis.
-2. Validate sensor explanations and counterfactual score behavior.
+1. Build the chronological run-replay web application around frozen models.
+2. Consolidate model comparison, confidence intervals, and final selection.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.

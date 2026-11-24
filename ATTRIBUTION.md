@@ -89,6 +89,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Calibration-tail normalization and grouped cross-validation across 52
   score-level model ensembles, including the rejected ensemble artifact and
   report, on November 24, 2026.
+- Development-only operating-point/phase error analysis, batch-stage false
+  alarm analysis, sensor attribution agreement, exact counterfactual score-drop
+  validation, report, and figures on November 24, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

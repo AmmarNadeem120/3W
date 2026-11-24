@@ -185,5 +185,15 @@ This searches every two-to-five-model subset in five grouped folds. The
 ensemble is retained only when out-of-fold AUPRC exceeds every base model and
 the selected validation FPR is at most 2%.
 
+Generate development-only error analysis and sensor-explanation validation:
+
+```powershell
+python scripts/run_error_analysis.py --config configs/error_analysis.yaml
+```
+
+This produces operating-point and phase breakdowns, batch-stage false-alarm
+counts, event-level miss/late-detection rows, residual sensor rankings, and
+counterfactual score-drop evidence. It does not load the locked test.
+
 Every development command refuses a configuration that enables the locked
 test.

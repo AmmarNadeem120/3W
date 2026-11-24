@@ -1,0 +1,20 @@
+dataset_root: data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water
+split_manifest: configs/splits/bpw_v1.json
+target_label: Label (advanced/hard fault)
+
+models:
+  zscore: models/zscore_baseline.json
+  pca: models/pca_baseline.json
+  autoencoder: models/denoising_autoencoder.json
+  transformer: models/causal_transformer.pt
+  sequence: models/sequence_predictor.pt
+
+alarm_control_report: reports/alarm_control.json
+stage_bins: 5
+evaluation_partition: development_test
+locked_test_enabled: false
+
+outputs:
+  metrics: reports/error_analysis.json
+  report: reports/error_analysis.md
+  figure: reports/figures/error_analysis.png
