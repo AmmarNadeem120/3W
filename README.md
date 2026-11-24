@@ -10,13 +10,11 @@ Can a temporal anomaly detector identify industrial process faults earlier than 
 
 ## Project Status
 
-**Phase 4: core model families complete.** Sensor z-score, PCA reconstruction,
-the denoising autoencoder, and the causal temporal Transformer are complete
-under one complete-run evaluation protocol. The locked test remains untouched.
-Exact ALARM scoring and a 256-policy causal alarm-control study are also
-complete. The next performance milestone is operating-regime-aware score
-combination and failure analysis, motivated by complementary precision/recall
-behavior across the completed models.
+**Final evaluation complete.** Five detector families, controlled ablations,
+error analysis, explanations, the replay application, and the one-time locked
+audit are complete. The selected policy was frozen before locked access and no
+post-test tuning is planned. Remaining submission work is recording the two
+course videos and replacing their README placeholders with direct links.
 
 ## Quick Start
 
@@ -36,7 +34,7 @@ streamlit run app.py
 
 The downloaded archive and extracted CSV files remain outside Git. The checksum-validating extractor unpacks only the selected 79 MB subset rather than the complete 7.65 GB release.
 
-## Planned Models
+## Model Families
 
 1. Rolling statistical baseline such as z-score or EWMA.
 2. PCA reconstruction using squared prediction error (the Q statistic).
@@ -57,9 +55,9 @@ The locked test split is opened after model selection.
 
 Primary metrics are area under the precision-recall curve, event recall,
 early-detection frequency, point F1, false-alarm burden, and detection delay.
-Evaluation will later include fault-type breakdowns, out-of-distribution
-holdouts, controlled ablations, confidence intervals, and representative
-failure cases.
+Evaluation includes operating-point and phase breakdowns, controlled
+ablations, complete-run confidence intervals, representative failure cases,
+sensor explanations, and exact NoBOOM ALARM scoring.
 
 ### Current Development Result
 
@@ -191,8 +189,8 @@ reports/figures/      Curated figures suitable for the final report
 
 ## Video Links
 
-- Demo video: to be added before submission.
-- Technical walkthrough: to be added before submission.
+- Demo video: pending recording; [recording script](docs/DEMO_SCRIPT.md).
+- Technical walkthrough: pending recording; [recording script](docs/TECHNICAL_WALKTHROUGH_SCRIPT.md).
 
 ## Documentation
 
@@ -200,3 +198,5 @@ reports/figures/      Curated figures suitable for the final report
 - [Attribution](ATTRIBUTION.md)
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Rubric evidence](docs/RUBRIC_EVIDENCE.md)
+- [Final report](docs/FINAL_REPORT.md)
+- [Completed self-assessment](deliverables/self_assessment.docx)

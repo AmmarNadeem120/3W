@@ -131,14 +131,14 @@ command writes a `.pt` checkpoint, JSON metadata and metrics, training curves,
 score distributions, and an explained replay example.
 
 Evaluate exact NoBOOM ALARM and cross-validate causal alarm-control policies
-against all four committed model artifacts:
+against all completed detector artifacts:
 
 ```powershell
 python scripts/run_alarm_control.py --config configs/alarm_control.yaml
 ```
 
 This performs inference only; it does not retrain the neural models. It tests
-256 policy configurations per model, holds out complete operating points in
+384 policy configurations per model, holds out complete operating points in
 five folds, writes `reports/alarm_control.*`, and never loads the locked test.
 
 Run the stage-aware, sensor-residual preprocessing comparison:

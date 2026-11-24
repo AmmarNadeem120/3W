@@ -31,7 +31,7 @@ completed items and will stay within the 15-item limit.
 
 | Rubric item | Pts | What must be completed | Current status |
 |---|---:|---|---|
-| Solo project credit | 10 | Complete project individually with supporting Git history | In progress |
+| Solo project credit | 10 | Complete project individually with supporting Git history | Complete |
 | Functional deployed web application | 10 | Chronological Streamlit replay with model, alarm, sensor, and event views | Implemented locally; public hosting pending |
 | Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare target-relative labels, constant channels, batch-stage drift, and heterogeneous sensor residuals | Complete; impact report generated |
 | Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | Complete |
@@ -46,25 +46,26 @@ completed items and will stay within the 15-item limit.
 | Layer normalization | 3 | Transformer and autoencoder layer normalization | Complete |
 | Gradient clipping or mixed precision | 3 | Gradient clipping on every learned-model update; CUDA AMP path implemented | Complete |
 | Measured inference time or computational efficiency | 3 | Per-observation inference timing for learned models | Complete |
-| Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | Complete; final consolidated table pending |
+| Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | Complete; final table and intervals generated |
 | Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, late detections, operating points, and phases | Complete |
-| Ablation study varying two methodological choices | 7 | Vary persistence, hysteresis, onset threshold, minimum duration, and cooldown | Complete alarm-control study; final summary pending |
+| Ablation study varying two methodological choices | 7 | Vary persistence, hysteresis, onset threshold, minimum duration, and cooldown | Complete; 384-policy summary generated |
 | Explainability analysis | 7 | Attribute alerts to sensors and validate agreement plus counterfactual score drops | Complete |
-| Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Implemented; final documentation pending |
-| At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Implemented; final report pending |
+| Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Complete; one-time locked audit documented |
+| At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Complete; development and locked reports generated |
 | Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | Complete; z-score operational selection versus TCN research leader |
-| Substantive AI-development attribution | 3 | Finalize generated, modified, and debugged work in `ATTRIBUTION.md` | In progress |
+| Substantive AI-development attribution | 3 | Finalize generated, modified, and debugged work in `ATTRIBUTION.md` | Complete |
 
-The planned total is 77 raw Machine Learning points, capped at 73 by the
-rubric. The final claim list will avoid counting one contribution twice.
+The completed self-assessment selects 15 distinct Machine Learning items worth
+91 raw points, capped at 73 by the rubric. Video-dependent items remain
+unclaimed until direct recording links exist.
 
 ## Work Completed So Far
 
 - Downloaded and checksum-verified NoBOOM v1.0.0.
 - Audited 91 complete batch runs containing 585,156 one-second observations
   from 18 process sensors.
-- Built deterministic fit, validation, calibration, development, and untouched
-  locked-audit partitions.
+- Built deterministic fit, validation, calibration, development, and initially
+  untouched locked-audit partitions.
 - Implemented strict numeric loading, train-only scaling, constant-feature
   removal, and the sensor z-score detector.
 - Implemented PCA reconstruction scoring and evaluated four retained-variance
@@ -77,7 +78,7 @@ rubric. The final claim list will avoid counting one contribution twice.
   80.6% event recall but remains sensitive to normal transients.
 - Implemented phased event metrics for early detection and alarm burden.
 - Matched the official ALARM implementation on 3,000 randomized cases and
-  cross-validated 256 causal alarm policies per model by held-out operating
+  cross-validated 384 causal alarm policies per model by held-out operating
   point. Z-score AAF fell from 37.68 to 2.59 with event recall unchanged.
 - Added portable loaders for the committed neural checkpoints and a one-command
   dataset setup that verifies all 91 runs, 585,156 rows, source fingerprint,
@@ -117,12 +118,9 @@ The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the
 best AUPRC at `0.3211`. Alarm-controlled z-score is the only policy currently
 qualified under both the 2% validation-FPR and recall-preservation gates. The
-locked audit set remains untouched.
+locked audit was opened once after selection and is now frozen against further tuning.
 
 ## Remaining High-Value Work
 
 1. Package or host the replay application at an instructor-accessible URL.
-2. Finish final README tables, videos, reflection, and self-assessment evidence.
-3. Produce error analysis, sensor attribution, and the replay application.
-4. Open the locked test once, then finish README evidence, videos, reflection,
-   and the self-assessment template.
+2. Record the demo and technical walkthrough, upload them, and replace README placeholders with direct links.

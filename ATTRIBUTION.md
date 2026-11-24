@@ -25,7 +25,7 @@ No ODIN production data, proprietary process information, model weights, screens
 
 ### Course Material
 
-The PCA, latent-factor, autoencoder, neural-network training, and Transformer designs will be based on the supplied ECE 685 and ECE 387 course material. Exact lecture references will be added beside the corresponding implementation and in the technical walkthrough.
+The PCA, latent-factor, autoencoder, neural-network training, and Transformer designs apply concepts from the supplied ECE 685 and ECE 387 course material. The technical walkthrough script points to each corresponding implementation.
 
 ### ALARM Metric
 
@@ -100,6 +100,8 @@ OpenAI Codex generated or substantially drafted the following work:
   2026.
 - Guarded one-time locked-test runner, complete-run locked confidence intervals,
   final comparison figure, and locked report on November 24, 2026.
+- Completed rubric self-assessment, final report, and modular demo and technical
+  walkthrough recording scripts on November 24, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

@@ -8,3 +8,4 @@
 *.pt binary
 *.pth binary
 *.npz binary
+*.docx binary
