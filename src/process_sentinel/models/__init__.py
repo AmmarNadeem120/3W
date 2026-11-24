@@ -13,6 +13,7 @@ from .autoencoder import (
 )
 from .baselines import SensorZScoreDetector
 from .pca import PCAReconstructionDetector
+from .loading import load_autoencoder_artifact, load_temporal_checkpoint
 from .temporal import (
     CausalTemporalTransformer,
     CausalWindowDataset,
@@ -34,6 +35,8 @@ __all__ = [
     "TemporalTrainingSettings",
     "TemporalTransformerDetector",
     "TrainingSettings",
+    "load_autoencoder_artifact",
+    "load_temporal_checkpoint",
     "train_denoising_autoencoder",
     "train_temporal_transformer",
 ]

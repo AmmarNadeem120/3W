@@ -46,10 +46,15 @@ def evaluate_runs(
     labels_by_run: list[np.ndarray],
     scores_by_run: list[np.ndarray],
     threshold: float,
+    alerts_by_run: list[np.ndarray] | None = None,
+    false_alarm_tolerance: int = 2,
+    include_average_precision: bool = True,
 ) -> dict:
     """Evaluate scores without joining events across run boundaries."""
     if len(labels_by_run) != len(scores_by_run) or not labels_by_run:
         raise ValueError("Aligned nonempty label and score run lists are required")
+    if alerts_by_run is not None and len(alerts_by_run) != len(labels_by_run):
+        raise ValueError("Alert runs must align with labels and scores")
 
     all_labels: list[np.ndarray] = []
     all_scores: list[np.ndarray] = []
@@ -59,7 +64,8 @@ def evaluate_runs(
     event_alarm_segments = 0
     delays: list[int] = []
 
-    for labels, scores in zip(labels_by_run, scores_by_run):
+    evaluated_alerts: list[np.ndarray] = []
+    for run_index, (labels, scores) in enumerate(zip(labels_by_run, scores_by_run)):
         labels = np.asarray(labels, dtype=np.int8)
         scores = np.asarray(scores, dtype=float)
         if labels.ndim != 1 or scores.ndim != 1 or labels.shape != scores.shape:
@@ -67,7 +73,14 @@ def evaluate_runs(
         if not np.all(np.isfinite(scores)):
             raise ValueError("Scores must be finite")
         truth = labels > 0
-        alerts = scores >= threshold
+        alerts = (
+            scores >= threshold
+            if alerts_by_run is None
+            else np.asarray(alerts_by_run[run_index], dtype=bool)
+        )
+        if alerts.ndim != 1 or alerts.shape != labels.shape:
+            raise ValueError("Every alert run must align with its labels")
+        evaluated_alerts.append(alerts)
         true_positive += int(np.sum(alerts & truth))
         false_positive += int(np.sum(alerts & ~truth))
         false_negative += int(np.sum(~alerts & truth))
@@ -94,11 +107,20 @@ def evaluate_runs(
     scores = np.concatenate(all_scores)
     nominal_steps = int(np.sum(labels == 0))
     average_precision = (
-        float(average_precision_score(labels, scores)) if np.any(labels) else None
+        float(average_precision_score(labels, scores))
+        if include_average_precision and np.any(labels)
+        else None
     )
     precision = _safe_ratio(true_positive, true_positive + false_positive)
     recall = _safe_ratio(true_positive, true_positive + false_negative)
     f1 = _safe_ratio(2.0 * precision * recall, precision + recall)
+    from .alarm import alarm_score_runs
+
+    alarm = alarm_score_runs(
+        evaluated_alerts,
+        [np.asarray(labels) > 0 for labels in labels_by_run],
+        false_alarm_tolerance,
+    )
 
     return {
         "runs": len(labels_by_run),
@@ -127,6 +149,8 @@ def evaluate_runs(
         "average_alarm_segments_per_detected_event": _safe_ratio(
             event_alarm_segments, detected_events
         ),
+        "alarm_score": alarm,
+        "alarm_score_per_event": _safe_ratio(alarm, events),
         "confusion": {
             "true_positive": true_positive,
             "false_positive": false_positive,

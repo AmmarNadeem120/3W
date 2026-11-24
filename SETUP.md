@@ -37,13 +37,25 @@ The smoke test should pass before dataset or experiment work begins.
 
 ## Dataset Setup
 
-Download NoBOOM v1.0.0 from the public Kaggle API:
+Download, extract, and verify the exact NoBOOM subset and committed split in
+one command:
+
+```powershell
+python scripts/setup_noboom_data.py
+```
+
+The command reuses a valid local archive or dataset. On a fresh clone it
+downloads NoBOOM v1.0.0 from the public Kaggle API, verifies the release
+checksum, extracts only the selected subset, recomputes its source fingerprint,
+and checks that every split matches `configs/splits/bpw_v1.json`.
+
+The equivalent manual download command is:
 
 ```powershell
 curl.exe -L --fail --output data/raw/noboom-v1.0.0.zip "https://www.kaggle.com/api/v1/datasets/download/faebs94/noboom-anomaly-detection-in-chemical-processes?datasetVersionNumber=1"
 ```
 
-Extract only the selected batch-distillation subset. The extractor verifies the known release checksum before writing files:
+Then extract only the selected batch-distillation subset:
 
 ```powershell
 python scripts/extract_noboom_subset.py
@@ -118,7 +130,16 @@ vectors. `device: auto` uses CUDA when available and CPU otherwise;
 command writes a `.pt` checkpoint, JSON metadata and metrics, training curves,
 score distributions, and an explained replay example.
 
-The command refuses a configuration that enables the locked test during
-development. Commands for model comparison, ablations, and the replay
-application will be added one milestone at a time after implementation and
-testing.
+Evaluate exact NoBOOM ALARM and cross-validate causal alarm-control policies
+against all four committed model artifacts:
+
+```powershell
+python scripts/run_alarm_control.py --config configs/alarm_control.yaml
+```
+
+This performs inference only; it does not retrain the neural models. It tests
+256 policy configurations per model, holds out complete operating points in
+five folds, writes `reports/alarm_control.*`, and never loads the locked test.
+
+Every development command refuses a configuration that enables the locked
+test.

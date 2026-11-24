@@ -13,8 +13,10 @@ Can a temporal anomaly detector identify industrial process faults earlier than 
 **Phase 4: core model families complete.** Sensor z-score, PCA reconstruction,
 the denoising autoencoder, and the causal temporal Transformer are complete
 under one complete-run evaluation protocol. The locked test remains untouched.
-The next milestone is controlled comparison, persistence/ablation experiments,
-and a longer CUDA refinement on the 3060 Ti.
+Exact ALARM scoring and a 256-policy causal alarm-control study are also
+complete. The next performance milestone is operating-regime-aware score
+calibration, motivated by held-out false alarms concentrated at specific
+operating points.
 
 ## Quick Start
 
@@ -23,11 +25,11 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-curl.exe -L --fail --output data/raw/noboom-v1.0.0.zip "https://www.kaggle.com/api/v1/datasets/download/faebs94/noboom-anomaly-detection-in-chemical-processes?datasetVersionNumber=1"
-python scripts/extract_noboom_subset.py
+python scripts/setup_noboom_data.py
 python scripts/audit_dataset.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --json-out reports/data_audit_bpw.json --markdown-out reports/data_audit_bpw.md
 python scripts/build_splits.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --output configs/splits/bpw_v1.json
 python scripts/run_zscore_baseline.py --config configs/zscore_baseline.yaml
+python scripts/run_alarm_control.py --config configs/alarm_control.yaml
 python -m pytest
 ```
 
@@ -90,6 +92,15 @@ remaining too sensitive to normal transients. See the
 code automatically enables CUDA mixed precision when rerun with a CUDA PyTorch
 build on the 3060 Ti.
 
+The causal alarm-control experiment reproduces NoBOOM's ALARM metric and tests
+256 persistence, hysteresis, minimum-duration, cooldown, and onset-threshold
+combinations per model. In grouped operating-point cross-validation, the
+z-score detector preserves `0.7097` event recall while reducing average alarm
+fragments from `37.68` to `2.59`. The Transformer reduces fragments from
+`67.84` to `3.09` while retaining `0.7419` event recall. ALARM remains negative,
+showing that model-score calibration across operating regimes is the next
+limiting factor. See the [`alarm-control report`](reports/alarm_control.md).
+
 ## Data
 
 The primary source is [NoBOOM](https://github.com/wagner-d/noboom), a public industrial anomaly-detection benchmark introduced at NeurIPS 2025. The first experiments use `batch_dist_ternary_1_butanol_2_propanol_water`: 91 complete runs, 585,156 time steps, 18 sensors, and phased hard-, soft-, and controller-fault labels. See the [Phase 0 audit](reports/data_audit_bpw.md).
@@ -105,7 +116,7 @@ docs/                 Project plan and rubric evidence ledger
 src/process_sentinel/ Importable project package
 tests/                Automated tests
 artifacts/            Generated metrics and predictions; ignored by default
-models/               Trained model artifacts; ignored by default
+models/               Curated portable model artifacts committed to Git
 runs/                 Local experiment runs; ignored by default
 reports/figures/      Curated figures suitable for the final report
 ```

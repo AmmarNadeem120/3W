@@ -4,6 +4,21 @@
 
 Build and evaluate a leak-resistant early-warning system for multivariate industrial process data. The project must answer one question: whether temporal context improves fault detection speed without creating an unacceptable false-alarm burden.
 
+## Development Decision Rule
+
+Every substantial experiment must satisfy at least one gate and should satisfy
+both whenever possible:
+
+1. **Performance:** improve an honestly held-out metric or reproduce/beat a
+   published NoBOOM result under a matched dataset, target, split, and metric.
+2. **Course evidence:** complete a distinct rubric capability with quantitative
+   evidence, without describing the same work as two different claims.
+
+Same-dataset, same-protocol comparisons take priority. Results from SWaT,
+WADI, and Tennessee Eastman provide architectural context but are not treated
+as direct leaderboard scores. GPU use is an implementation option only when it
+enables a useful experiment; it is not a project objective by itself.
+
 ## Non-Negotiable Decisions
 
 - Use only data that can legally and safely appear in a course project.
@@ -85,6 +100,10 @@ model must be compared against it under the same split and metrics.
 - Out-of-distribution holdout by fault type or process.
 - Ablations for temporal context, whitening, and denoising.
 - Qualitative replay examples showing true positives, false positives, false negatives, and late detections.
+- Exact NoBOOM ALARM scoring and causal alarm-control cross-validation.
+- Published NoBOOM LSTM-predictor reproduction on a matched protocol.
+- Preserve unsuccessful iterations when they directly motivate the next model
+  or preprocessing change.
 
 ## Phase 5: Application and Delivery
 

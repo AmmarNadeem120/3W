@@ -20,7 +20,7 @@ splits and false-alarm constraint.
 | PCA baseline | Linear models and dimensionality reduction | Fitted artifact, configuration table, scree plot, and residual analysis |
 | Denoising autoencoder | Neural networks, representation learning, regularization | Custom architecture, training curves, reconstruction analysis, three configurations |
 | Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement, CPU checkpoint |
-| Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate |
+| Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate, exact ALARM |
 | Error analysis and explanation | Model evaluation and interpretability | Failure-case plots and sensor-level contributions |
 | Run-replay application | Applied ML system integration and deployment | Working web application and demo video |
 
@@ -45,13 +45,13 @@ completed items and will stay within the 15-item limit.
 | Layer normalization | 3 | Transformer and autoencoder layer normalization | Complete |
 | Gradient clipping or mixed precision | 3 | Gradient clipping on every learned-model update; CUDA AMP path implemented | Complete |
 | Measured inference time or computational efficiency | 3 | Per-observation inference timing for learned models | Complete |
-| Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | In progress |
+| Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | Complete; final consolidated table pending |
 | Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, and late detections by fault and phase | Planned |
-| Ablation study varying two methodological choices | 7 | Vary temporal context plus denoising or persistence | Planned |
+| Ablation study varying two methodological choices | 7 | Vary persistence, hysteresis, onset threshold, minimum duration, and cooldown | Complete alarm-control study; final summary pending |
 | Explainability analysis | 7 | Attribute alerts to sensors and validate representative examples | Planned |
 | Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Implemented; final documentation pending |
 | At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Implemented; final report pending |
-| Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | In progress |
+| Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | Complete alarm-control iteration; final model choice pending |
 | Substantive AI-development attribution | 3 | Finalize generated, modified, and debugged work in `ATTRIBUTION.md` | In progress |
 
 The planned total is 77 raw Machine Learning points, capped at 73 by the
@@ -75,9 +75,15 @@ rubric. The final claim list will avoid counting one contribution twice.
   30-second windows and residual one-step prediction. The selected model reaches
   80.6% event recall but remains sensitive to normal transients.
 - Implemented phased event metrics for early detection and alarm burden.
+- Matched the official ALARM implementation on 3,000 randomized cases and
+  cross-validated 256 causal alarm policies per model by held-out operating
+  point. Z-score AAF fell from 37.68 to 2.59 with event recall unchanged.
+- Added portable loaders for the committed neural checkpoints and a one-command
+  dataset setup that verifies all 91 runs, 585,156 rows, source fingerprint,
+  and committed partitions.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 30 passing automated tests.
+- Added 36 passing automated tests.
 
 The current z-score baseline is the development leader with `0.3127` AUPRC and
 `0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
@@ -86,8 +92,8 @@ set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Rerun the selected Transformer longer with CUDA mixed precision on the 3060 Ti.
-2. Run the controlled architecture comparison, persistence, and ablations.
+1. Add operating-regime-aware calibration and sensor-tail score aggregation.
+2. Reproduce a published NoBOOM sequence baseline under the same protocol.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.

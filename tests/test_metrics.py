@@ -6,6 +6,9 @@ AI assistance: OpenAI Codex generated these tests on November 23, 2026.
 import numpy as np
 
 from process_sentinel.evaluation import (
+    AlarmPolicy,
+    alarm_score,
+    apply_alarm_policy,
     calibrate_threshold,
     contiguous_segments,
     evaluate_runs,
@@ -36,3 +39,46 @@ def test_calibration_threshold_uses_nominal_upper_quantile() -> None:
         [np.arange(100, dtype=float)], target_false_positive_rate=0.01
     )
     assert threshold == 99.0
+
+
+def test_alarm_score_rewards_one_coherent_perfect_alarm() -> None:
+    predictions = np.asarray([0, 1, 1, 0], dtype=np.int8)
+    targets = np.asarray([0, 1, 1, 0], dtype=np.int8)
+
+    assert alarm_score(predictions, targets) == 1.875
+
+
+def test_alarm_score_penalizes_a_wholly_false_alarm() -> None:
+    predictions = np.asarray([1, 1, 0], dtype=np.int8)
+    targets = np.zeros(3, dtype=np.int8)
+
+    assert alarm_score(predictions, targets) == -1.0
+
+
+def test_raw_alarm_policy_matches_direct_thresholding() -> None:
+    scores = np.asarray([0.0, 1.0, 2.0, 0.5, 1.5])
+
+    assert np.array_equal(
+        apply_alarm_policy(scores, 1.0, AlarmPolicy()),
+        scores >= 1.0,
+    )
+
+
+def test_alarm_policy_combines_control_rules_causally() -> None:
+    scores = np.asarray([0.0, 1.2, 0.8, 1.3, 0.7, 0.4, 1.4, 1.5, 1.6, 0.0])
+    policy = AlarmPolicy(
+        persistence_window=3,
+        persistence_hits=2,
+        release_threshold_ratio=0.5,
+        minimum_alarm_steps=2,
+        cooldown_steps=2,
+    )
+
+    alerts = apply_alarm_policy(scores, 1.0, policy)
+
+    assert np.array_equal(
+        alerts,
+        np.asarray(
+            [False, False, False, True, True, False, False, False, False, False]
+        ),
+    )

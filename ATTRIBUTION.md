@@ -27,6 +27,17 @@ No ODIN production data, proprietary process information, model weights, screens
 
 The PCA, latent-factor, autoencoder, neural-network training, and Transformer designs will be based on the supplied ECE 685 and ECE 387 course material. Exact lecture references will be added beside the corresponding implementation and in the technical walkthrough.
 
+### ALARM Metric
+
+The ALARM implementation is adapted from the authors' MIT-licensed reference
+code:
+
+- Repository: https://github.com/wagner-d/tsadm
+- Revision: `05491ba0e7180d1c1b902857ea102ee18fbb2008`
+- License: MIT
+- Adaptation: project naming, validation, complete-run aggregation, tests, and
+  integration with the shared ProcessSentinel evaluator
+
 ## AI Development Tools
 
 OpenAI Codex generated or substantially drafted the following work:
@@ -49,6 +60,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Causal window dataset, residual temporal Transformer, CPU architecture search,
   checkpoint and metadata export, timing, training and replay visualizations,
   and tests on November 23, 2026.
+- Exact ALARM integration, causal alarm-control policy search, grouped
+  operating-point cross-validation, portable checkpoint loading, and the
+  one-command NoBOOM data verifier on November 23, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:
