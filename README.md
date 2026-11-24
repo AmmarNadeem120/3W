@@ -10,12 +10,11 @@ Can a temporal anomaly detector identify industrial process faults earlier than 
 
 ## Project Status
 
-**Phase 3: denoising autoencoder complete.** The sensor z-score, PCA
-reconstruction, and custom denoising-autoencoder milestones are complete under
-one complete-run evaluation protocol. The locked test remains untouched. The
-autoencoder modestly improves AUPRC and validation false-positive rate over the
-classical baselines, but does not yet meet the project's 2% target. The next
-milestone is the causal temporal model.
+**Phase 4: core model families complete.** Sensor z-score, PCA reconstruction,
+the denoising autoencoder, and the causal temporal Transformer are complete
+under one complete-run evaluation protocol. The locked test remains untouched.
+The next milestone is controlled comparison, persistence/ablation experiments,
+and a longer CUDA refinement on the 3060 Ti.
 
 ## Quick Start
 
@@ -81,6 +80,15 @@ validation false-positive rate. The compact candidate reaches the best
 development AUPRC (`0.3270`) but is not selected because development fault
 labels do not choose the architecture. See the
 [`denoising autoencoder report`](reports/denoising_autoencoder.md).
+
+The causal temporal Transformer predicts each 17-sensor state from the previous
+30 seconds only. Its residual formulation reaches the best event recall so far
+(`0.8065`) but only `0.2218` AUPRC and a `0.1749` validation false-positive
+rate. This shows that temporal prediction catches more fault episodes while
+remaining too sensitive to normal transients. See the
+[`causal Transformer report`](reports/causal_transformer.md). The same training
+code automatically enables CUDA mixed precision when rerun with a CUDA PyTorch
+build on the 3060 Ti.
 
 ## Data
 

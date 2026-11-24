@@ -71,7 +71,7 @@ model must be compared against it under the same split and metrics.
 ## Phase 3: Learned Models
 
 - Denoising autoencoder trained on nominal observations: complete.
-- Lightweight temporal convolutional network or Transformer.
+- Causal temporal Transformer with residual one-step prediction: complete.
 - Training curves, early stopping, regularization, and deterministic seeds.
 - At least three documented hyperparameter configurations selected on validation data.
 - Optional ensemble only after individual models are frozen and only when validation evidence improves.

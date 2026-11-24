@@ -13,6 +13,14 @@ from .autoencoder import (
 )
 from .baselines import SensorZScoreDetector
 from .pca import PCAReconstructionDetector
+from .temporal import (
+    CausalTemporalTransformer,
+    CausalWindowDataset,
+    TemporalArchitecture,
+    TemporalTrainingSettings,
+    TemporalTransformerDetector,
+    train_temporal_transformer,
+)
 
 __all__ = [
     "AutoencoderArchitecture",
@@ -20,6 +28,12 @@ __all__ = [
     "DenoisingAutoencoder",
     "PCAReconstructionDetector",
     "SensorZScoreDetector",
+    "CausalTemporalTransformer",
+    "CausalWindowDataset",
+    "TemporalArchitecture",
+    "TemporalTrainingSettings",
+    "TemporalTransformerDetector",
     "TrainingSettings",
     "train_denoising_autoencoder",
+    "train_temporal_transformer",
 ]

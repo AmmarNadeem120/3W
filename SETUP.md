@@ -106,6 +106,19 @@ mini-batches, validation-only architecture selection, and early stopping. It
 writes a portable JSON model, candidate metrics, training curves, score
 distributions, and an explained replay example.
 
+Train the causal temporal Transformer architecture search:
+
+```powershell
+python scripts/run_causal_transformer.py --config configs/causal_transformer.yaml
+```
+
+Each candidate predicts the next sensor vector from the previous 30 one-second
+vectors. `device: auto` uses CUDA when available and CPU otherwise;
+`mixed_precision: true` activates automatic mixed precision only on CUDA. The
+command writes a `.pt` checkpoint, JSON metadata and metrics, training curves,
+score distributions, and an explained replay example.
+
 The command refuses a configuration that enables the locked test during
-development. Commands for the temporal model and replay application will be
-added one milestone at a time after implementation and testing.
+development. Commands for model comparison, ablations, and the replay
+application will be added one milestone at a time after implementation and
+testing.

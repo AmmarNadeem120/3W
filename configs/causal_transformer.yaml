@@ -1,0 +1,58 @@
+dataset_root: data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water
+split_manifest: configs/splits/bpw_v1.json
+target_label: Label (advanced/hard fault)
+
+training:
+  seed: 387
+  batch_size: 512
+  max_epochs: 15
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  training_stride: 5
+  validation_stride: 1
+  early_stopping_patience: 5
+  early_stopping_min_delta: 0.00001
+  scheduler_patience: 2
+  scheduler_factor: 0.5
+  gradient_clip_norm: 1.0
+  device: auto
+  mixed_precision: true
+
+candidates:
+  - name: transformer_small
+    context_length: 30
+    d_model: 24
+    num_heads: 4
+    num_layers: 1
+    feedforward_dim: 48
+    dropout: 0.10
+  - name: transformer_balanced
+    context_length: 30
+    d_model: 32
+    num_heads: 4
+    num_layers: 2
+    feedforward_dim: 64
+    dropout: 0.10
+  - name: transformer_wide
+    context_length: 30
+    d_model: 48
+    num_heads: 4
+    num_layers: 2
+    feedforward_dim: 96
+    dropout: 0.15
+
+threshold:
+  target_calibration_false_positive_rate: 0.01
+  maximum_validation_false_positive_rate: 0.02
+
+evaluation_partition: development_test
+locked_test_enabled: false
+
+outputs:
+  weights: models/causal_transformer.pt
+  metadata: models/causal_transformer.json
+  metrics: reports/causal_transformer.json
+  report: reports/causal_transformer.md
+  curves_figure: reports/figures/transformer_training_curves.png
+  distribution_figure: reports/figures/transformer_score_distributions.png
+  example_figure: reports/figures/transformer_example_run.png

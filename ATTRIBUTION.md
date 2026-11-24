@@ -46,6 +46,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Custom denoising autoencoder, run-balanced training pipeline, three-candidate
   validation search, training curves, fitted artifact, score and replay
   visualizations, and tests on November 23, 2026.
+- Causal window dataset, residual temporal Transformer, CPU architecture search,
+  checkpoint and metadata export, timing, training and replay visualizations,
+  and tests on November 23, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:

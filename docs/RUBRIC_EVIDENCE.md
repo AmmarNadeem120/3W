@@ -19,7 +19,7 @@ splits and false-alarm constraint.
 | Sensor z-score baseline | Standardization and baseline comparison | Fitted artifact, focused result report, and replay plot |
 | PCA baseline | Linear models and dimensionality reduction | Fitted artifact, configuration table, scree plot, and residual analysis |
 | Denoising autoencoder | Neural networks, representation learning, regularization | Custom architecture, training curves, reconstruction analysis, three configurations |
-| Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement |
+| Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement, CPU checkpoint |
 | Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate |
 | Error analysis and explanation | Model evaluation and interpretability | Failure-case plots and sensor-level contributions |
 | Run-replay application | Applied ML system integration and deployment | Working web application and demo video |
@@ -34,13 +34,17 @@ completed items and will stay within the 15-item limit.
 | Solo project credit | 10 | Complete project individually with supporting Git history | In progress |
 | Functional deployed web application | 10 | Deploy the run-replay interface and document its URL | Planned |
 | Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare label policy, constant-channel handling, and train-only scaling | In progress |
-| Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | In progress |
+| Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | Complete |
 | Created baseline model for comparison | 3 | Fit, calibrate, and report the standalone sensor z-score model | Complete |
 | Defined and trained a custom neural-network architecture | 5 | Custom denoising autoencoder | Complete |
 | Systematic hyperparameter tuning using validation data | 5 | Three autoencoder configurations selected without development fault labels | Complete |
 | Tracked and visualized training curves | 3 | Training and validation reconstruction-loss figure | Complete |
 | Used appropriate data loading with batching and shuffling | 3 | Run-balanced randomized PyTorch mini-batches | Complete |
 | Applied at least two regularization techniques | 5 | Dropout, AdamW weight decay, and early stopping | Complete |
+| Learning-rate scheduling | 3 | ReduceLROnPlateau in learned-model training | Complete |
+| Layer normalization | 3 | Transformer and autoencoder layer normalization | Complete |
+| Gradient clipping or mixed precision | 3 | Gradient clipping on every learned-model update; CUDA AMP path implemented | Complete |
+| Measured inference time or computational efficiency | 3 | Per-observation inference timing for learned models | Complete |
 | Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | In progress |
 | Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, and late detections by fault and phase | Planned |
 | Ablation study varying two methodological choices | 7 | Vary temporal context plus denoising or persistence | Planned |
@@ -67,10 +71,13 @@ rubric. The final claim list will avoid counting one contribution twice.
 - Implemented and trained three custom denoising autoencoders using Gaussian
   corruption, feature masking, layer normalization, dropout, L2 weight decay,
   learning-rate scheduling, gradient clipping, and early stopping.
+- Implemented and trained three causal temporal Transformers using past-only
+  30-second windows and residual one-step prediction. The selected model reaches
+  80.6% event recall but remains sensitive to normal transients.
 - Implemented phased event metrics for early detection and alarm burden.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 24 passing automated tests.
+- Added 30 passing automated tests.
 
 The current z-score baseline is the development leader with `0.3127` AUPRC and
 `0.7097` event recall, but its `0.0540` validation false-positive rate exceeds
@@ -79,8 +86,8 @@ set remains untouched.
 
 ## Remaining High-Value Work
 
-1. Train a lightweight causal temporal model.
-2. Run the controlled architecture comparison and ablations.
+1. Rerun the selected Transformer longer with CUDA mixed precision on the 3060 Ti.
+2. Run the controlled architecture comparison, persistence, and ablations.
 3. Produce error analysis, sensor attribution, and the replay application.
 4. Open the locked test once, then finish README evidence, videos, reflection,
    and the self-assessment template.
