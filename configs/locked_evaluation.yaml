@@ -1,0 +1,17 @@
+dataset_root: data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water
+split_manifest: configs/splits/bpw_v1.json
+selection_artifact: models/final_selection.json
+target_label: Label (advanced/hard fault)
+
+evaluation_partition: locked_test
+locked_test_enabled: true
+acknowledgement: FINAL_SELECTION_FROZEN
+
+bootstrap:
+  samples: 500
+  seed: 387
+
+outputs:
+  metrics: reports/locked_test.json
+  report: reports/locked_test.md
+  figure: reports/figures/locked_test.png
