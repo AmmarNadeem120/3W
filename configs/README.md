@@ -18,3 +18,7 @@ Configurations will become immutable evidence once referenced by a result in `do
 protocol. Its original NoBOOM train/test roles, complete published detector
 grid, threshold-search resolution, and published reference metrics must remain
 explicit so those results are never mixed with the earlier locked study.
+
+`noboom_alarm_control.yaml` extends that matched score with a fully enumerated
+causal alarm-policy grid. Its only selection objective is NoBOOM ALARM; the
+remaining four paper metrics are reported independently.

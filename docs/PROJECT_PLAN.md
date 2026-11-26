@@ -101,6 +101,7 @@ model must be compared against it under the same split and metrics.
 - Ablations for temporal context, whitening, and denoising.
 - Qualitative replay examples showing true positives, false positives, false negatives, and late detections.
 - Exact NoBOOM ALARM scoring and causal alarm-control cross-validation.
+- Paper-matched NoBOOM threshold and causal alarm-control comparison.
 - Published NoBOOM LSTM-predictor reproduction on a matched protocol.
 - Preserve unsuccessful iterations when they directly motivate the next model
   or preprocessing change.

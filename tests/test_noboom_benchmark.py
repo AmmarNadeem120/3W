@@ -79,6 +79,18 @@ def test_noboom_normalization_maps_perfect_prediction_to_one() -> None:
     assert metrics["normalized_alarm"] == 1.0
 
 
+def test_noboom_evaluation_accepts_controlled_alerts() -> None:
+    labels = np.asarray([0, 1, 2, 3, 0], dtype=np.int8)
+    scores = np.zeros(5)
+    alerts = labels > 0
+
+    metrics = evaluate_noboom_benchmark(
+        labels, scores, threshold=100.0, alerts=alerts
+    )
+
+    assert metrics["normalized_alarm"] == 1.0
+
+
 def test_threshold_search_optimizes_alarm_on_paper_score_rule() -> None:
     labels = np.asarray([0, 1, 2, 0, 0], dtype=np.int8)
     scores = np.asarray([0.0, 5.0, 4.0, 0.0, 0.0])

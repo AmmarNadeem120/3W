@@ -96,6 +96,15 @@ resolution, the exact remaining protocol uncertainty and all search settings
 are retained in `reports/noboom_threshold_reproduction.*` rather than being
 described as an exact numerical reproduction.
 
+The follow-up causal alarm-control search holds that score fixed and evaluates
+512 persistence, hysteresis, minimum-duration, cooldown, and onset-threshold
+policies. Selection uses only normalized ALARM. The selected policy reaches
+normalized ALARM 0.2718, event recall 0.3636, AAF 1.64, EDF 0.1071, and LDF
+0.1786. Each value improves in the favorable direction over the corresponding
+published threshold result (0.15, 0.18, 2.36, 0.07, and 0.36). This is the
+project's direct published-baseline improvement; it does not alter or reuse the
+earlier frozen locked-test conclusion.
+
 ## Conclusion
 
 Temporal models materially improve fault-event coverage, but normal batch

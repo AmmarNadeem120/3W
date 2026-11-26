@@ -72,6 +72,13 @@ result is a direct metric-by-metric improvement and regression analysis, not a
 claim that every operational measure improved. See the
 [`NoBOOM threshold comparison`](reports/noboom_threshold_reproduction.md).
 
+A causal alarm-control extension then evaluates 512 policies against that
+fixed score and selects only by NoBOOM ALARM. It reaches `0.2718` normalized
+ALARM, `0.3636` event recall, `1.64` AAF, `0.1071` EDF, and `0.1786` LDF. These
+all improve in the favorable direction over the published threshold row
+(`0.15`, `0.18`, `2.36`, `0.07`, and `0.36`, respectively). See the
+[`matched alarm-control comparison`](reports/noboom_alarm_control.md).
+
 ### Earlier Custom-Split Development Result
 
 The standalone sensor z-score baseline achieves `0.3127` AUPRC and `0.7097`

@@ -109,6 +109,17 @@ split. It loads the original 28 `train_normal` and 63 `test` runs, checks all
 threshold by ALARM line search, and compares normalized ALARM, event recall,
 AAF, EDF, and LDF directly with the published threshold row.
 
+Optimize causal alarm control against the same five NoBOOM metrics:
+
+```powershell
+python scripts/run_noboom_alarm_control.py --config configs/noboom_alarm_control.yaml
+```
+
+This loads the immutable threshold result, evaluates 512 persistence,
+hysteresis, duration, cooldown, and onset-threshold policies, and selects only
+by the paper's ALARM metric. It does not use the earlier project's FPR or recall
+gates.
+
 Run the PCA reconstruction milestone:
 
 ```powershell

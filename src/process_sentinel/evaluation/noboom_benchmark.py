@@ -22,13 +22,16 @@ def evaluate_noboom_benchmark(
     scores: np.ndarray,
     threshold: float,
     false_alarm_tolerance: int = 2,
+    alerts: np.ndarray | None = None,
 ) -> dict:
     """Evaluate one concatenated NoBOOM dataset using the paper's score rule."""
     labels = np.asarray(labels, dtype=np.int8)
     scores = np.asarray(scores, dtype=np.float64)
     if labels.ndim != 1 or scores.ndim != 1 or labels.shape != scores.shape:
         raise ValueError("NoBOOM labels and scores must be aligned vectors")
-    alerts = scores > threshold
+    alerts = scores > threshold if alerts is None else np.asarray(alerts, dtype=bool)
+    if alerts.ndim != 1 or alerts.shape != labels.shape:
+        raise ValueError("NoBOOM alerts must align with labels and scores")
     metrics = evaluate_runs(
         [labels],
         [scores],
