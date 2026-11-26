@@ -57,7 +57,7 @@ completed items and will stay within the 15-item limit.
 | Improved a published research baseline | 10 | Compare under NoBOOM's original dataset, target, model grid, and ALARM protocol | Complete across all five published threshold metrics after causal alarm control |
 
 The completed self-assessment selects 15 distinct Machine Learning items worth
-91 raw points, capped at 73 by the rubric. Video-dependent items remain
+98 raw points, capped at 73 by the rubric. Video-dependent items remain
 unclaimed until direct recording links exist.
 
 ## Work Completed So Far
