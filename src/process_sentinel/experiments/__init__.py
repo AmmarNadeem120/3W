@@ -16,6 +16,7 @@ from .error_analysis import run_error_analysis
 from .comparison import run_controlled_comparison
 from .locked import run_locked_evaluation
 from .zscore import run_zscore_baseline
+from .noboom_threshold import run_noboom_threshold_reproduction
 
 __all__ = [
     "run_autoencoder_experiment",
@@ -30,4 +31,5 @@ __all__ = [
     "run_controlled_comparison",
     "run_locked_evaluation",
     "run_zscore_baseline",
+    "run_noboom_threshold_reproduction",
 ]

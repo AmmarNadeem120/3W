@@ -13,3 +13,8 @@ Every experiment configuration will record:
 - Output directory.
 
 Configurations will become immutable evidence once referenced by a result in `docs/RUBRIC_EVIDENCE.md`.
+
+`noboom_threshold_reproduction.yaml` is the separate paper-comparison
+protocol. Its original NoBOOM train/test roles, complete published detector
+grid, threshold-search resolution, and published reference metrics must remain
+explicit so those results are never mixed with the earlier locked study.

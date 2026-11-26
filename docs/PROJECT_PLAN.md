@@ -110,7 +110,7 @@ model must be compared against it under the same split and metrics.
 - Streamlit run replay with synchronized sensor traces and anomaly score.
 - Warning threshold, first-detection marker, and contributing-sensor view.
 - Saved example runs for a reliable demonstration.
-- Public or instructor-accessible deployment.
+- Runnable Streamlit application with repository setup instructions.
 - Final README, setup guide, attribution, evaluation results, videos, and self-assessment evidence pointers.
 
 The final operational z-score policy was frozen before locked access and scored

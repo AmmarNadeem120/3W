@@ -12,6 +12,10 @@ from .autoencoder import (
     train_denoising_autoencoder,
 )
 from .baselines import SensorZScoreDetector
+from .noboom_threshold import (
+    MovingMeanDifferenceConfig,
+    MovingMeanDifferenceDetector,
+)
 from .pca import PCAReconstructionDetector
 from .loading import (
     load_autoencoder_artifact,
@@ -42,6 +46,8 @@ __all__ = [
     "DenoisingAutoencoder",
     "PCAReconstructionDetector",
     "SensorZScoreDetector",
+    "MovingMeanDifferenceConfig",
+    "MovingMeanDifferenceDetector",
     "CausalTemporalTransformer",
     "CausalWindowDataset",
     "TemporalArchitecture",

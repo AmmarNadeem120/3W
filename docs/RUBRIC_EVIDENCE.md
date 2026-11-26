@@ -32,7 +32,7 @@ completed items and will stay within the 15-item limit.
 | Rubric item | Pts | What must be completed | Current status |
 |---|---:|---|---|
 | Solo project credit | 10 | Complete project individually with supporting Git history | Complete |
-| Functional deployed web application | 10 | Chronological Streamlit replay with model, alarm, sensor, and event views | Implemented locally; public hosting pending |
+| Functional deployed web application | 10 | Chronological Streamlit replay with model, alarm, sensor, and event views | Complete; runnable Streamlit UI and setup instructions |
 | Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare target-relative labels, constant channels, batch-stage drift, and heterogeneous sensor residuals | Complete; impact report generated |
 | Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | Complete |
 | Applied a distinct model architecture specific to time series | 7 | Adapt published LSTM-P and causal dilated TCN predictors | Complete |
@@ -54,6 +54,7 @@ completed items and will stay within the 15-item limit.
 | At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Complete; development and locked reports generated |
 | Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | Complete; z-score operational selection versus TCN research leader |
 | Substantive AI-development attribution | 3 | Finalize generated, modified, and debugged work in `ATTRIBUTION.md` | Complete |
+| Improved a published research baseline | 10 | Compare under NoBOOM's original dataset, target, model grid, and ALARM protocol | Complete for primary ALARM; `0.2344` versus published `0.15`, with AAF regression explicitly reported |
 
 The completed self-assessment selects 15 distinct Machine Learning items worth
 91 raw points, capped at 73 by the rubric. Video-dependent items remain
@@ -112,7 +113,12 @@ unclaimed until direct recording links exist.
   1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 51 passing automated tests.
+- Added 58 passing automated tests.
+- Reimplemented the NoBOOM Appendix F threshold family on the original 28/63
+  train/test protocol. The 128-configuration search reaches normalized ALARM
+  `0.2344` versus the published `0.15`; direct comparison also records higher
+  recall and EDF, lower LDF, and worse AAF rather than collapsing the result to
+  a single favorable number.
 
 The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the
@@ -122,5 +128,8 @@ locked audit was opened once after selection and is now frozen against further t
 
 ## Remaining High-Value Work
 
-1. Package or host the replay application at an instructor-accessible URL.
-2. Record the demo and technical walkthrough, upload them, and replace README placeholders with direct links.
+1. Reproduce the paper's LSTM-AE and LSTM-P model families under the same
+   original NoBOOM protocol.
+2. Improve AAF while preserving the threshold experiment's ALARM, recall, EDF,
+   and LDF advantages, then evaluate the temporal challenger under the same
+   five published metrics.

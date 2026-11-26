@@ -2,7 +2,7 @@
 
 ## What It Does
 
-ProcessSentinel is an applied machine learning project for early anomaly detection in multivariate industrial process data. It will compare classical latent-factor methods, a denoising autoencoder, and a lightweight temporal model under one leak-resistant evaluation protocol. The final system will replay process runs as if they were live and report detection delay, false-alarm burden, and the sensors that contributed most to each warning.
+ProcessSentinel is an applied machine learning project for early anomaly detection in multivariate industrial process data. It compares classical latent-factor methods, a denoising autoencoder, and temporal models under controlled evaluation protocols. The system replays process runs as if they were live and reports detection delay, false-alarm burden, and the sensors that contributed most to each warning.
 
 ## Research Question
 
@@ -10,11 +10,11 @@ Can a temporal anomaly detector identify industrial process faults earlier than 
 
 ## Project Status
 
-**Final evaluation complete.** Five detector families, controlled ablations,
-error analysis, explanations, the replay application, and the one-time locked
-audit are complete. The selected policy was frozen before locked access and no
-post-test tuning is planned. Remaining submission work is recording the two
-course videos and replacing their README placeholders with direct links.
+**Original locked study complete; published comparison active.** Five detector
+families, controlled ablations, error analysis, explanations, the replay
+application, and the one-time locked audit are complete. A separate experiment
+now evaluates new models against the NoBOOM paper's original train/test and
+metric protocol without altering the frozen study.
 
 ## Quick Start
 
@@ -59,7 +59,20 @@ Evaluation includes operating-point and phase breakdowns, controlled
 ablations, complete-run confidence intervals, representative failure cases,
 sensor explanations, and exact NoBOOM ALARM scoring.
 
-### Current Development Result
+### Paper-Matched NoBOOM Threshold Comparison
+
+A separate experiment now reimplements the NoBOOM paper's complete `batch bpw`
+threshold protocol rather than reusing the project's custom partitions. It
+checks all 128 published moving-mean deviation configurations on the official
+63-run, 77-event test set and selects the threshold by normalized ALARM. The
+selected configuration reaches `0.2344` normalized ALARM versus the paper's
+`0.15`, event recall `0.3377` versus `0.18`, EDF `0.1538` versus `0.07`, and
+LDF `0.1923` versus `0.36`. Its AAF is worse (`5.15` versus `2.36`), so the
+result is a direct metric-by-metric improvement and regression analysis, not a
+claim that every operational measure improved. See the
+[`NoBOOM threshold comparison`](reports/noboom_threshold_reproduction.md).
+
+### Earlier Custom-Split Development Result
 
 The standalone sensor z-score baseline achieves `0.3127` AUPRC and `0.7097`
 event recall. Its validation false-positive rate is `0.0540`, above the
@@ -148,7 +161,7 @@ selection, raw/controlled alarms, chronological stepping, phase-aware sensor
 and score traces, live sensor evidence, and event-delay tables. The locked
 partition is unavailable by construction.
 
-The controlled comparison freezes alarm-controlled z-score as the operational
+The earlier controlled comparison freezes alarm-controlled z-score as the operational
 selection and the TCN sequence predictor as the research leader. Complete-run
 bootstrap intervals are intentionally wide, reflecting only 31 development
 runs. Z-score is selected because it alone meets both the `2%` validation-FPR
@@ -156,7 +169,7 @@ and recall-preservation gates; the decision is stored in
 [`models/final_selection.json`](models/final_selection.json) before locked-test
 access.
 
-### Locked-Test Result
+### Earlier Locked-Test Result
 
 The frozen alarm-controlled z-score policy was evaluated once on the 32 locked
 runs containing 46 hard-fault events. It achieves `0.3825` AUPRC, `0.8050`

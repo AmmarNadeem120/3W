@@ -7,6 +7,12 @@ November 23, 2026.
 from .alarm import alarm_score, alarm_score_runs
 from .alarm_policy import AlarmPolicy, apply_alarm_policy, apply_alarm_policy_runs
 from .metrics import calibrate_threshold, contiguous_segments, evaluate_runs
+from .noboom_benchmark import (
+    ThresholdSearchResult,
+    evaluate_noboom_benchmark,
+    positive_fraction_grid,
+    search_alarm_threshold,
+)
 from .score_calibration import StageResidualCalibrator, aggregate_evidence
 from .ensemble import EmpiricalTailNormalizer
 from .analysis import event_detection_rows, false_alarm_stages, phase_point_recall
@@ -21,6 +27,10 @@ __all__ = [
     "calibrate_threshold",
     "contiguous_segments",
     "evaluate_runs",
+    "ThresholdSearchResult",
+    "evaluate_noboom_benchmark",
+    "positive_fraction_grid",
+    "search_alarm_threshold",
     "StageResidualCalibrator",
     "aggregate_evidence",
     "EmpiricalTailNormalizer",

@@ -81,12 +81,20 @@ as proof of physical root cause.
 ## Relation to Published Results
 
 NoBOOM reports k-means, Extended Isolation Forest, LSTM-AE, and LSTM-P on the
-full `batch bpw` task using its own split and label protocol. This project
-adapts the published LSTM-P mechanics and exact ALARM implementation, but uses
-a hard-fault-only target and different frozen complete-run partitions. The
-numbers are therefore not presented as a direct leaderboard comparison. The
-project's defensible contribution is a broader, leak-resistant controlled
-study with a frozen locked audit, not a claim of state-of-the-art performance.
+full `batch bpw` task. The earlier ProcessSentinel study uses the same advanced
+hard-fault target but different frozen complete-run partitions and threshold
+selection, so those numbers remain separate from the paper.
+
+A subsequent paper-matched experiment uses NoBOOM's original 28 training and
+63 test runs, 77 hard-fault events, all 18 sensors, the complete 128-member
+Appendix F threshold grid, false-alarm tolerance two, and threshold selection
+by ALARM line search. It reaches normalized ALARM 0.2344 versus the published
+0.15, event recall 0.3377 versus 0.18, EDF 0.1538 versus 0.07, and LDF 0.1923
+versus 0.36. AAF regresses from 2.36 to 5.15. Because the authors published
+the detector equation but not their experiment runner or line-search
+resolution, the exact remaining protocol uncertainty and all search settings
+are retained in `reports/noboom_threshold_reproduction.*` rather than being
+described as an exact numerical reproduction.
 
 ## Conclusion
 

@@ -97,6 +97,18 @@ This writes a portable model artifact to `models/zscore_baseline.json`, focused
 metrics and methodology under `reports/zscore_baseline.*`, and two diagnostic
 figures under `reports/figures/`.
 
+Reproduce the NoBOOM paper's complete `batch bpw` threshold experiment:
+
+```powershell
+python scripts/run_noboom_threshold_reproduction.py --config configs/noboom_threshold_reproduction.yaml
+```
+
+This experiment is independent of the project's earlier development/locked
+split. It loads the original 28 `train_normal` and 63 `test` runs, checks all
+128 moving-mean deviation configurations from Appendix F, selects the score
+threshold by ALARM line search, and compares normalized ALARM, event recall,
+AAF, EDF, and LDF directly with the published threshold row.
+
 Run the PCA reconstruction milestone:
 
 ```powershell
