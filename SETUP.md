@@ -120,6 +120,17 @@ hysteresis, duration, cooldown, and onset-threshold policies, and selects only
 by the paper's ALARM metric. It does not use the earlier project's FPR or recall
 gates.
 
+Train the first causal TCN challenger on the original NoBOOM protocol:
+
+```powershell
+python scripts/run_noboom_tcn_challenger.py --config configs/noboom_tcn_challenger.yaml
+```
+
+The experiment splits every one of the 28 nominal runs chronologically, trains
+without test labels, then performs the same NoBOOM threshold and causal-policy
+search on all 63 test runs. Its initial validation-only residual calibration is
+retained as a measured negative result.
+
 Run the PCA reconstruction milestone:
 
 ```powershell

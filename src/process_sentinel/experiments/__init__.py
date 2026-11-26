@@ -18,6 +18,7 @@ from .locked import run_locked_evaluation
 from .zscore import run_zscore_baseline
 from .noboom_threshold import run_noboom_threshold_reproduction
 from .noboom_alarm_control import run_noboom_alarm_control
+from .noboom_tcn import run_noboom_tcn_challenger
 
 __all__ = [
     "run_autoencoder_experiment",
@@ -34,4 +35,5 @@ __all__ = [
     "run_zscore_baseline",
     "run_noboom_threshold_reproduction",
     "run_noboom_alarm_control",
+    "run_noboom_tcn_challenger",
 ]

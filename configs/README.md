@@ -22,3 +22,7 @@ explicit so those results are never mixed with the earlier locked study.
 `noboom_alarm_control.yaml` extends that matched score with a fully enumerated
 causal alarm-policy grid. Its only selection objective is NoBOOM ALARM; the
 remaining four paper metrics are reported independently.
+
+`noboom_tcn_challenger.yaml` retrains the causal TCN under the original NoBOOM
+run roles and compares it with the favorable best value across every published
+`batch bpw` method for each metric.
