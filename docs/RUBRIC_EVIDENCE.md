@@ -103,8 +103,10 @@ unclaimed until direct recording links exist.
 - Validated sensor residual explanations across 31 events. First-alert top-three
   sensors contain the dominant fault sensor in 74-92% of detected events, and
   exact counterfactual removal drops applicable scores by median 65-98%.
-- Built and browser-tested a responsive Streamlit replay application covering
-  every development run and committed detector while excluding the locked set.
+- Built and browser-tested a responsive Streamlit application whose default
+  mode replays the balanced winner across the official test runs; a secondary
+  mode retains every earlier development detector while excluding its custom
+  locked set.
 - Computed 300 complete-run bootstrap samples per model and froze the final
   operational selection before locked-test access. Z-score alone satisfies both
   FPR and recall-preservation gates; the TCN remains the research leader.
@@ -113,7 +115,7 @@ unclaimed until direct recording links exist.
   1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 73 passing automated tests.
+- Added 75 passing automated tests.
 - Reimplemented the NoBOOM Appendix F threshold family on the original 28/63
   train/test protocol. The 128-configuration search reaches normalized ALARM
   `0.2344` versus the published `0.15`; direct comparison also records higher

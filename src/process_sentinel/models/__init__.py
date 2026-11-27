@@ -16,6 +16,7 @@ from .noboom_threshold import (
     MovingMeanDifferenceConfig,
     MovingMeanDifferenceDetector,
 )
+from .multiscale import MultiScaleNoBoomDetector, parse_moving_mean_config
 from .pca import PCAReconstructionDetector
 from .loading import (
     load_autoencoder_artifact,
@@ -48,6 +49,8 @@ __all__ = [
     "SensorZScoreDetector",
     "MovingMeanDifferenceConfig",
     "MovingMeanDifferenceDetector",
+    "MultiScaleNoBoomDetector",
+    "parse_moving_mean_config",
     "CausalTemporalTransformer",
     "CausalWindowDataset",
     "TemporalArchitecture",

@@ -263,8 +263,11 @@ Start the local application from the repository root:
 streamlit run app.py
 ```
 
-Open `http://127.0.0.1:8501`. The application loads committed checkpoints and
-scores development runs only; the locked test is not offered by the interface.
+Open `http://127.0.0.1:8501`. The default mode reconstructs the balanced
+NoBOOM winner from the official 28 nominal runs and replays all 63 official
+test runs. The secondary model-comparison mode loads the earlier committed
+checkpoints and exposes development runs only; its custom locked partition is
+not offered by the interface.
 
 Freeze the controlled development comparison and final selection artifact:
 

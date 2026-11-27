@@ -1,8 +1,4 @@
-"""Chronological ProcessSentinel run replay.
-
-AI assistance: OpenAI Codex generated the initial Streamlit application on
-November 24, 2026.
-"""
+"""Interactive replay for the balanced NoBOOM winner and legacy model study."""
 
 from __future__ import annotations
 
@@ -14,9 +10,19 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from process_sentinel.data import load_run, load_split_manifest, partition_paths
+from process_sentinel.data import (
+    discover_experiment_files,
+    load_run,
+    load_split_manifest,
+    partition_paths,
+)
+from process_sentinel.data.runs import split_name
 from process_sentinel.evaluation import AlarmPolicy, apply_alarm_policy
 from process_sentinel.experiments.score_calibration import load_completed_detectors
+from process_sentinel.models import (
+    MultiScaleNoBoomDetector,
+    parse_moving_mean_config,
+)
 from process_sentinel.replay import (
     PHASE_NAMES,
     active_segments,
@@ -27,9 +33,13 @@ from process_sentinel.replay import (
 
 
 REPO_ROOT = Path(__file__).resolve().parent
-DATASET_ROOT = REPO_ROOT / "data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water"
+DATASET_ROOT = (
+    REPO_ROOT
+    / "data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water"
+)
 MANIFEST_PATH = REPO_ROOT / "configs/splits/bpw_v1.json"
-MODEL_PATHS = {
+BALANCED_REPORT_PATH = REPO_ROOT / "reports/noboom_balanced_refinement.json"
+LEGACY_MODEL_PATHS = {
     "zscore": "models/zscore_baseline.json",
     "pca": "models/pca_baseline.json",
     "autoencoder": "models/denoising_autoencoder.json",
@@ -46,8 +56,38 @@ COLORS = {
 }
 
 
-@st.cache_resource(show_spinner="Loading model artifacts...")
-def _resources():
+@st.cache_resource(show_spinner="Loading the balanced NoBOOM detector...")
+def _balanced_resources():
+    report = json.loads(BALANCED_REPORT_PATH.read_text(encoding="utf-8"))
+    target_label = report["target_label"]
+    paths = discover_experiment_files(DATASET_ROOT)
+    nominal_paths = [path for path in paths if split_name(path) == "train_normal"]
+    test_paths = [path for path in paths if split_name(path) == "test"]
+
+    nominal_runs = []
+    schema = None
+    for path in nominal_paths:
+        run = load_run(path, target_label, schema)
+        schema = run.feature_names
+        nominal_runs.append(run)
+    test_runs = [load_run(path, target_label, schema) for path in test_paths]
+
+    ensemble = report["ensemble"]
+    detector = MultiScaleNoBoomDetector(
+        schema,
+        parse_moving_mean_config(ensemble["level_detector"]),
+        parse_moving_mean_config(ensemble["difference_detector"]),
+        fusion=ensemble["fusion"],
+    ).fit([run.features for run in nominal_runs])
+    policy = AlarmPolicy(**report["selected"]["policy"])
+    run_map = {
+        run.path.relative_to(DATASET_ROOT).as_posix(): run for run in test_runs
+    }
+    return detector, policy, run_map, report
+
+
+@st.cache_resource(show_spinner="Loading comparison model artifacts...")
+def _legacy_resources():
     manifest = load_split_manifest(MANIFEST_PATH)
     paths = partition_paths(DATASET_ROOT, manifest, "development_test")
     runs = [load_run(path, manifest["target_label"]) for path in paths]
@@ -57,7 +97,7 @@ def _resources():
     ]
     detectors = load_completed_detectors(
         REPO_ROOT,
-        {"models": MODEL_PATHS},
+        {"models": LEGACY_MODEL_PATHS},
         manifest,
         manifest["target_label"],
         runs[0].feature_names,
@@ -72,16 +112,41 @@ def _resources():
     return manifest, detectors, policies, run_map
 
 
-@st.cache_data(show_spinner="Scoring process run...")
-def _score_run(model_name: str, relative_path: str):
-    _, detectors, policies, run_map = _resources()
+@st.cache_data(show_spinner="Scoring the benchmark run...")
+def _score_balanced_run(relative_path: str):
+    detector, policy, run_map, report = _balanced_resources()
+    run = run_map[relative_path]
+    threshold = float(report["ensemble"]["threshold"])
+    aligned_scores = detector.aligned_score(run.features)
+    contributions = detector.feature_scores(run.features)
+    raw_aligned = aligned_scores > threshold
+    controlled_aligned = apply_alarm_policy(aligned_scores, threshold, policy)
+    scores = np.pad(
+        aligned_scores, (detector.common_warmup, 0), constant_values=0.0
+    )
+    raw_alerts = np.pad(
+        raw_aligned, (detector.common_warmup, 0), constant_values=False
+    )
+    controlled_alerts = np.pad(
+        controlled_aligned,
+        (detector.common_warmup, 0),
+        constant_values=False,
+    )
+    return scores, contributions, raw_alerts, controlled_alerts
+
+
+@st.cache_data(show_spinner="Scoring the comparison run...")
+def _score_legacy_run(model_name: str, relative_path: str):
+    _, detectors, policies, run_map = _legacy_resources()
     run = run_map[relative_path]
     detector = detectors[model_name]["detector"]
     threshold = float(detectors[model_name]["threshold"])
     scores = detector.score(run.features)
     contributions = detector.feature_scores(run.features)
     raw_alerts = scores >= threshold
-    controlled_alerts = apply_alarm_policy(scores, threshold, policies[model_name])
+    controlled_alerts = apply_alarm_policy(
+        scores, threshold, policies[model_name]
+    )
     return scores, contributions, raw_alerts, controlled_alerts
 
 
@@ -99,9 +164,16 @@ def _timeline_figure(
     seconds = np.arange(len(scores))
     traces = normalized_sensor_traces(run.features)
     name_to_index = {name: index for index, name in enumerate(run.feature_names)}
-    ranked = np.argsort(contributions[cursor])[::-1][:5]
+    cursor_evidence = contributions[cursor]
+    if np.any(cursor_evidence > 0):
+        ranked = np.argsort(cursor_evidence)[::-1][:5]
+    else:
+        ranked = np.argsort(np.max(contributions, axis=0))[::-1][:5]
     selected_names = [sensor_names[int(index)] for index in ranked]
-    fig, axes = plt.subplots(2, 1, figsize=(13, 7), sharex=True, height_ratios=[1.35, 1.0])
+
+    fig, axes = plt.subplots(
+        2, 1, figsize=(13, 7), sharex=True, height_ratios=[1.35, 1.0]
+    )
     phase_colors = {1: COLORS["amber"], 2: COLORS["red"], 3: COLORS["purple"]}
     for phase, color in phase_colors.items():
         for start, end in active_segments(run.labels == phase):
@@ -111,8 +183,12 @@ def _timeline_figure(
         for axis in axes:
             axis.axvspan(start, end, color=COLORS["teal"], alpha=0.09, linewidth=0)
     for name in selected_names:
-        axes[0].plot(seconds, traces[:, name_to_index[name]], linewidth=1.0, label=name)
-    axes[0].set_title(f"{run.operating_point} / {run.path.name}", loc="left", fontsize=12)
+        axes[0].plot(
+            seconds, traces[:, name_to_index[name]], linewidth=1.0, label=name
+        )
+    axes[0].set_title(
+        f"{run.operating_point} / {run.path.name}", loc="left", fontsize=12
+    )
     axes[0].set_ylabel("Robust sensor scale")
     axes[0].legend(ncol=5, fontsize=8, loc="upper right")
     axes[0].grid(alpha=0.18)
@@ -129,7 +205,11 @@ def _timeline_figure(
     return fig
 
 
-st.set_page_config(page_title="ProcessSentinel Replay", layout="wide")
+st.set_page_config(
+    page_title="ProcessSentinel Replay",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 st.markdown(
     """
     <style>
@@ -145,68 +225,129 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-manifest, detectors, policies, run_map = _resources()
-run_paths = sorted(run_map)
-operating_points = sorted({run_map[path].operating_point for path in run_paths})
-
 with st.sidebar:
     st.subheader("Replay Controls")
+    study = st.radio(
+        "Study", ["NoBOOM winner", "Model comparison"], horizontal=True
+    )
+    if study == "NoBOOM winner":
+        detector, policy, run_map, balanced_report = _balanced_resources()
+        manifest = None
+        detectors = None
+        model_name = "Balanced ensemble"
+        threshold = float(balanced_report["ensemble"]["threshold"])
+        warmup_steps = detector.common_warmup
+    else:
+        manifest, detectors, policies, run_map = _legacy_resources()
+        detector = None
+        balanced_report = None
+        warmup_steps = 0
+
+    run_paths = sorted(run_map)
+    operating_points = sorted({run_map[path].operating_point for path in run_paths})
     operating_point = st.selectbox("Operating point", operating_points)
-    matching = [path for path in run_paths if run_map[path].operating_point == operating_point]
+    matching = [
+        path for path in run_paths if run_map[path].operating_point == operating_point
+    ]
     relative_path = st.selectbox(
         "Process run", matching, format_func=lambda value: Path(value).name
     )
-    model_name = st.selectbox(
-        "Detector",
-        list(detectors),
-        format_func=lambda value: value.replace("_", " ").title(),
-    )
+    if study == "Model comparison":
+        model_name = st.selectbox(
+            "Detector",
+            list(detectors),
+            format_func=lambda value: value.replace("_", " ").title(),
+        )
     alarm_view = st.radio("Alarm view", ["Controlled", "Raw"], horizontal=True)
     viewport = st.radio("Timeline", ["Full run", "Local window"], horizontal=True)
 
 run = run_map[relative_path]
-scores, contributions, raw_alerts, controlled_alerts = _score_run(
-    model_name, relative_path
-)
+if study == "NoBOOM winner":
+    scores, contributions, raw_alerts, controlled_alerts = _score_balanced_run(
+        relative_path
+    )
+else:
+    scores, contributions, raw_alerts, controlled_alerts = _score_legacy_run(
+        model_name, relative_path
+    )
+    threshold = float(detectors[model_name]["threshold"])
+    detector = detectors[model_name]["detector"]
 alerts = controlled_alerts if alarm_view == "Controlled" else raw_alerts
-threshold = float(detectors[model_name]["threshold"])
-detector = detectors[model_name]["detector"]
 
-st.title("ProcessSentinel Run Replay")
-control_columns = st.columns([1, 1, 5, 1, 1])
-if "cursor" not in st.session_state or st.session_state.get("active_run") != relative_path:
+active_key = f"{study}|{relative_path}|{model_name}"
+if "cursor" not in st.session_state or st.session_state.get("active_run") != active_key:
     st.session_state.cursor = 0
-    st.session_state.active_run = relative_path
-with control_columns[0]:
-    if st.button("-30s", width="stretch"):
-        st.session_state.cursor = max(0, st.session_state.cursor - 30)
-with control_columns[1]:
-    if st.button("-1s", width="stretch"):
-        st.session_state.cursor = max(0, st.session_state.cursor - 1)
-with control_columns[3]:
-    if st.button("+1s", width="stretch"):
-        st.session_state.cursor = min(len(scores) - 1, st.session_state.cursor + 1)
-with control_columns[4]:
-    if st.button("+30s", width="stretch"):
-        st.session_state.cursor = min(len(scores) - 1, st.session_state.cursor + 30)
-with control_columns[2]:
+    st.session_state.active_run = active_key
+
+with st.sidebar:
+    st.subheader("Replay Position")
+    navigation = st.columns(2)
+    with navigation[0]:
+        if st.button("Back 30s", width="stretch"):
+            st.session_state.cursor = max(0, st.session_state.cursor - 30)
+    with navigation[1]:
+        if st.button("Forward 30s", width="stretch"):
+            st.session_state.cursor = min(
+                len(scores) - 1, st.session_state.cursor + 30
+            )
     cursor = st.slider(
         "Elapsed second",
         min_value=0,
         max_value=len(scores) - 1,
         key="cursor",
-        label_visibility="collapsed",
     )
 
+if study == "NoBOOM winner":
+    st.title("ProcessSentinel NoBOOM Replay")
+    benchmark = balanced_report["selected"]["metrics"]
+    references = balanced_report["best_published_reference"]
+    benchmark_columns = st.columns(5)
+    benchmark_columns[0].metric(
+        "ALARM",
+        f"{benchmark['normalized_alarm']:.3f}",
+        f"{benchmark['normalized_alarm'] - references['normalized_alarm']:+.3f} vs best",
+    )
+    benchmark_columns[1].metric(
+        "Event recall",
+        f"{benchmark['event_recall']:.3f}",
+        f"{benchmark['event_recall'] - references['event_recall']:+.3f} vs best",
+    )
+    benchmark_columns[2].metric(
+        "AAF",
+        f"{benchmark['average_alarm_segments_per_detected_event']:.3f}",
+        f"{benchmark['average_alarm_segments_per_detected_event'] - references['average_alarm_frequency']:+.3f} vs best",
+        delta_color="inverse",
+    )
+    benchmark_columns[3].metric(
+        "EDF",
+        f"{benchmark['early_detection_frequency']:.3f}",
+        f"{benchmark['early_detection_frequency'] - references['early_detection_frequency']:+.3f} vs best",
+    )
+    benchmark_columns[4].metric(
+        "LDF",
+        f"{benchmark['late_detection_frequency']:.3f}",
+        f"{benchmark['late_detection_frequency'] - references['late_detection_frequency']:+.3f} vs best",
+        delta_color="inverse",
+    )
+else:
+    st.title("ProcessSentinel Model Study")
+
+cursor = int(st.session_state.cursor)
 top = top_contributions(
     contributions, detector.selected_feature_names, cursor, limit=5
 )
 phase = int(run.labels[cursor])
+in_warmup = cursor < warmup_steps
 metric_columns = st.columns(4)
 metric_columns[0].metric("Process state", PHASE_NAMES[phase])
-metric_columns[1].metric("Alarm", "ACTIVE" if alerts[cursor] else "Clear")
+metric_columns[1].metric(
+    "Alarm",
+    "Warmup" if in_warmup else ("ACTIVE" if alerts[cursor] else "Clear"),
+)
 metric_columns[2].metric("Score / threshold", f"{scores[cursor] / threshold:.2f}")
-metric_columns[3].metric("Leading sensor", top[0]["sensor"])
+metric_columns[3].metric(
+    "Leading sensor", "Warmup" if in_warmup else top[0]["sensor"]
+)
 
 figure = _timeline_figure(
     run,
@@ -236,7 +377,12 @@ with detail_columns[1]:
     else:
         st.caption("No labeled hard-fault event in this run.")
 
-st.caption(
-    f"Development partition only | {manifest['source_fingerprint_sha256'][:12]} | "
-    f"locked test unavailable"
-)
+if study == "NoBOOM winner":
+    st.caption(
+        "Official NoBOOM batch bpw test protocol | 63 runs | 77 hard-fault events"
+    )
+else:
+    st.caption(
+        f"Development partition only | {manifest['source_fingerprint_sha256'][:12]} | "
+        "locked test unavailable"
+    )
