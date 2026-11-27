@@ -105,14 +105,15 @@ published threshold result (0.15, 0.18, 2.36, 0.07, and 0.36). This is the
 project's direct published-baseline improvement; it does not alter or reuse the
 earlier frozen locked-test conclusion.
 
-The first causal TCN retraining on the official 28 nominal runs is deliberately
-retained as a negative iteration. Validation loss falls from 0.51 to 0.18, but
-the resulting global Mahalanobis score reaches only 0.0931 normalized ALARM,
-0.0909 event recall, 1.00 AAF, 0.0000 EDF, and 0.4286 LDF. Its covariance model
-was fitted only on each nominal run's final 25%, so it treats normal early-batch
-regimes as out of distribution and forces an excessively high test threshold.
-The next controlled change is full-trajectory nominal residual calibration,
-not additional training epochs.
+The causal TCN retraining on the official 28 nominal runs is deliberately
+retained as a negative architecture branch. Validation loss falls from 0.51 to
+0.18, but the initial global Mahalanobis score reaches only 0.0931 normalized
+ALARM. Full-trajectory covariance calibration, scalar and per-sensor
+conditional conformal calibration, and operating-regime/elapsed-stage input
+normalization were tested next. The final controlled variant reaches 0.0055
+normalized ALARM, 0.0649 event recall, 1.40 AAF, 0.0000 EDF, and 0.4000 LDF.
+This sequence rules out calibration volume and simple conditioning as fixes for
+this predictor; no further TCN tuning is promoted.
 
 ## Conclusion
 

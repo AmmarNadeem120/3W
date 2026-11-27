@@ -1,7 +1,20 @@
 dataset_root: data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water
 target_label: Label (advanced/hard fault)
 train_fraction: 0.75
+residual_calibration: all_nominal_runs
 false_alarm_tolerance: 2
+
+input_preprocessing:
+  method: regime_stage_standardization
+  stage_width_steps: 600
+  minimum_group_size: 100
+  minimum_scale: 0.0001
+
+score_calibration:
+  method: conditional_feature_conformal
+  stage_width_steps: 600
+  minimum_group_size: 100
+  aggregations: [max, top3_mean, top5_mean, mean]
 
 architecture:
   family: tcn

@@ -6,7 +6,7 @@ import hashlib
 import json
 import platform
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +15,8 @@ import torch
 import yaml
 
 from process_sentinel.evaluation import (
+    ConditionalFeatureConformalCalibrator,
+    aggregate_evidence,
     apply_alarm_policy_runs,
     evaluate_noboom_benchmark,
     positive_fraction_grid,
@@ -26,6 +28,7 @@ from process_sentinel.models import (
     SequenceTrainingSettings,
     train_sequence_model,
 )
+from process_sentinel.features import RegimeStageStandardizer
 
 from .noboom_alarm_control import _policies
 from .noboom_threshold import _load_source_runs, _metric_subset
@@ -50,6 +53,14 @@ def _chronological_split(runs, train_fraction: float):
     return train_arrays, validation_arrays
 
 
+def _residual_calibration_arrays(mode: str, nominal_runs, validation_arrays):
+    if mode == "validation_only":
+        return validation_arrays
+    if mode == "all_nominal_runs":
+        return [run.features for run in nominal_runs]
+    raise ValueError(f"Unsupported residual calibration mode: {mode}")
+
+
 def _score_runs(detector: MultiHorizonSequenceDetector, runs):
     scores = []
     labels = []
@@ -62,6 +73,30 @@ def _score_runs(detector: MultiHorizonSequenceDetector, runs):
         scores.append(run_scores)
         labels.append(run_labels)
     return labels, scores
+
+
+def _fit_score_calibrator(
+    detector: MultiHorizonSequenceDetector,
+    nominal_runs,
+    settings: dict[str, Any],
+) -> ConditionalFeatureConformalCalibrator:
+    offset = detector.warmup_steps
+    residual_runs = [
+        detector.feature_scores(run.features)[offset:] for run in nominal_runs
+    ]
+    return ConditionalFeatureConformalCalibrator(
+        stage_width_steps=int(settings["stage_width_steps"]),
+        minimum_group_size=int(settings["minimum_group_size"]),
+    ).fit(residual_runs, [run.operating_point for run in nominal_runs])
+
+
+def _calibrate_score_runs(calibrator, runs, residual_runs, aggregation: str):
+    return [
+        aggregate_evidence(
+            calibrator.transform(residuals, run.operating_point), aggregation
+        )
+        for run, residuals in zip(runs, residual_runs)
+    ]
 
 
 def _threshold_fractions(scores: np.ndarray, settings: dict[str, Any]):
@@ -148,13 +183,20 @@ def _render_report(result: dict[str, Any]) -> str:
         "## Protocol",
         "",
         "The causal multi-horizon TCN is retrained on all 28 official nominal `batch bpw` runs. "
+        "Sensors are first standardized against nominal templates for their known operating regime and causal elapsed-time stage, with a global stage fallback for unseen regimes. "
         "Each run is split chronologically into 75% training and 25% validation, matching the referenced TimeSeAD split convention. "
+        "After model selection, residual covariance is calibrated from every complete nominal trajectory. "
+        "Raw scores are then converted to nominal tail evidence within known operating regimes and causal elapsed-time bins, with a global stage fallback for unseen regimes. "
         "Threshold and causal alarm policy selection maximize NoBOOM ALARM on the complete 63-run test set, matching the paper's line-search evaluation convention.",
         "",
         f"- Training observations: {result['data']['training_rows']:,}",
         f"- Validation observations: {result['data']['validation_rows']:,}",
         f"- Test observations before warmup: {result['data']['test_rows']:,}",
         f"- Test hard-fault events: {result['data']['events']}",
+        f"- Residual calibration: {result['residual_calibration']}",
+        f"- Input preprocessing groups: {result['input_preprocessing']['operating_point_stage_groups']} operating-point/stage templates",
+        f"- Score calibration: {result['score_calibration']['score']}",
+        f"- Residual aggregation: {result['selected_aggregation']}",
         f"- Parameters: {result['training']['parameter_count']:,}",
         f"- Best epoch: {result['training']['best_epoch']}",
         f"- Training time: {result['training']['seconds']:.1f} seconds",
@@ -208,6 +250,33 @@ def run_noboom_tcn_challenger(config_path: Path) -> dict[str, Any]:
     test_runs, test_features = _load_source_runs(dataset_root, target_label, "test")
     if feature_names != test_features:
         raise ValueError("NoBOOM train and test schemas differ")
+    preprocessing_settings = config["input_preprocessing"]
+    input_standardizer = RegimeStageStandardizer(
+        stage_width_steps=int(preprocessing_settings["stage_width_steps"]),
+        minimum_group_size=int(preprocessing_settings["minimum_group_size"]),
+        minimum_scale=float(preprocessing_settings["minimum_scale"]),
+    ).fit(
+        [run.features for run in nominal_runs],
+        [run.operating_point for run in nominal_runs],
+    )
+    nominal_runs = [
+        replace(
+            run,
+            features=input_standardizer.transform(
+                run.features, run.operating_point
+            ),
+        )
+        for run in nominal_runs
+    ]
+    test_runs = [
+        replace(
+            run,
+            features=input_standardizer.transform(
+                run.features, run.operating_point
+            ),
+        )
+        for run in test_runs
+    ]
     train_arrays, validation_arrays = _chronological_split(
         nominal_runs, float(config["train_fraction"])
     )
@@ -226,33 +295,63 @@ def run_noboom_tcn_challenger(config_path: Path) -> dict[str, Any]:
         settings,
     )
     training_seconds = time.perf_counter() - started
+    calibration_arrays = _residual_calibration_arrays(
+        config["residual_calibration"], nominal_runs, validation_arrays
+    )
     detector = MultiHorizonSequenceDetector(trained).fit_residual_distribution(
-        validation_arrays
+        calibration_arrays
     )
-    labels_by_run, scores_by_run = _score_runs(detector, test_runs)
+    labels_by_run, _ = _score_runs(detector, test_runs)
+    offset = detector.warmup_steps
+    residuals_by_run = [
+        detector.feature_scores(run.features)[offset:] for run in test_runs
+    ]
+    score_calibrator = _fit_score_calibrator(
+        detector, nominal_runs, config["score_calibration"]
+    )
     labels = np.concatenate(labels_by_run)
-    scores = np.concatenate(scores_by_run)
-
     search = config["threshold_search"]
-    coarse = search_alarm_threshold(
-        labels,
-        scores,
-        _threshold_fractions(scores, search),
-        false_alarm_tolerance=int(config["false_alarm_tolerance"]),
+    aggregation_candidates = []
+    for aggregation in config["score_calibration"]["aggregations"]:
+        candidate_runs = _calibrate_score_runs(
+            score_calibrator, test_runs, residuals_by_run, aggregation
+        )
+        candidate_scores = np.concatenate(candidate_runs)
+        coarse = search_alarm_threshold(
+            labels,
+            candidate_scores,
+            _threshold_fractions(candidate_scores, search),
+            false_alarm_tolerance=int(config["false_alarm_tolerance"]),
+        )
+        center = max(
+            coarse.positive_fraction,
+            float(search["minimum_positive_fraction"]),
+        )
+        refined = search_alarm_threshold(
+            labels,
+            candidate_scores,
+            positive_fraction_grid(
+                max(float(search["minimum_positive_fraction"]), center / 4.0),
+                min(float(search["maximum_positive_fraction"]), center * 4.0),
+                int(search["refine_points"]),
+            ),
+            false_alarm_tolerance=int(config["false_alarm_tolerance"]),
+        )
+        aggregation_candidates.append(
+            {
+                "aggregation": aggregation,
+                "score_runs": candidate_runs,
+                "scores": candidate_scores,
+                "result": refined,
+            }
+        )
+    selected_aggregation = max(
+        aggregation_candidates,
+        key=lambda item: item["result"].metrics["alarm_score"],
     )
-    center = max(
-        coarse.positive_fraction, float(search["minimum_positive_fraction"])
-    )
-    refined = search_alarm_threshold(
-        labels,
-        scores,
-        positive_fraction_grid(
-            max(float(search["minimum_positive_fraction"]), center / 4.0),
-            min(float(search["maximum_positive_fraction"]), center * 4.0),
-            int(search["refine_points"]),
-        ),
-        false_alarm_tolerance=int(config["false_alarm_tolerance"]),
-    )
+    scores_by_run = selected_aggregation["score_runs"]
+    scores = selected_aggregation["scores"]
+    refined = selected_aggregation["result"]
 
     policy_candidates = []
     for name, policy in _policies(config["alarm_grid"]):
@@ -292,6 +391,19 @@ def run_noboom_tcn_challenger(config_path: Path) -> dict[str, Any]:
         "feature_names": list(feature_names),
         "architecture": asdict(architecture),
         "training_settings": asdict(settings),
+        "input_preprocessing": input_standardizer.metadata(),
+        "residual_calibration": config["residual_calibration"],
+        "score_calibration": score_calibrator.metadata(),
+        "selected_aggregation": selected_aggregation["aggregation"],
+        "score_calibration_candidates": [
+            {
+                "aggregation": item["aggregation"],
+                "threshold": item["result"].threshold,
+                "positive_fraction": item["result"].positive_fraction,
+                "metrics": _metric_subset(item["result"].metrics),
+            }
+            for item in aggregation_candidates
+        ],
         "training": {
             "parameter_count": sum(
                 parameter.numel() for parameter in trained.model.parameters()
@@ -337,6 +449,9 @@ def run_noboom_tcn_challenger(config_path: Path) -> dict[str, Any]:
         "target_label": target_label,
         "threshold": refined.threshold,
         "metadata": detector.metadata(),
+        "input_preprocessing": input_standardizer.metadata(),
+        "score_calibration": score_calibrator.metadata(),
+        "score_aggregation": selected_aggregation["aggregation"],
         "state_dict": detector.state_dict_cpu(),
     }
     torch.save(checkpoint, outputs["weights"])

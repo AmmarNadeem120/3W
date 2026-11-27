@@ -7,6 +7,7 @@ import numpy as np
 from process_sentinel.experiments.noboom_tcn import (
     _best_published_reference,
     _chronological_split,
+    _residual_calibration_arrays,
 )
 
 
@@ -51,3 +52,18 @@ def test_best_published_reference_uses_favorable_direction_per_metric() -> None:
         "early_detection_frequency": 0.4,
         "late_detection_frequency": 0.2,
     }
+
+
+def test_full_nominal_residual_calibration_restores_complete_trajectories() -> None:
+    runs = [
+        SimpleNamespace(features=np.arange(20, dtype=float).reshape(5, 4)),
+        SimpleNamespace(features=np.arange(24, dtype=float).reshape(6, 4)),
+    ]
+    validation = [run.features[-2:] for run in runs]
+
+    selected = _residual_calibration_arrays(
+        "all_nominal_runs", runs, validation
+    )
+
+    assert [len(values) for values in selected] == [5, 6]
+    assert _residual_calibration_arrays("validation_only", runs, validation) is validation

@@ -113,7 +113,7 @@ unclaimed until direct recording links exist.
   1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 62 passing automated tests.
+- Added 68 passing automated tests.
 - Reimplemented the NoBOOM Appendix F threshold family on the original 28/63
   train/test protocol. The 128-configuration search reaches normalized ALARM
   `0.2344` versus the published `0.15`; direct comparison also records higher
@@ -123,10 +123,11 @@ unclaimed until direct recording links exist.
   policy improves all five reported NoBOOM threshold metrics: normalized ALARM
   `0.2718` vs `0.15`, event recall `0.3636` vs `0.18`, AAF `1.64` vs `2.36`,
   EDF `0.1071` vs `0.07`, and LDF `0.1786` vs `0.36`.
-- Retrained the causal TCN on all 28 official nominal runs. Its rejected
-  `0.0931` normalized ALARM result isolates validation-only residual
-  calibration as the next failure to address despite steadily improving
-  training and validation loss.
+- Retrained the causal TCN on all 28 official nominal runs and documented three
+  evaluation-driven calibration iterations. Global (`0.0931` normalized
+  ALARM), full-trajectory/conditional residual, and regime-stage variants all
+  fail the published comparison; the final `0.0055` result rejects this model
+  family despite steadily improving training and validation loss.
 
 The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the

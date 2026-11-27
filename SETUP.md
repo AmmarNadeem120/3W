@@ -128,8 +128,9 @@ python scripts/run_noboom_tcn_challenger.py --config configs/noboom_tcn_challeng
 
 The experiment splits every one of the 28 nominal runs chronologically, trains
 without test labels, then performs the same NoBOOM threshold and causal-policy
-search on all 63 test runs. Its initial validation-only residual calibration is
-retained as a measured negative result.
+search on all 63 test runs. It records full-trajectory covariance,
+conditional-conformal sensor residuals, and regime/stage input normalization as
+a measured negative architecture branch.
 
 Run the PCA reconstruction milestone:
 

@@ -79,12 +79,14 @@ all improve in the favorable direction over the published threshold row
 (`0.15`, `0.18`, `2.36`, `0.07`, and `0.36`, respectively). See the
 [`matched alarm-control comparison`](reports/noboom_alarm_control.md).
 
-The first official-protocol causal TCN retraining is retained as a negative
-architecture iteration. Despite training on all 28 nominal runs, its
-validation-only global residual model reaches just `0.0931` normalized ALARM,
-`0.0909` event recall, `1.00` AAF, `0.0000` EDF, and `0.4286` LDF. This localizes
-the next change to full-trajectory/conditional residual calibration rather
-than additional epochs. See the
+The official-protocol causal TCN investigation is retained as a negative
+architecture branch. Its initial global residual model reached `0.0931`
+normalized ALARM. Full-trajectory covariance, conditional conformal residuals,
+and regime/stage input normalization were then tested; the final controlled
+variant fell to `0.0055` normalized ALARM, `0.0649` event recall, `1.40` AAF,
+`0.0000` EDF, and `0.4000` LDF. These measured failures rule out this TCN family
+as the performance lead and motivate a complementary multi-scale statistical
+ensemble instead of more temporal-model tuning. See the
 [`NoBOOM TCN challenger report`](reports/noboom_tcn_challenger.md).
 
 ### Earlier Custom-Split Development Result

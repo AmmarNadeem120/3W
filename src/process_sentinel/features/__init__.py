@@ -5,5 +5,6 @@ AI assistance: OpenAI Codex generated the initial package on November 23,
 """
 
 from .causal import CausalFeatureBuilder
+from .regime import RegimeStageStandardizer
 
-__all__ = ["CausalFeatureBuilder"]
+__all__ = ["CausalFeatureBuilder", "RegimeStageStandardizer"]
