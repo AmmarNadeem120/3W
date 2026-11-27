@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refine one NoBOOM ensemble to beat all five published metrics."""
+"""Compare one refined NoBOOM ensemble with reported reference metrics."""
 
 from __future__ import annotations
 
@@ -25,7 +25,11 @@ def main() -> None:
         json.dumps(
             {
                 "selected": result["selected"],
-                "eligible_policy_count": result["eligible_policy_count"],
+                "seed_protocol": result["seed_protocol"],
+                "metric_summary": result["metric_summary"],
+                "reference_favorable_policy_count": result[
+                    "reference_favorable_policy_count"
+                ],
                 "best_published_comparison": result["best_published_comparison"],
             },
             indent=2,

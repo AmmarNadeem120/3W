@@ -9,8 +9,8 @@ Build and evaluate a leak-resistant early-warning system for multivariate indust
 Every substantial experiment must satisfy at least one gate and should satisfy
 both whenever possible:
 
-1. **Performance:** improve an honestly held-out metric or reproduce/beat a
-   published NoBOOM result under a matched dataset, target, split, and metric.
+1. **Performance:** improve an honestly held-out metric or compare with a
+   published NoBOOM result under documented dataset roles, target, and metrics.
 2. **Course evidence:** complete a distinct rubric capability with quantitative
    evidence, without describing the same work as two different claims.
 

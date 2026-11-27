@@ -33,5 +33,10 @@ controller refinement includes both raw-ALARM leaders and candidates defined
 by NoBOOM's best reported ALARM, recall, EDF, and LDF values.
 
 `noboom_balanced_refinement.yaml` is the focused follow-up. Its eligibility
-rule is defined entirely by the favorable best published value for each of the
-five NoBOOM metrics; eligible policies are ranked by normalized ALARM.
+rule is defined entirely by the favorable reported reference for each of the
+five NoBOOM metrics; reference-favorable policies are ranked by normalized
+ALARM. Five randomly generated seeds are frozen in the config. The complete
+raw-data reconstruction and policy search run under each seed, with per-seed
+results, means, sample standard deviations, and ranges retained in the output.
+The balanced method itself remains deterministic, so the seeds verify rather
+than create run-to-run variation.

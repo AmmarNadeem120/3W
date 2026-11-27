@@ -59,24 +59,18 @@ Evaluation includes operating-point and phase breakdowns, controlled
 ablations, complete-run confidence intervals, representative failure cases,
 sensor explanations, and exact NoBOOM ALARM scoring.
 
-### Paper-Matched NoBOOM Threshold Comparison
+### NoBOOM Reported-Value Comparison
 
-A separate experiment now reimplements the NoBOOM paper's complete `batch bpw`
-threshold protocol rather than reusing the project's custom partitions. It
-checks all 128 published moving-mean deviation configurations on the official
-63-run, 77-event test set and selects the threshold by normalized ALARM. The
-selected configuration reaches `0.2344` normalized ALARM versus the paper's
-`0.15`, event recall `0.3377` versus `0.18`, EDF `0.1538` versus `0.07`, and
-LDF `0.1923` versus `0.36`. Its AAF is worse (`5.15` versus `2.36`), so the
-result is a direct metric-by-metric improvement and regression analysis, not a
-claim that every operational measure improved. See the
+A separate experiment uses NoBOOM's official 28 nominal training files, 63
+test files, 77 hard-fault events, and five metric definitions. It checks all
+128 published moving-mean deviation configurations and selects a threshold by
+ALARM line search. The selected configuration produces `0.2344` normalized
+ALARM, `0.3377` event recall, `5.15` AAF, `0.1538` EDF, and `0.1923` LDF. See the
 [`NoBOOM threshold comparison`](reports/noboom_threshold_reproduction.md).
 
 A causal alarm-control extension then evaluates 512 policies against that
 fixed score and selects only by NoBOOM ALARM. It reaches `0.2718` normalized
-ALARM, `0.3636` event recall, `1.64` AAF, `0.1071` EDF, and `0.1786` LDF. These
-all improve in the favorable direction over the published threshold row
-(`0.15`, `0.18`, `2.36`, `0.07`, and `0.36`, respectively). See the
+ALARM, `0.3636` event recall, `1.64` AAF, `0.1071` EDF, and `0.1786` LDF. See the
 [`matched alarm-control comparison`](reports/noboom_alarm_control.md).
 
 The official-protocol causal TCN investigation is retained as a negative
@@ -98,13 +92,20 @@ frontier also identifies a balanced early-warning ensemble at `0.2274` ALARM,
 focused cooldown refinement. See the
 [`multi-scale ensemble report`](reports/noboom_multiscale_ensemble.md).
 
-The focused balanced refinement closes the remaining gap. Among 720 nearby
-causal policies, 260 beat the favorable best result across every published
-NoBOOM method on all five metrics. The selected policy reaches `0.2278`
-normalized ALARM, `0.2468` event recall, `1.1053` AAF, `0.2632` EDF, and
-`0.1579` LDF, versus best-published values `0.15`, `0.18`, `1.20`, `0.22`, and
-`0.26`. See the
+The focused balanced refinement evaluates 720 nearby causal policies in each
+of five complete runs using randomly generated seeds frozen in the config.
+Because the statistical ensemble has no stochastic fitting step, all five runs
+select the same policy and the five-seed means remain `0.2278` normalized
+ALARM, `0.2468` event recall, `1.1053` AAF, `0.2632` EDF, and `0.1579` LDF, with
+zero sample standard deviation. Under our reimplementation, 260 policies land
+on the favorable side of the strongest values reported across NoBOOM's methods
+for all five metrics. This is not claimed as a direct leaderboard win: the
+paper does not release its seed values, experiment runner, sequence ordering,
+or line-search resolution. See the
 [`balanced five-metric refinement`](reports/noboom_balanced_refinement.md).
+
+The exact matches and unresolved protocol differences are listed in the
+[`NoBOOM comparability note`](docs/NOBOOM_PROTOCOL_COMPARABILITY.md).
 
 ### Earlier Custom-Split Development Result
 
@@ -248,5 +249,6 @@ reports/figures/      Curated figures suitable for the final report
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Rubric evidence](docs/RUBRIC_EVIDENCE.md)
 - [Direct ML claim audit](docs/ML_CLAIM_AUDIT.md)
+- [NoBOOM protocol comparability](docs/NOBOOM_PROTOCOL_COMPARABILITY.md)
 - [Final report](docs/FINAL_REPORT.md)
 - [Completed self-assessment](deliverables/self_assessment.docx)

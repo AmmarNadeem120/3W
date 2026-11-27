@@ -22,7 +22,7 @@ splits and false-alarm constraint.
 | Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement, CPU checkpoint |
 | Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate, exact ALARM |
 | Error analysis and explanation | Model evaluation and interpretability | Failure-case plots and sensor-level contributions |
-| Run-replay application | Applied ML system integration and deployment | Working web application and demo video |
+| Run-replay application | Applied ML system integration and deployment | Working web application and live browser verification |
 
 ## Machine Learning Rubric Targets
 
@@ -33,32 +33,23 @@ completed items and will stay within the 15-item limit.
 |---|---:|---|---|
 | Solo project credit | 10 | Complete project individually with supporting Git history | Complete |
 | Functional deployed web application | 10 | Chronological Streamlit replay with model, alarm, sensor, and event views | Complete; runnable Streamlit UI and setup instructions |
-| Preprocessing pipeline addressing two substantive data-quality challenges with impact | 7 | Compare target-relative labels, constant channels, batch-stage drift, and heterogeneous sensor residuals | Complete; impact report generated |
 | Applied ML to time-series anomaly detection | 7 | Complete the causal streaming detector | Complete |
 | Applied a distinct model architecture specific to time series | 7 | Adapt published LSTM-P and causal dilated TCN predictors | Complete |
-| Created baseline model for comparison | 3 | Fit, calibrate, and report the standalone sensor z-score model | Complete |
-| Defined and trained a custom neural-network architecture | 5 | Custom denoising autoencoder | Complete |
-| Systematic hyperparameter tuning using validation data | 5 | Three autoencoder configurations selected without development fault labels | Complete |
-| Tracked and visualized training curves | 3 | Training and validation reconstruction-loss figure | Complete |
-| Used appropriate data loading with batching and shuffling | 3 | Run-balanced randomized PyTorch mini-batches | Complete |
-| Applied at least two regularization techniques | 5 | Dropout, AdamW weight decay, and early stopping | Complete |
-| Learning-rate scheduling | 3 | ReduceLROnPlateau in learned-model training | Complete |
-| Layer normalization | 3 | Transformer and autoencoder layer normalization | Complete |
-| Gradient clipping or mixed precision | 3 | Gradient clipping on every learned-model update; CUDA AMP path implemented | Complete |
-| Measured inference time or computational efficiency | 3 | Per-observation inference timing for learned models | Complete |
-| Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, and temporal model under one protocol | Complete; final table and intervals generated |
+| Proper normalization or standardization | 3 | Fit sensor means and scales on nominal training runs only and reuse them for later partitions | Complete; z-score, PCA, autoencoder, Transformer, and causal-feature implementations |
 | Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, late detections, operating points, and phases | Complete |
-| Ablation study varying two methodological choices | 7 | Vary persistence, hysteresis, onset threshold, minimum duration, and cooldown | Complete; 384-policy custom-split and 512-policy matched-NoBOOM summaries generated |
-| Explainability analysis | 7 | Attribute alerts to sensors and validate agreement plus counterfactual score drops | Complete |
+| Ablation study varying two methodological choices | 7 | Vary persistence, hysteresis, onset threshold, minimum duration, and cooldown | Complete; controlled policy tables generated |
+| Created baseline model for comparison | 3 | Fit, calibrate, and report the standalone sensor z-score model | Complete |
+| Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, Transformer, and sequence predictor under one protocol | Complete; final table and intervals generated |
+| Defined and trained a custom neural-network architecture | 5 | Custom denoising autoencoder | Complete |
+| Feature selection or dimensionality reduction | 5 | Filter constant channels and fit PCA retained-variance configurations | Complete; four PCA configurations and scree plot |
 | Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Complete; one-time locked audit documented |
+| Modular code design | 3 | Separate data, model, evaluation, experiment, replay, and CLI responsibilities into reusable modules | Complete; importable package and thin scripts |
 | At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Complete; development and locked reports generated |
-| Design decision justified by technical tradeoffs | 3 | Select a model using measured detection versus alarm-burden evidence | Complete; z-score operational selection versus TCN research leader |
-| Substantive AI-development attribution | 3 | Finalize generated, modified, and debugged work in `ATTRIBUTION.md` | Complete |
-| Improved a published research baseline | 10 | Compare under NoBOOM's original dataset, target, model grid, and ALARM protocol | Complete against the favorable best across all published methods for all five metrics |
+| Measured inference time or computational efficiency | 3 | Time scoring and normalize latency per observation for learned models | Complete; committed JSON reports contain timings |
 
 The completed self-assessment selects 15 distinct Machine Learning items worth
-98 raw points, capped at 73 by the rubric. Video-dependent items remain
-unclaimed until direct recording links exist.
+83 raw points, capped at 73 by the rubric. The 14 source-strong claims excluding
+the potentially ambiguous local web-deployment claim total exactly 73 points.
 
 ## Work Completed So Far
 
@@ -134,10 +125,13 @@ unclaimed until direct recording links exist.
   21 candidates with 512 causal policies each. The ALARM leader reaches
   `0.3136`; a balanced frontier policy reaches `0.2632` EDF while missing the
   paper-best AAF by only `0.01`, directly motivating the cooldown refinement.
-- Refined 720 nearby policies for the balanced ensemble. Of these, 260 beat the
-  favorable best across every published NoBOOM method on all five metrics; the
-  selected result is ALARM `0.2278`, recall `0.2468`, AAF `1.1053`, EDF
-  `0.2632`, and LDF `0.1579`.
+- Repeated the complete balanced reconstruction and 720-policy search under
+  five frozen random seeds. All five runs have the same output hash and selected
+  policy, so the five-seed mean remains ALARM `0.2278`, recall `0.2468`, AAF
+  `1.1053`, EDF `0.2632`, and LDF `0.1579`, with zero sample standard deviation.
+  Under the documented reimplementation, 260 policies per run land on the
+  favorable side of all five reported references. This remains technical
+  comparison evidence, not a published-baseline improvement claim.
 
 The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the
@@ -147,8 +141,7 @@ locked audit was opened once after selection and is now frozen against further t
 
 ## Remaining High-Value Work
 
-1. Reproduce the paper's LSTM-AE and LSTM-P model families under the same
-   original NoBOOM protocol.
-2. Reproduce the paper's five-seed LSTM-AE and LSTM-P grids as a separate
-   quantitative reproduction claim, while retaining the multi-scale ensemble
-   as the performance leader.
+1. Reproduce the paper's LSTM-AE and LSTM-P model families after obtaining or
+   defining an exact seed list and runner protocol.
+2. Reserve an independent validation/test protocol before making any
+   superiority or generalization claim.

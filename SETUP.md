@@ -140,8 +140,8 @@ python scripts/run_noboom_multiscale_ensemble.py --config configs/noboom_multisc
 
 This maps six level and eight first-difference detectors to comparable nominal
 tail evidence, evaluates 96 max/mean pairs, and applies the 512-policy causal
-controller to the ALARM leaders and every candidate already beating four
-best-published metrics.
+controller to the ALARM leaders and every candidate already on the favorable
+side of four reported reference metrics.
 
 Reproduce the focused all-five-metric refinement:
 
@@ -149,10 +149,13 @@ Reproduce the focused all-five-metric refinement:
 python scripts/run_noboom_balanced_refinement.py --config configs/noboom_balanced_refinement.yaml
 ```
 
-This consumes the committed multi-scale report, recomputes one balanced
-ensemble from nominal data, evaluates 720 nearby causal policies, and selects
-the highest-ALARM policy among those beating the favorable best published value
-for all five NoBOOM metrics.
+This consumes the committed multi-scale report and repeats the complete raw
+reconstruction plus 720-policy search under five randomly generated seeds
+frozen in the config. It reports every run, the five-seed mean, sample standard
+deviation, and range. The ensemble has no stochastic fitting operation, so the
+runs should be identical. This is a reported-value comparison, not proof that
+the unpublished NoBOOM seeds or runner were reproduced; see
+`docs/NOBOOM_PROTOCOL_COMPARABILITY.md`.
 
 Run the PCA reconstruction milestone:
 

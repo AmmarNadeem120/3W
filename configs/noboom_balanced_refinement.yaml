@@ -3,6 +3,12 @@ target_label: Label (advanced/hard fault)
 source_report: reports/noboom_multiscale_ensemble.json
 candidate_name: w50_m1_c3_d0_a0__w5_m0_c2_d1_a1__mean
 false_alarm_tolerance: 2
+random_seeds:
+  - 1107337247
+  - 960131660
+  - 946822242
+  - 1630823562
+  - 1934331375
 
 refinement_grid:
   onset_threshold_multipliers: [0.7, 0.75, 0.8]

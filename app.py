@@ -305,28 +305,28 @@ if study == "NoBOOM winner":
     benchmark_columns[0].metric(
         "ALARM",
         f"{benchmark['normalized_alarm']:.3f}",
-        f"{benchmark['normalized_alarm'] - references['normalized_alarm']:+.3f} vs best",
+        f"{benchmark['normalized_alarm'] - references['normalized_alarm']:+.3f} vs reported",
     )
     benchmark_columns[1].metric(
         "Event recall",
         f"{benchmark['event_recall']:.3f}",
-        f"{benchmark['event_recall'] - references['event_recall']:+.3f} vs best",
+        f"{benchmark['event_recall'] - references['event_recall']:+.3f} vs reported",
     )
     benchmark_columns[2].metric(
         "AAF",
         f"{benchmark['average_alarm_segments_per_detected_event']:.3f}",
-        f"{benchmark['average_alarm_segments_per_detected_event'] - references['average_alarm_frequency']:+.3f} vs best",
+        f"{benchmark['average_alarm_segments_per_detected_event'] - references['average_alarm_frequency']:+.3f} vs reported",
         delta_color="inverse",
     )
     benchmark_columns[3].metric(
         "EDF",
         f"{benchmark['early_detection_frequency']:.3f}",
-        f"{benchmark['early_detection_frequency'] - references['early_detection_frequency']:+.3f} vs best",
+        f"{benchmark['early_detection_frequency'] - references['early_detection_frequency']:+.3f} vs reported",
     )
     benchmark_columns[4].metric(
         "LDF",
         f"{benchmark['late_detection_frequency']:.3f}",
-        f"{benchmark['late_detection_frequency'] - references['late_detection_frequency']:+.3f} vs best",
+        f"{benchmark['late_detection_frequency'] - references['late_detection_frequency']:+.3f} vs reported",
         delta_color="inverse",
     )
 else:
@@ -379,7 +379,8 @@ with detail_columns[1]:
 
 if study == "NoBOOM winner":
     st.caption(
-        "Official NoBOOM batch bpw test protocol | 63 runs | 77 hard-fault events"
+        "Five frozen-seed mean (zero sample SD) | Official NoBOOM data roles | "
+        "63 test runs | 77 hard-fault events | reported-value comparison"
     )
 else:
     st.caption(

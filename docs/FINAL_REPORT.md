@@ -85,7 +85,7 @@ full `batch bpw` task. The earlier ProcessSentinel study uses the same advanced
 hard-fault target but different frozen complete-run partitions and threshold
 selection, so those numbers remain separate from the paper.
 
-A subsequent paper-matched experiment uses NoBOOM's original 28 training and
+A subsequent comparison uses NoBOOM's original 28 training and
 63 test runs, 77 hard-fault events, all 18 sensors, the complete 128-member
 Appendix F threshold grid, false-alarm tolerance two, and threshold selection
 by ALARM line search. It reaches normalized ALARM 0.2344 versus the published
@@ -100,10 +100,8 @@ The follow-up causal alarm-control search holds that score fixed and evaluates
 512 persistence, hysteresis, minimum-duration, cooldown, and onset-threshold
 policies. Selection uses only normalized ALARM. The selected policy reaches
 normalized ALARM 0.2718, event recall 0.3636, AAF 1.64, EDF 0.1071, and LDF
-0.1786. Each value improves in the favorable direction over the corresponding
-published threshold result (0.15, 0.18, 2.36, 0.07, and 0.36). This is the
-project's direct published-baseline improvement; it does not alter or reuse the
-earlier frozen locked-test conclusion.
+0.1786. These values are compared with the corresponding reported threshold
+row but are not presented as a direct published-baseline win.
 
 The causal TCN retraining on the official 28 nominal runs is deliberately
 retained as a negative architecture branch. Validation loss falls from 0.51 to
@@ -123,14 +121,25 @@ A distinct frontier policy reaches 0.2274 ALARM, 0.2468 recall, 1.21 AAF,
 0.2632 EDF, and 0.1579 LDF. The latter misses the best published AAF (1.20) by
 one hundredth and motivates a focused longer-cooldown refinement.
 
-The focused refinement evaluates 720 nearby causal policies for that balanced
-ensemble. A policy is eligible only if it meets or beats the favorable best
-value across all five published methods and metrics; eligible policies are then
-ranked by normalized ALARM. There are 260 eligible policies. The selected
-policy reaches 0.2278 normalized ALARM, 0.2468 event recall, 1.1053 AAF, 0.2632
-EDF, and 0.1579 LDF, improving on the best published values 0.15, 0.18, 1.20,
-0.22, and 0.26, respectively. The separate ALARM-maximizing policy remains at
-0.3136 for applications prioritizing the paper's primary metric over EDF.
+The focused refinement repeats the complete raw-data reconstruction and
+720-policy search under five randomly generated seeds frozen in the experiment
+configuration. A policy enters the reference-favorable set when all five
+reimplementation metrics fall on the favorable side of the strongest values in
+the published table; these policies are ranked by normalized ALARM. There are
+260 such policies per seed. Every seed selects the same policy and produces the
+same output hash. The five-seed means are 0.2278 normalized ALARM, 0.2468 event
+recall, 1.1053 AAF, 0.2632 EDF, and 0.1579 LDF; the sample standard deviation is
+zero for all five measures. The separate ALARM-maximizing policy reaches
+0.3136.
+
+This comparison is not an exact reproduction or a leaderboard claim. The five
+seed values used by NoBOOM are unpublished, and our deterministic method has no
+stochastic fitting step for those seeds to affect. The authors also do not
+release their exact experiment runner, sequence ordering, or line-search
+resolution. Both studies use the same public 28/63 file roles and metric
+definitions, but ProcessSentinel uses all 63 labeled test runs to choose pair,
+fusion, threshold, and alarm policy. Full details are in
+`docs/NOBOOM_PROTOCOL_COMPARABILITY.md`.
 
 ## Conclusion
 
