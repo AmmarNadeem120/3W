@@ -19,7 +19,7 @@ metric protocol without altering the frozen study.
 ## Quick Start
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt

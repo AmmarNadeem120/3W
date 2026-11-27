@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Windows 10 or later, Linux, or macOS
-- Python 3.11
+- Python 3.14
 - Git
 - At least 8 GB of free disk space for the initial dataset audit
 
@@ -14,7 +14,7 @@ A CUDA-capable GPU is optional. Every baseline and the first neural model must r
 From the repository root:
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
