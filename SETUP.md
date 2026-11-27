@@ -143,6 +143,17 @@ tail evidence, evaluates 96 max/mean pairs, and applies the 512-policy causal
 controller to the ALARM leaders and every candidate already beating four
 best-published metrics.
 
+Reproduce the focused all-five-metric refinement:
+
+```powershell
+python scripts/run_noboom_balanced_refinement.py --config configs/noboom_balanced_refinement.yaml
+```
+
+This consumes the committed multi-scale report, recomputes one balanced
+ensemble from nominal data, evaluates 720 nearby causal policies, and selects
+the highest-ALARM policy among those beating the favorable best published value
+for all five NoBOOM metrics.
+
 Run the PCA reconstruction milestone:
 
 ```powershell

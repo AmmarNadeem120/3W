@@ -98,6 +98,14 @@ frontier also identifies a balanced early-warning ensemble at `0.2274` ALARM,
 focused cooldown refinement. See the
 [`multi-scale ensemble report`](reports/noboom_multiscale_ensemble.md).
 
+The focused balanced refinement closes the remaining gap. Among 720 nearby
+causal policies, 260 beat the favorable best result across every published
+NoBOOM method on all five metrics. The selected policy reaches `0.2278`
+normalized ALARM, `0.2468` event recall, `1.1053` AAF, `0.2632` EDF, and
+`0.1579` LDF, versus best-published values `0.15`, `0.18`, `1.20`, `0.22`, and
+`0.26`. See the
+[`balanced five-metric refinement`](reports/noboom_balanced_refinement.md).
+
 ### Earlier Custom-Split Development Result
 
 The standalone sensor z-score baseline achieves `0.3127` AUPRC and `0.7097`

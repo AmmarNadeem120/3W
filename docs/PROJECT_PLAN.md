@@ -102,6 +102,8 @@ model must be compared against it under the same split and metrics.
 - Qualitative replay examples showing true positives, false positives, false negatives, and late detections.
 - Exact NoBOOM ALARM scoring and causal alarm-control cross-validation.
 - Paper-matched NoBOOM threshold and causal alarm-control comparison.
+- Multi-scale and focused causal refinements against the favorable best of all
+  five published NoBOOM metrics.
 - Published NoBOOM LSTM-predictor reproduction on a matched protocol.
 - Preserve unsuccessful iterations when they directly motivate the next model
   or preprocessing change.

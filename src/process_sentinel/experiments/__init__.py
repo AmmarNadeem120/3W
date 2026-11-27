@@ -20,6 +20,7 @@ from .noboom_threshold import run_noboom_threshold_reproduction
 from .noboom_alarm_control import run_noboom_alarm_control
 from .noboom_tcn import run_noboom_tcn_challenger
 from .noboom_multiscale import run_noboom_multiscale_ensemble
+from .noboom_balanced import run_noboom_balanced_refinement
 
 __all__ = [
     "run_autoencoder_experiment",
@@ -38,4 +39,5 @@ __all__ = [
     "run_noboom_alarm_control",
     "run_noboom_tcn_challenger",
     "run_noboom_multiscale_ensemble",
+    "run_noboom_balanced_refinement",
 ]

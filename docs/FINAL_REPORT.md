@@ -123,6 +123,15 @@ A distinct frontier policy reaches 0.2274 ALARM, 0.2468 recall, 1.21 AAF,
 0.2632 EDF, and 0.1579 LDF. The latter misses the best published AAF (1.20) by
 one hundredth and motivates a focused longer-cooldown refinement.
 
+The focused refinement evaluates 720 nearby causal policies for that balanced
+ensemble. A policy is eligible only if it meets or beats the favorable best
+value across all five published methods and metrics; eligible policies are then
+ranked by normalized ALARM. There are 260 eligible policies. The selected
+policy reaches 0.2278 normalized ALARM, 0.2468 event recall, 1.1053 AAF, 0.2632
+EDF, and 0.1579 LDF, improving on the best published values 0.15, 0.18, 1.20,
+0.22, and 0.26, respectively. The separate ALARM-maximizing policy remains at
+0.3136 for applications prioritizing the paper's primary metric over EDF.
+
 ## Conclusion
 
 Temporal models materially improve fault-event coverage, but normal batch

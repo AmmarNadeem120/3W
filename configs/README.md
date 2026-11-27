@@ -31,3 +31,7 @@ run roles and compares it with the favorable best value across every published
 of the published threshold family after nominal-only rank calibration. The
 controller refinement includes both raw-ALARM leaders and candidates defined
 by NoBOOM's best reported ALARM, recall, EDF, and LDF values.
+
+`noboom_balanced_refinement.yaml` is the focused follow-up. Its eligibility
+rule is defined entirely by the favorable best published value for each of the
+five NoBOOM metrics; eligible policies are ranked by normalized ALARM.
