@@ -132,6 +132,17 @@ search on all 63 test runs. It records full-trajectory covariance,
 conditional-conformal sensor residuals, and regime/stage input normalization as
 a measured negative architecture branch.
 
+Search nominally calibrated level/difference threshold ensembles:
+
+```powershell
+python scripts/run_noboom_multiscale_ensemble.py --config configs/noboom_multiscale_ensemble.yaml
+```
+
+This maps six level and eight first-difference detectors to comparable nominal
+tail evidence, evaluates 96 max/mean pairs, and applies the 512-policy causal
+controller to the ALARM leaders and every candidate already beating four
+best-published metrics.
+
 Run the PCA reconstruction milestone:
 
 ```powershell

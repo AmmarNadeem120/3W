@@ -113,7 +113,7 @@ unclaimed until direct recording links exist.
   1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 68 passing automated tests.
+- Added 72 passing automated tests.
 - Reimplemented the NoBOOM Appendix F threshold family on the original 28/63
   train/test protocol. The 128-configuration search reaches normalized ALARM
   `0.2344` versus the published `0.15`; direct comparison also records higher
@@ -128,6 +128,10 @@ unclaimed until direct recording links exist.
   ALARM), full-trajectory/conditional residual, and regime-stage variants all
   fail the published comparison; the final `0.0055` result rejects this model
   family despite steadily improving training and validation loss.
+- Searched 96 nominally rank-calibrated level/difference ensembles and refined
+  21 candidates with 512 causal policies each. The ALARM leader reaches
+  `0.3136`; a balanced frontier policy reaches `0.2632` EDF while missing the
+  paper-best AAF by only `0.01`, directly motivating the cooldown refinement.
 
 The published-style TCN is the development event-recall leader at `0.8710` and
 reaches `0.3385` strict F1, while the selected denoising autoencoder retains the

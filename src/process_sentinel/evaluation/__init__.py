@@ -14,7 +14,7 @@ from .noboom_benchmark import (
     search_alarm_threshold,
 )
 from .score_calibration import StageResidualCalibrator, aggregate_evidence
-from .ensemble import EmpiricalTailNormalizer
+from .ensemble import EmpiricalRankNormalizer, EmpiricalTailNormalizer
 from .analysis import event_detection_rows, false_alarm_stages, phase_point_recall
 from .bootstrap import bootstrap_run_metric
 from .conditional_conformal import (
@@ -38,6 +38,7 @@ __all__ = [
     "StageResidualCalibrator",
     "aggregate_evidence",
     "EmpiricalTailNormalizer",
+    "EmpiricalRankNormalizer",
     "event_detection_rows",
     "false_alarm_stages",
     "phase_point_recall",

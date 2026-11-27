@@ -115,6 +115,14 @@ normalized ALARM, 0.0649 event recall, 1.40 AAF, 0.0000 EDF, and 0.4000 LDF.
 This sequence rules out calibration volume and simple conditioning as fixes for
 this predictor; no further TCN tuning is promoted.
 
+A multi-scale statistical extension instead combines published-family level
+and first-difference detectors after nominal-only empirical rank calibration.
+Across 96 pairs and 512 causal policies, the ALARM leader reaches 0.3136
+normalized ALARM, 0.3636 event recall, 1.29 AAF, 0.0714 EDF, and 0.1786 LDF.
+A distinct frontier policy reaches 0.2274 ALARM, 0.2468 recall, 1.21 AAF,
+0.2632 EDF, and 0.1579 LDF. The latter misses the best published AAF (1.20) by
+one hundredth and motivates a focused longer-cooldown refinement.
+
 ## Conclusion
 
 Temporal models materially improve fault-event coverage, but normal batch

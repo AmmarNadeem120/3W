@@ -89,6 +89,15 @@ as the performance lead and motivate a complementary multi-scale statistical
 ensemble instead of more temporal-model tuning. See the
 [`NoBOOM TCN challenger report`](reports/noboom_tcn_challenger.md).
 
+The multi-scale statistical challenger pairs level and first-difference
+detectors after nominal-only rank calibration. Its ALARM-selected policy reaches
+`0.3136` normalized ALARM, `0.3636` recall, `1.29` AAF, `0.0714` EDF, and
+`0.1786` LDF. This is the current primary-metric leader. The controlled
+frontier also identifies a balanced early-warning ensemble at `0.2274` ALARM,
+`0.2468` recall, `1.21` AAF, `0.2632` EDF, and `0.1579` LDF, motivating the
+focused cooldown refinement. See the
+[`multi-scale ensemble report`](reports/noboom_multiscale_ensemble.md).
+
 ### Earlier Custom-Split Development Result
 
 The standalone sensor z-score baseline achieves `0.3127` AUPRC and `0.7097`

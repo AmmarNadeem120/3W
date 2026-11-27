@@ -26,3 +26,8 @@ remaining four paper metrics are reported independently.
 `noboom_tcn_challenger.yaml` retrains the causal TCN under the original NoBOOM
 run roles and compares it with the favorable best value across every published
 `batch bpw` method for each metric.
+
+`noboom_multiscale_ensemble.yaml` combines level and first-difference members
+of the published threshold family after nominal-only rank calibration. The
+controller refinement includes both raw-ALARM leaders and candidates defined
+by NoBOOM's best reported ALARM, recall, EDF, and LDF values.
