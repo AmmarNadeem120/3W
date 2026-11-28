@@ -6,6 +6,9 @@ from types import SimpleNamespace
 import numpy as np
 
 from process_sentinel.dashboard import (
+    COURSE_MODEL_KEYS,
+    FOCAL_MODEL_KEYS,
+    PAPER_MODEL_KEYS,
     current_verdict,
     event_outcomes,
     format_duration,
@@ -46,6 +49,10 @@ def test_catalog_includes_every_completed_model_family() -> None:
     assert catalog["paper_kmeans"].replay_available is False
     assert catalog["paper_kmeans"].origin == "NoBOOM paper"
     assert catalog["paper_kmeans"].metrics["alarm_burden"] == 1.2
+    assert len(PAPER_MODEL_KEYS) == 5
+    assert COURSE_MODEL_KEYS == ("zscore", "pca", "autoencoder", "transformer")
+    assert len(FOCAL_MODEL_KEYS) == 10
+    assert catalog["balanced_ensemble"].name == "Final dual-scale detector"
 
 
 def test_scenario_options_replace_filenames_with_domain_labels() -> None:

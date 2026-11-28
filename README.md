@@ -193,9 +193,11 @@ prove root cause. See the [`error-analysis report`](reports/error_analysis.md).
 The Streamlit application now opens with a professor-facing project overview:
 what ProcessSentinel does, who created the NoBOOM benchmark, the five models
 evaluated in that paper, the models and extensions built here, and a direct
-reported-value comparison. Its catalog contains 17 clearly owned results: five
-original NoBOOM paper baselines and 12 ProcessSentinel models, reproductions,
-ensembles, or rejected branches. **Compare results** keeps the development and
+reported-value comparison. Its focused catalog contains ten results: the five
+original NoBOOM paper baselines, our four course comparison models (z-score,
+PCA, denoising autoencoder, and causal Transformer), and our final dual-scale
+benchmark detector. Intermediate and rejected experiments remain in the
+repository but do not clutter the grading interface. **Compare results** keeps the development and
 official NoBOOM cohorts separate. **Replay a process run** replaces filenames
 with fault scenarios, states whether a fault is present and whether the alarm is
 active, expresses the score as a percentage above or below its alert threshold,

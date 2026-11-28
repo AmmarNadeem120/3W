@@ -43,6 +43,16 @@ PHASE_COLORS = {
     3: COLORS["purple"],
 }
 
+PAPER_MODEL_KEYS = (
+    "paper_threshold",
+    "paper_kmeans",
+    "paper_eif",
+    "paper_lstm_ae",
+    "paper_lstm_p",
+)
+COURSE_MODEL_KEYS = ("zscore", "pca", "autoencoder", "transformer")
+FOCAL_MODEL_KEYS = ("balanced_ensemble", *COURSE_MODEL_KEYS, *PAPER_MODEL_KEYS)
+
 
 @dataclass(frozen=True)
 class ModelSummary:
@@ -124,18 +134,22 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
     add(
         ModelSummary(
             key="balanced_ensemble",
-            name="ProcessSentinel balanced ensemble",
-            family="Level shift + rate-of-change fusion",
+            name="Final dual-scale detector",
+            family="50-second level shift + 5-second rate-of-change detection",
             cohort="benchmark",
             cohort_label="NoBOOM official test cohort",
-            status="Benchmark comparison leader",
+            status="Final benchmark architecture",
             status_tone="success",
             description=(
-                "Fuses a slow level-shift detector with a fast rate-of-change "
-                "detector, then stabilizes alerts with persistence and cooldown."
+                "Runs two statistical branches in parallel: one catches sustained "
+                "sensor level changes over 50 seconds and one catches abrupt changes "
+                "over 5 seconds. It converts both scores to comparable nominal-tail "
+                "evidence, averages them, and stabilizes the warning with persistence, "
+                "release, and cooldown logic."
             ),
             metrics=_metrics(balanced["selected"]["metrics"]),
             source="reports/noboom_balanced_refinement.json",
+            origin="ProcessSentinel final model",
             replay_kind="balanced",
         )
     )
@@ -685,9 +699,13 @@ def sensor_figure(
 
 
 def comparison_figure(
-    catalog: Mapping[str, ModelSummary], cohort: str, selected_key: str
+    catalog: Mapping[str, ModelSummary],
+    cohort: str,
+    selected_key: str,
+    model_keys: tuple[str, ...] | None = None,
 ):
-    models = [model for model in catalog.values() if model.cohort == cohort]
+    keys = model_keys or tuple(catalog)
+    models = [catalog[key] for key in keys if catalog[key].cohort == cohort]
     fig, axis = plt.subplots(figsize=(8.8, 4.8))
     _style_axis(axis)
     if cohort == "benchmark":

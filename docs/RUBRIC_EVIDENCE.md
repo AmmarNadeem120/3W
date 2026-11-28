@@ -96,8 +96,8 @@ the potentially ambiguous local web-deployment claim total exactly 73 points.
   exact counterfactual removal drops applicable scores by median 65-98%.
 - Built and browser-tested a responsive Streamlit model evidence dashboard. A
   professor-facing overview attributes NoBOOM, distinguishes its five original
-  paper models from 12 ProcessSentinel results, and explains the recorded-data
-  replay. The comparison and replay workspaces separate evaluation cohorts and
+  paper models from four course comparison models plus the final dual-scale
+  detector, and explains the recorded-data replay. The comparison and replay workspaces separate evaluation cohorts and
   provide plain-language status, metrics, threshold distance, fault/alarm
   timelines, event outcomes, and sensor evidence while excluding the custom
   locked set.

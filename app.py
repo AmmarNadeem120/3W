@@ -11,6 +11,9 @@ import pandas as pd
 import streamlit as st
 
 from process_sentinel.dashboard import (
+    COURSE_MODEL_KEYS,
+    FOCAL_MODEL_KEYS,
+    PAPER_MODEL_KEYS,
     ModelSummary,
     comparison_figure,
     current_verdict,
@@ -114,7 +117,7 @@ def _project_runs():
     return manifest, run_map, fit_runs, calibration_runs
 
 
-@st.cache_resource(show_spinner="Reconstructing the balanced ensemble...")
+@st.cache_resource(show_spinner="Reconstructing the final dual-scale detector...")
 def _balanced_resources():
     nominal_runs, _, schema = _benchmark_runs()
     report = _read_json("reports/noboom_balanced_refinement.json")
@@ -325,7 +328,8 @@ def _render_model_identity(model: ModelSummary) -> None:
 
 def _comparison_rows(catalog: dict[str, ModelSummary], cohort: str) -> pd.DataFrame:
     rows = []
-    for model in catalog.values():
+    for key in FOCAL_MODEL_KEYS:
+        model = catalog[key]
         if model.cohort != cohort:
             continue
         metrics = model.metrics
@@ -361,7 +365,9 @@ def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> N
     project_tab, benchmark_tab = st.tabs(["Project development cohort", "NoBOOM benchmark cohort"])
     for tab, cohort in ((project_tab, "development"), (benchmark_tab, "benchmark")):
         with tab:
-            figure = comparison_figure(catalog, cohort, selected_key)
+            figure = comparison_figure(
+                catalog, cohort, selected_key, FOCAL_MODEL_KEYS
+            )
             st.pyplot(figure, width="stretch")
             plt.close(figure)
             st.dataframe(_comparison_rows(catalog, cohort), hide_index=True, width="stretch", height=360)
@@ -421,9 +427,8 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
 
     st.markdown("### The five models evaluated in the NoBOOM paper")
     paper_rows = []
-    for model in catalog.values():
-        if model.origin != "NoBOOM paper":
-            continue
+    for key in PAPER_MODEL_KEYS:
+        model = catalog[key]
         paper_rows.append(
             {
                 "Paper model": model.name.replace("NoBOOM paper: ", ""),
@@ -437,9 +442,8 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
 
     st.markdown("### What we built")
     built_rows = []
-    for model in catalog.values():
-        if model.origin == "NoBOOM paper":
-            continue
+    for key in (*COURSE_MODEL_KEYS, "balanced_ensemble"):
+        model = catalog[key]
         built_rows.append(
             {
                 "Our model or experiment": model.name,
@@ -454,9 +458,8 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
 
     st.markdown("### How our benchmark results compare")
     benchmark_rows = []
-    for model in catalog.values():
-        if model.cohort != "benchmark":
-            continue
+    for key in (*PAPER_MODEL_KEYS, "balanced_ensemble"):
+        model = catalog[key]
         benchmark_rows.append(
             {
                 "Origin": model.origin,
@@ -475,14 +478,53 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
     )
     st.markdown(
         """
-        Our reproduced threshold plus alarm control has the strongest normalized
-        ALARM and event recall among our benchmark experiments. Our balanced ensemble
-        produces fewer alarm fragments and more early detections. These are
-        **reported-value comparisons under our documented reimplementation**, not an
-        exact leaderboard claim: the paper's exact seeds, runner, ordering, and line
-        search are unavailable, and our benchmark configurations were selected using
-        the labeled test cohort.
+        **NoBOOM's best paper model was its threshold detector** because normalized
+        ALARM was the paper's primary selection metric (`0.150`). Our final dual-scale
+        detector produced `0.228` ALARM, with fewer alarm fragments, more early
+        detections, and fewer recovery-only detections than the strongest value
+        reported by any paper baseline. This remains a **reported-value comparison
+        under our documented reimplementation**, not an exact leaderboard claim: the
+        paper's exact seeds, runner, ordering, and line search are unavailable, and our
+        benchmark configuration was selected using the labeled test cohort.
         """
+    )
+
+    st.markdown("### Which model is best?")
+    operational, benchmark = st.columns(2)
+    with operational:
+        st.markdown("#### Operational final model: sensor z-score")
+        st.markdown(
+            "It was the only course-comparison model that passed the predeclared "
+            "validation false-alarm and recall-preservation gates. It was frozen, "
+            "then evaluated once on the locked test: **0.382 AUPRC, 80.5% precision, "
+            "63.0% event recall, and 0.68% false-positive rate**."
+        )
+    with benchmark:
+        st.markdown("#### Benchmark final model: dual-scale detector")
+        st.markdown(
+            "It is the architecture designed for the NoBOOM comparison: a slow "
+            "level-shift branch plus a fast rate-of-change branch and causal alarm "
+            "control. It produced **0.228 ALARM versus the paper-best 0.150**."
+        )
+
+    st.markdown("### How the final dual-scale detector works")
+    architecture_steps = st.columns(4)
+    architecture_steps[0].markdown(
+        "**1. Sustained change**\n\nA 50-second branch looks for sensor levels that stay above a rolling mean and variation boundary."
+    )
+    architecture_steps[1].markdown(
+        "**2. Abrupt change**\n\nA 5-second branch looks at first differences to catch fast rate-of-change anomalies."
+    )
+    architecture_steps[2].markdown(
+        "**3. Comparable evidence**\n\nEach branch becomes nominal-tail evidence: larger values mean the observation was rarer during normal training runs. The two values are averaged."
+    )
+    architecture_steps[3].markdown(
+        "**4. Stable alarm**\n\nTwo of three readings must support onset. Hysteresis prevents chatter, and a 900-second cooldown limits repeated alarms."
+    )
+    st.caption(
+        "The fused raw-score boundary is 3.612. Operational onset uses 75% of "
+        "that boundary (2.709) plus persistence; therefore a raw threshold crossing "
+        "and an operational alarm are related but not identical events."
     )
 
     st.markdown("### How to use this application")
@@ -685,7 +727,7 @@ workspace = st.segmented_control(
 if workspace == "Project overview":
     _render_overview(catalog)
 else:
-    model_keys = list(catalog)
+    model_keys = list(FOCAL_MODEL_KEYS)
     selected_key = st.selectbox(
         "Detector",
         model_keys,
