@@ -1,0 +1,9 @@
+dataset_root: data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water
+target_label: Label (advanced/hard fault)
+false_alarm_tolerance: 2
+flagship_source: reports/noboom_balanced_refinement.json
+
+outputs:
+  metrics: reports/noboom_component_ablation.json
+  report: reports/noboom_component_ablation.md
+  figure: reports/figures/noboom_component_ablation.png

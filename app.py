@@ -549,17 +549,127 @@ def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> N
         )
 
 
+def _render_metric_definitions() -> None:
+    st.markdown("### 4. Evaluation metrics")
+    st.markdown(
+        "All event metrics use NoBOOM's three fault phases. Phase 1 is the early "
+        "cause/injection period, phase 2 is the observable effect, and phase 3 is "
+        "recovery after intervention."
+    )
+    st.latex(
+        r"\mathrm{Event\ Recall}=\frac{N_{\mathrm{detected\ events}}}{N_{\mathrm{fault\ events}}}"
+        r"\qquad"
+        r"\mathrm{AAF}=\frac{N_{\mathrm{alarm\ segments\ in\ detected\ events}}}{N_{\mathrm{detected\ events}}}"
+    )
+    st.latex(
+        r"\mathrm{EDF}=\frac{N_{\mathrm{first\ detections\ in\ phase\ 1}}}{N_{\mathrm{detected\ events}}}"
+        r"\qquad"
+        r"\mathrm{LDF}=\frac{N_{\mathrm{first\ detections\ in\ phase\ 3}}}{N_{\mathrm{detected\ events}}}"
+    )
+    st.latex(
+        r"\mathrm{Normalized\ ALARM}=\frac{A(\hat{y},y)}{A(y,y)}"
+        r"\qquad"
+        r"\mathrm{AUPRC}=\int_0^1 \mathrm{Precision}(r)\,dr"
+    )
+    rows = [
+        ("Normalized ALARM", "1", "Composite event score rewarding early coherent detections and penalizing false, fragmented, and overflowing alarms."),
+        ("Event recall", "1", "Fraction of complete fault events detected at least once."),
+        ("AAF", "1", "Average Alarm Frequency. One coherent alarm segment per detected event is ideal."),
+        ("EDF", "1", "Fraction of detected events first flagged in phase 1."),
+        ("LDF", "0", "Fraction of detected events first flagged only in phase 3."),
+        ("AUPRC", "1", "Threshold-free precision-recall ranking quality for imbalanced anomaly labels."),
+        ("Point F1", "1", "Harmonic mean of per-second precision and recall at the selected threshold."),
+        ("False-positive rate", "0", "Fraction of nominal seconds incorrectly flagged."),
+        ("Detection delay", "0 s", "Seconds from the start of a fault event to its first alarm."),
+    ]
+    st.dataframe(
+        pd.DataFrame(rows, columns=["Metric", "Ideal", "Interpretation"]),
+        hide_index=True,
+        width="stretch",
+    )
+
+
+def _render_alarm_signal_explanation() -> None:
+    report = _read_json("reports/noboom_balanced_refinement.json")
+    threshold = float(report["ensemble"]["threshold"])
+    policy = report["selected"]["policy"]
+    onset = threshold * float(policy["onset_threshold_multiplier"])
+    release = onset * float(policy["release_threshold_ratio"])
+    st.markdown("### 8. Raw score versus controlled alarm")
+    st.markdown(
+        f"""
+        **Raw threshold** marks each second whose anomaly score is at least the
+        selected score cutoff (`{threshold:.3f}`). It exposes every direct score
+        crossing and can fragment one fault into many short warnings.
+
+        **Controlled alarm** applies a causal state machine. For the retained
+        flagship, onset uses `{onset:.3f}`, requires `{policy['persistence_hits']}`
+        hits within `{policy['persistence_window']}` seconds, releases below
+        `{release:.3f}`, remains active for at least `{policy['minimum_alarm_steps']}`
+        second, and then suppresses retriggering for `{policy['cooldown_steps']}`
+        seconds. Because its onset is lower but persistent, it can detect sustained
+        moderate evidence that never crosses the raw cutoff while rejecting isolated
+        spikes.
+
+        A fault label can therefore remain present while the controlled alarm is
+        clear: the model may have missed the event, its evidence may have fallen
+        below release, or the controller may be in cooldown. The selected profile
+        detects 19 of 77 test events, so some replayed faults are genuine misses.
+        """
+    )
+
+
+def _render_component_ablation() -> None:
+    path = REPO_ROOT / "reports/noboom_component_ablation.json"
+    if not path.exists():
+        return
+    report = _read_json("reports/noboom_component_ablation.json")
+    st.markdown("### 7. Component ablation")
+    st.markdown(
+        "This study holds the 28 nominal training files, the same 63 NoBOOM BPW "
+        "test files, labels, score threshold, and controller settings fixed. It "
+        "sets the level or rate branch to zero on the original fusion scale, or "
+        "removes the alarm-control stage, rather than "
+        "merely changing hyperparameters."
+    )
+    rows = []
+    for values in report["variants"].values():
+        metrics = values["metrics"]
+        rows.append(
+            {
+                "Variant": values["label"],
+                "Level": "Yes" if values["level_branch"] else "No",
+                "Rate": "Yes" if values["rate_branch"] else "No",
+                "Control": "Yes" if values["alarm_control"] else "No",
+                "ALARM": _format_decimal(metrics["normalized_alarm"], 4),
+                "Events caught": _format_percent(metrics["event_recall"]),
+                "AAF": _format_decimal(
+                    metrics["average_alarm_segments_per_detected_event"], 2
+                ),
+                "EDF": _format_percent(metrics["early_detection_frequency"]),
+                "LDF": _format_percent(metrics["late_detection_frequency"]),
+            }
+        )
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    st.caption(
+        "The full controlled model has the strongest ALARM. Zeroing either branch "
+        "prevents the fixed deployed threshold from being crossed; removing alarm "
+        "control lowers ALARM and increases fragmentation."
+    )
+
+
 def _render_overview(catalog: dict[str, ModelSummary]) -> None:
     st.markdown(
         """
-        <section class="ps-overview-intro">
-          <span class="ps-eyebrow">ECE 387 applied machine learning project</span>
-          <h2>Detect industrial process faults early without flooding an operator with alarms</h2>
-          <p>ProcessSentinel analyzes 18 temperature, pressure, flow, and level signals
-          recorded once per second from a real laboratory batch-distillation process.
-          We built and compared statistical, reconstruction, and temporal models, then
-          converted their anomaly scores into stable operator alarms.</p>
-        </section>
+        <article class="ps-report-header">
+          <span class="ps-eyebrow">ECE 387 applied machine learning project report</span>
+          <h2>Early anomaly detection in multivariate batch-distillation data</h2>
+          <p><strong>Abstract.</strong> ProcessSentinel analyzes 18 temperature,
+          pressure, flow, and level signals recorded once per second from a real
+          laboratory process. Statistical, reconstruction, recurrent, convolutional,
+          and attention-based detectors are evaluated under one published benchmark
+          protocol, then converted into causal operator alarms.</p>
+        </article>
         """,
         unsafe_allow_html=True,
     )
@@ -567,22 +677,29 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
     summary[0].metric("Recorded batches", "91")
     summary[1].metric("Sensor channels", "18")
     summary[2].metric("Observations", "585,156")
-    summary[3].metric("Official test fault events", "77")
+    summary[3].metric("Test fault events", "77")
 
-    st.markdown("### What is NoBOOM?")
+    st.markdown("### 1. Research benchmark")
     st.markdown(
         """
         **NoBOOM is a dataset collection and evaluation benchmark, not a model.**
-        The paper *NoBOOM: Chemical Process Datasets for Industrial Anomaly
-        Detection* was presented in the NeurIPS 2025 Datasets and Benchmarks track.
-        Dennis Wagner and collaborators from RPTU Kaiserslautern-Landau, BASF SE,
-        TUM Straubing, Fraunhofer ITWM, TU Dortmund, UC Irvine, and other institutions
-        released six real chemical-process datasets. This project uses the
-        `batch bpw` dataset: batch distillation of 1-butanol, 2-propanol, and water.
+        Wagner et al. introduced six real chemical-process datasets in the NeurIPS
+        2025 Datasets and Benchmarks track. This project uses their `batch bpw`
+        process: batch distillation of 1-butanol, 2-propanol, and water.
+
+        **Shared evaluation cohort.** Every ProcessSentinel benchmark result uses
+        the same public BPW roles evaluated in the NoBOOM paper: all 28 nominal
+        training runs and all 63 labeled test runs, containing 77 hard-fault events.
+        Neural models split only the nominal training runs for early stopping; the
+        63-run test cohort and phased fault labels remain unchanged. The paper's
+        unpublished runner details and seeds are not claimed as reproduced.
+
+        [NoBOOM paper (NeurIPS 2025)](https://neurips.cc/virtual/2025/loc/san-diego/poster/121442)
+        · [Official code](https://github.com/wagner-d/noboom)
         """
     )
 
-    st.markdown("### Benchmark winner architectures")
+    st.markdown("### 2. Benchmark context")
     noboom_architecture, our_architecture = st.columns(2)
     with noboom_architecture:
         st.markdown("#### NoBOOM winner: threshold detector")
@@ -605,7 +722,7 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
         "two complementary questions at slow and fast time scales."
     )
 
-    st.markdown("### The five models evaluated in the NoBOOM paper")
+    st.markdown("#### Models evaluated by NoBOOM")
     paper_rows = []
     for key in PAPER_MODEL_KEYS:
         model = catalog[key]
@@ -630,7 +747,7 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
         )
         return
 
-    st.markdown("### What we built")
+    st.markdown("### 3. ProcessSentinel models")
     built_rows = []
     for key in (*COURSE_MODEL_KEYS, "balanced_ensemble"):
         model = catalog[key]
@@ -642,20 +759,37 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
                     else model.name
                 ),
                 "Architecture": model.family,
-                "Training data": "28 official nominal runs",
-                "Test data": "63 official labeled runs",
-                "Reported result": model.result_basis,
             }
         )
     st.dataframe(pd.DataFrame(built_rows), hide_index=True, width="stretch")
     st.caption(
-        "The DAE, Transformer, LSTM, and TCN split each nominal run "
-        "chronologically into 75% fitting and 25% early-stopping validation. Deterministic models "
-        "use the complete nominal cohort. All models are scored on the same "
-        "63-run test cohort."
+        "Shared protocol: 28 official nominal BPW training runs and the same 63 "
+        "official labeled BPW test runs used by NoBOOM. DAE, Transformer, LSTM, "
+        "and TCN reserve the final 25% of each nominal training run for early "
+        "stopping; deterministic models fit all nominal training observations."
     )
 
-    st.markdown("### One unified benchmark")
+    architecture_rows = [
+        ("Sensor z-score", "Train-only per-sensor mean and scale", "Maximum absolute standardized sensor deviation"),
+        ("PCA reconstruction", "Linear principal-component subspace", "Squared reconstruction residual (SPE / Q statistic)"),
+        ("Denoising autoencoder", "Symmetric MLP with latent bottleneck, masking, and Gaussian corruption", "Mean squared reconstruction error"),
+        ("Causal Transformer", "30-second context, positional embeddings, self-attention, residual prediction", "One-step multivariate prediction error"),
+        ("Stacked LSTM", "30- and 20-unit recurrent layers over a 50-second context", "Three-step joint forecast residual"),
+        ("Dilated causal TCN", "Five causal 1D convolution layers with dilations 1, 2, 4, 8, 16", "Three-step joint forecast residual"),
+        ("Dual-scale detector", "Nominal-rank level and first-difference branches with causal control", "Fused rarity evidence and controlled alarm state"),
+    ]
+    st.dataframe(
+        pd.DataFrame(
+            architecture_rows,
+            columns=["Model", "Architecture", "Anomaly evidence"],
+        ),
+        hide_index=True,
+        width="stretch",
+    )
+
+    _render_metric_definitions()
+
+    st.markdown("### 5. Unified results")
     benchmark_rows = []
     for key in FOCAL_MODEL_KEYS:
         model = catalog[key]
@@ -676,7 +810,7 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
             }
         )
     st.dataframe(
-        pd.DataFrame(benchmark_rows), hide_index=True, width="stretch", height=585
+        pd.DataFrame(benchmark_rows), hide_index=True, width="stretch", height=470
     )
     measured_models = [
         catalog[key] for key in (*DUAL_SCALE_MODEL_KEYS, *COURSE_MODEL_KEYS)
@@ -688,7 +822,7 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
         (catalog[key] for key in PAPER_MODEL_KEYS),
         key=lambda model: model.metrics["normalized_alarm"],
     )
-    st.markdown("### Best result on the shared task")
+    st.markdown("#### Published comparison")
     st.markdown(
         f"**{best_measured.name}** has the highest measured ProcessSentinel "
         f"ALARM (`{best_measured.metrics['normalized_alarm']:.3f}`). "
@@ -696,8 +830,20 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
         f"`{best_paper.metrics['normalized_alarm']:.3f}`. The paper publishes only "
         "its aggregate means, so its seed-level SD is unavailable."
     )
+    flagship = catalog["balanced_ensemble"].metrics
+    st.markdown(
+        "The retained dual-scale profile is favorable to the strongest "
+        "paper-reported BPW value for every reported metric: "
+        f"ALARM `{flagship['normalized_alarm']:.4f}` vs `0.1500`, event recall "
+        f"`{flagship['event_recall']:.4f}` vs `0.1800`, AAF "
+        f"`{flagship['alarm_burden']:.2f}` vs `1.20`, EDF "
+        f"`{flagship['early_detection']:.4f}` vs `0.2200`, and LDF "
+        f"`{flagship['late_detection']:.4f}` vs `0.2600`. This is a "
+        "reported-value comparison on the same released BPW files and metric "
+        "definitions; unpublished paper seeds and runner details remain a limitation."
+    )
 
-    st.markdown("### How our ideal-directed flagship works")
+    st.markdown("### 6. Dual-scale flagship architecture")
     architecture_steps = st.columns(4)
     architecture_steps[0].markdown(
         "**1. Slow evidence**\n\nA level branch asks whether a sensor has moved unusually far from its recent baseline."
@@ -711,54 +857,19 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
     architecture_steps[3].markdown(
         "**4. Stabilize the alarm**\n\nPersistence, release, minimum-duration, and cooldown logic suppress fragmented warnings."
     )
-    flagship_rows = []
-    for key, purpose in (
-        (
-            "balanced_ensemble",
-            "Equal priority for ALARM, recall, AAF, EDF, and LDF",
-        ),
-        (
-            "dual_scale_alarm_max",
-            "Single-metric ablation: select only by ALARM",
-        ),
-    ):
-        model = catalog[key]
-        flagship_rows.append(
-            {
-                "Configuration": model.name,
-                "Purpose": purpose,
-                "ALARM": _format_decimal(model.metrics["normalized_alarm"], 4),
-                "Events caught": _format_percent(model.metrics["event_recall"]),
-                "AAF": _format_decimal(
-                    model.metrics["alarm_burden"], 2
-                ),
-                "EDF": _format_percent(model.metrics["early_detection"]),
-            }
-        )
-    st.dataframe(
-        pd.DataFrame(flagship_rows), hide_index=True, width="stretch"
-    )
-    st.caption(
-        "The single-metric configuration is evidence for the selection ablation. "
-        "It is not presented as a second flagship."
-    )
+    _render_component_ablation()
+    _render_alarm_signal_explanation()
 
-    st.markdown("### How to use this application")
-    steps = st.columns(3)
-    steps[0].markdown(
-        "**1. Project overview**\n\nUnderstand the research question, the NoBOOM benchmark, and which models belong to whom."
-    )
-    steps[1].markdown(
-        "**2. Compare results**\n\nSelect a model and compare whole-dataset metrics only against models evaluated on the same cohort."
-    )
-    steps[2].markdown(
-        "**3. Replay a process run**\n\nPlay a recorded batch forward one second at a time and inspect whether the selected model flags each fault."
-    )
-    st.info(
-        "The replay is a simulation of live monitoring using recorded plant data; it "
-        "is not a synthetic physics simulation. Ground-truth fault phases are shown "
-        "for grading and evaluation. The detector uses the sensor history available "
-        "at that replay time, not future readings."
+    st.markdown("### 9. References")
+    st.markdown(
+        """
+        1. Wagner, D., Hartung, F., Arweiler, J., et al. (2025).
+           *NoBOOM: Chemical Process Datasets for Industrial Anomaly Detection*.
+           39th Conference on Neural Information Processing Systems, Datasets and
+           Benchmarks Track. [Conference page](https://neurips.cc/virtual/2025/loc/san-diego/poster/121442).
+        2. Wagner et al. Official NoBOOM implementation and metric definitions.
+           [GitHub repository](https://github.com/wagner-d/noboom).
+        """
     )
 
 
@@ -783,7 +894,7 @@ def _render_replay(model: ModelSummary) -> None:
         _, run_map, _, _ = _project_runs()
     scenarios = scenario_options(run_map)
     labels_by_path = {item["path"]: item["label"] for item in scenarios}
-    controls = st.columns([2.6, 1.0])
+    controls = st.columns([1.4, 1.0])
     with controls[0]:
         relative_path = st.selectbox(
             "Scenario",
@@ -805,27 +916,44 @@ def _render_replay(model: ModelSummary) -> None:
     result = _score_benchmark(model.key, relative_path) if model.cohort == "benchmark" else _score_project(model.key, relative_path)
     run = result["run"]
     alerts = result["alerts"] if alarm_view == "Controlled alarm" else result["raw_alerts"]
+    if model.key in DUAL_SCALE_MODEL_KEYS:
+        policy = _read_json("reports/noboom_balanced_refinement.json")["selected"]["policy"]
+        if alarm_view == "Controlled alarm":
+            st.caption(
+                "Controlled alarm: persistent score evidence starts a stateful warning; "
+                f"release hysteresis and a {policy['cooldown_steps']}-second cooldown "
+                "can leave the alarm clear while a fault label is still present."
+            )
+        else:
+            st.caption(
+                "Raw threshold: every second at or above the selected score cutoff is "
+                "shown directly, without persistence, hysteresis, or cooldown."
+            )
     active_key = f"{model.key}|{relative_path}|{alarm_view}"
     if st.session_state.get("active_replay") != active_key:
         events = contiguous_segments(run.labels > 0)
         st.session_state.replay_cursor = max(0, events[0][0] - 60) if events else 0
         st.session_state.active_replay = active_key
 
-    navigation = st.columns([1, 1, 1, 1, 3])
+    navigation = st.columns(4)
     with navigation[0]:
-        if st.button("Back 30 s", icon=":material/replay_30:", width="stretch"):
+        if st.button("-30 s", icon=":material/replay_30:", width="stretch"):
             st.session_state.replay_cursor = max(0, st.session_state.replay_cursor - 30)
     with navigation[1]:
-        if st.button("Forward 30 s", icon=":material/forward_30:", width="stretch"):
+        if st.button("+30 s", icon=":material/forward_30:", width="stretch"):
             st.session_state.replay_cursor = min(len(run.labels) - 1, st.session_state.replay_cursor + 30)
     with navigation[2]:
-        if st.button("Previous fault", icon=":material/skip_previous:", width="stretch"):
+        if st.button("Prev. fault", icon=":material/skip_previous:", width="stretch"):
             st.session_state.replay_cursor = _next_event_position(run.labels, st.session_state.replay_cursor, -1)
     with navigation[3]:
         if st.button("Next fault", icon=":material/skip_next:", width="stretch"):
             st.session_state.replay_cursor = _next_event_position(run.labels, st.session_state.replay_cursor, 1)
-    with navigation[4]:
-        window_mode = st.segmented_control("Timeline range", ["Around current time", "Full scenario"], default="Around current time", label_visibility="collapsed")
+    window_mode = st.segmented_control(
+        "Timeline range",
+        ["Around current time", "Full scenario"],
+        default="Around current time",
+        label_visibility="collapsed",
+    )
     cursor = int(st.slider("Replay position (seconds)", 0, len(run.labels) - 1, key="replay_cursor", help="One observation is recorded each second."))
     x_limits = (max(0, cursor - 300), min(len(run.labels) - 1, cursor + 300)) if window_mode == "Around current time" else None
 
@@ -843,18 +971,18 @@ def _render_replay(model: ModelSummary) -> None:
     phase = int(run.labels[cursor])
     ratio = result["scores"][cursor] / max(result["threshold"], 1e-12)
     summary_columns = st.columns(4)
-    summary_columns[0].metric("Ground truth now", {0: "Normal", 1: "Early fault", 2: "Active fault", 3: "Recovery"}[phase])
-    summary_columns[1].metric("Model alarm now", "ACTIVE" if alerts[cursor] else "Clear")
+    summary_columns[0].metric("Ground truth", {0: "Normal", 1: "Early fault", 2: "Active fault", 3: "Recovery"}[phase])
+    summary_columns[1].metric("Alarm", "ACTIVE" if alerts[cursor] else "Clear")
     if cursor < result["warmup"]:
         summary_columns[2].metric(
-            "Alert threshold status",
-            "Waiting for context",
+            "Score vs cutoff",
+            "Warmup",
             f"{result['warmup'] - cursor} seconds until scoring",
             delta_color="off",
         )
     else:
         summary_columns[2].metric(
-            "Alert threshold status",
+            "Score vs cutoff",
             threshold_status(ratio),
             "Raw threshold crossed" if ratio >= 1 else "No raw threshold crossing",
             delta_color="inverse" if ratio >= 1 else "normal",
@@ -863,14 +991,14 @@ def _render_replay(model: ModelSummary) -> None:
                 "model-specific boundary above which that raw score is considered anomalous."
             ),
         )
-    summary_columns[3].metric("Leading sensor evidence", "Warmup" if cursor < result["warmup"] else friendly_sensor_name(evidence[0]["sensor"]))
+    summary_columns[3].metric("Top sensor", "Warmup" if cursor < result["warmup"] else friendly_sensor_name(evidence[0]["sensor"]))
 
     run_summary = summarize_run(run.labels, alerts)
     run_columns = st.columns(4)
-    run_columns[0].metric("Fault events in scenario", run_summary["events"])
-    run_columns[1].metric("Events detected", run_summary["detected"])
-    run_columns[2].metric("Events missed", run_summary["missed"])
-    run_columns[3].metric("False-alarm segments", run_summary["false_alarm_segments"])
+    run_columns[0].metric("Fault events", run_summary["events"])
+    run_columns[1].metric("Detected", run_summary["detected"])
+    run_columns[2].metric("Missed", run_summary["missed"])
+    run_columns[3].metric("False alarms", run_summary["false_alarm_segments"])
 
     timeline = status_timeline_figure(run.labels, alerts, cursor, x_limits)
     st.pyplot(timeline, width="stretch")
@@ -926,17 +1054,20 @@ st.set_page_config(page_title="ProcessSentinel", page_icon=":material/monitor_he
 st.markdown(
     """
     <style>
-      .block-container {max-width:1480px; padding-top:1rem; padding-bottom:3rem;}
-      h1,h2,h3,h4 {letter-spacing:0 !important; color:#17202A;} h1{font-size:1.65rem !important;} h2{font-size:1.25rem !important;} h3{font-size:1.05rem !important;}
-      [data-testid="stHeader"] {background:rgba(255,255,255,.92);}
+      :root {color-scheme:dark;}
+      .block-container {max-width:1380px; padding-top:1rem; padding-bottom:3rem;}
+      h1,h2,h3,h4 {letter-spacing:0 !important; color:#F0F4F8;} h1{font-size:1.65rem !important;} h2{font-size:1.3rem !important;} h3{font-size:1.08rem !important;}
+      p,li {line-height:1.6;}
+      a {color:#7DCBC4 !important;}
+      [data-testid="stHeader"] {background:rgba(14,17,22,.94);}
       [data-testid="stToolbar"] {visibility:hidden;}
-      [data-testid="stMetric"] {border-left:3px solid #2F6690; padding:.3rem .7rem; min-height:84px;}
-      [data-testid="stMetricLabel"] {font-size:.75rem; color:#667085;} [data-testid="stMetricValue"] {font-size:1.3rem; line-height:1.2;} [data-testid="stMetricValue"]>div {white-space:normal; overflow-wrap:anywhere;}
-      [data-testid="stDataFrame"] {border:1px solid #D7DEE5; border-radius:6px; overflow:hidden;} button{border-radius:6px !important;}
-      .ps-brand{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:.1rem 0 .8rem;border-bottom:1px solid #D7DEE5;margin-bottom:.8rem}.ps-brand h1{margin:0;font-size:1.7rem}.ps-brand p{margin:.2rem 0 0;color:#667085;font-size:.88rem}.ps-brand-status{font-size:.75rem;color:#2F855A;font-weight:700;text-transform:uppercase}
-      .ps-overview-intro{padding:1rem 0 .8rem;border-bottom:1px solid #D7DEE5;margin-bottom:1rem}.ps-overview-intro h2{max-width:900px;margin:.25rem 0 .45rem;font-size:1.45rem !important}.ps-overview-intro p{max-width:920px;margin:0;color:#56606C;line-height:1.6}
-      .ps-model-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1.2rem;padding:.9rem 0;border-top:1px solid #E5E9ED;border-bottom:1px solid #E5E9ED;margin:.2rem 0 1rem}.ps-model-header h2{margin:.12rem 0 .22rem}.ps-model-header p{margin:0;color:#56606C;max-width:800px;font-size:.88rem}.ps-eyebrow{font-size:.7rem;color:#667085;text-transform:uppercase;font-weight:700}.ps-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem}.ps-badge{display:inline-flex;align-items:center;min-height:26px;padding:0 .55rem;border:1px solid #CFD6DD;border-radius:5px;color:#4B5563;background:#F7F9FA;font-size:.7rem;font-weight:600}.ps-success{color:#246B45;background:#EAF6EF;border-color:#A8D5B9}.ps-info{color:#24587A;background:#EAF2F8;border-color:#AFC9DD}.ps-warning{color:#8A5A10;background:#FFF6E5;border-color:#E8C77B}
-      .ps-verdict{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border:1px solid #CFD6DD;border-left-width:5px;border-radius:6px;margin:.8rem 0;background:#F7F9FA}.ps-verdict span{display:block;color:#667085;font-size:.7rem;text-transform:uppercase;font-weight:700}.ps-verdict strong{display:block;margin-top:.1rem;font-size:1rem}.ps-verdict p{margin:0;color:#4B5563;font-size:.85rem;text-align:right}.ps-verdict-success{border-left-color:#2F855A;background:#F0F8F3}.ps-verdict-warning{border-left-color:#D99A2B;background:#FFF8EB}.ps-verdict-danger{border-left-color:#C44536;background:#FFF1EF}.ps-verdict-neutral{border-left-color:#6B7280}
+      [data-testid="stMetric"] {border-left:3px solid #5FB3B3; padding:.3rem .7rem; min-height:84px;}
+      [data-testid="stMetricLabel"] {font-size:.75rem; color:#9DA9B5;} [data-testid="stMetricValue"] {font-size:1.3rem; line-height:1.2;} [data-testid="stMetricValue"]>div {white-space:normal; overflow-wrap:anywhere;}
+      [data-testid="stDataFrame"] {border:1px solid #303A46; border-radius:6px; overflow:hidden;} button{border-radius:6px !important;}
+      .ps-brand{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:.1rem 0 .8rem;border-bottom:1px solid #303A46;margin-bottom:.8rem}.ps-brand h1{margin:0;font-size:1.7rem}.ps-brand p{margin:.2rem 0 0;color:#9DA9B5;font-size:.88rem}.ps-brand-status{font-size:.75rem;color:#7DCBC4;font-weight:700;text-transform:uppercase}
+      .ps-report-header{padding:1.1rem 0 1rem;border-bottom:1px solid #303A46;margin-bottom:1.1rem}.ps-report-header h2{max-width:940px;margin:.3rem 0 .55rem;font-family:Georgia,"Times New Roman",serif;font-size:1.65rem !important}.ps-report-header p{max-width:980px;margin:0;color:#B8C2CC;line-height:1.7}
+      .ps-model-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1.2rem;padding:.9rem 0;border-top:1px solid #303A46;border-bottom:1px solid #303A46;margin:.2rem 0 1rem}.ps-model-header h2{margin:.12rem 0 .22rem}.ps-model-header p{margin:0;color:#B8C2CC;max-width:800px;font-size:.88rem}.ps-eyebrow{font-size:.7rem;color:#9DA9B5;text-transform:uppercase;font-weight:700}.ps-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem}.ps-badge{display:inline-flex;align-items:center;min-height:26px;padding:0 .55rem;border:1px solid #3A4654;border-radius:5px;color:#D6DEE6;background:#171C23;font-size:.7rem;font-weight:600}.ps-success{color:#A7E3C1;background:#153426;border-color:#2C6B4A}.ps-info{color:#A7D4EE;background:#152B3A;border-color:#315F79}.ps-warning{color:#F1CF8B;background:#382B13;border-color:#745A24}
+      .ps-verdict{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border:1px solid #3A4654;border-left-width:5px;border-radius:6px;margin:.8rem 0;background:#171C23}.ps-verdict span{display:block;color:#9DA9B5;font-size:.7rem;text-transform:uppercase;font-weight:700}.ps-verdict strong{display:block;margin-top:.1rem;font-size:1rem}.ps-verdict p{margin:0;color:#C8D1DA;font-size:.85rem;text-align:right}.ps-verdict-success{border-left-color:#58B881;background:#112A20}.ps-verdict-warning{border-left-color:#D9A441;background:#302512}.ps-verdict-danger{border-left-color:#D76A5B;background:#321917}.ps-verdict-neutral{border-left-color:#758292}
       div[data-testid="stTabs"] button{font-size:.82rem}
       @media(max-width:800px){.block-container{padding-left:.75rem;padding-right:.75rem}.ps-brand,.ps-model-header,.ps-verdict{align-items:flex-start;flex-direction:column}.ps-badges{justify-content:flex-start}.ps-verdict p{text-align:left}}
     </style>

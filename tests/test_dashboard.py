@@ -76,7 +76,7 @@ def test_catalog_includes_every_completed_model_family() -> None:
     assert len(FOCAL_MODEL_KEYS) == 12
     assert all(catalog[key].cohort == "benchmark" for key in FOCAL_MODEL_KEYS)
     assert catalog["balanced_ensemble"].name == (
-        "Ideal-directed dual-scale detector"
+        "Dual-scale level-and-rate detector"
     )
 
 

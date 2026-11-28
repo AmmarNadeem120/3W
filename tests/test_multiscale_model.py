@@ -21,6 +21,7 @@ def test_multiscale_model_preserves_full_run_alignment_and_features() -> None:
 
     scores = detector.score(sample)
     contributions = detector.feature_scores(sample)
+    level, rate = detector.aligned_branch_scores(sample)
 
     assert scores.shape == (150,)
     assert contributions.shape == sample.shape
@@ -28,6 +29,8 @@ def test_multiscale_model_preserves_full_run_alignment_and_features() -> None:
     assert np.all(contributions[: detector.common_warmup] == 0.0)
     assert np.all(np.isfinite(scores))
     assert np.all(contributions >= 0.0)
+    assert level.shape == rate.shape == (150 - detector.common_warmup,)
+    np.testing.assert_allclose(detector.aligned_score(sample), (level + rate) / 2.0)
 
 
 def test_config_parser_rejects_nonpublished_difference_order() -> None:

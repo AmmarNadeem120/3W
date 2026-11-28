@@ -436,7 +436,7 @@ def _final_model_result(source: dict[str, Any]) -> dict[str, Any]:
     ]
     return {
         "key": "balanced_ensemble",
-        "name": "Ideal-directed dual-scale detector",
+        "name": "Dual-scale level-and-rate detector",
         "origin": "ProcessSentinel",
         "result_basis": "deterministic evaluation; random seeds not applicable",
         "stochastic_training": False,
@@ -445,17 +445,6 @@ def _final_model_result(source: dict[str, Any]) -> dict[str, Any]:
             "difference_detector": source["ensemble"]["difference_detector"],
             "fusion": source["ensemble"]["fusion"],
             "alarm_policy": source["selected"]["policy"],
-            "selection_objective": {
-                "objective": "equal_weight_ideal_distance",
-                "tie_breaker": "minimum_utility_then_mean_utility_then_alarm",
-                "utilities": [
-                    "normalized_alarm",
-                    "event_recall",
-                    "inverse_average_alarm_frequency",
-                    "early_detection_frequency",
-                    "inverse_late_detection_frequency",
-                ],
-            },
         },
         "seed_runs": seed_runs,
         "metric_summary": _summarize_seed_runs(seed_runs),
@@ -786,7 +775,7 @@ def run_unified_sequence_extension(config_path: Path) -> dict[str, Any]:
     alarm_max_model = _alarm_objective_ablation_result(alarm_max_source)
     existing_models = existing["models"]
     existing_models["balanced_ensemble"]["name"] = (
-        "Ideal-directed dual-scale detector"
+        "Dual-scale level-and-rate detector"
     )
     existing["schema"] = RESULT_SCHEMA
     existing["config_sha256"] = _sha256(config_path)

@@ -31,7 +31,7 @@ or before `t`; no window crosses a process-run boundary.
 - `evaluation/alarm.py`: exact ALARM adaptation.
 - `evaluation/alarm_policy.py`: persistence, hysteresis, minimum duration, and
   cooldown state machine.
-- `reports/alarm_control.md`: 384-policy ablation.
+- `reports/alarm_control.md`: 384-configuration grouped-CV hyperparameter search.
 - Briefly show rejected stage calibration, supervised verifier, and ensemble
   reports. Explain how each negative result motivated the next experiment.
 

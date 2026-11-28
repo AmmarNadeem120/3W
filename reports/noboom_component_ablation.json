@@ -1,0 +1,152 @@
+{
+  "config": "configs/noboom_component_ablation.yaml",
+  "config_sha256": "3c6e40da619a98939ad1d40f5eeb6908de1c495ff10638393eadc8b4abaac683",
+  "dataset": {
+    "common_warmup_steps": 49,
+    "events": 77,
+    "features": 18,
+    "test_runs": 63,
+    "training_runs": 28
+  },
+  "method": "controlled zeroing of level/rate branches and removal of alarm control",
+  "policy": {
+    "cooldown_steps": 900,
+    "minimum_alarm_steps": 1,
+    "onset_threshold_multiplier": 0.75,
+    "persistence_hits": 2,
+    "persistence_window": 3,
+    "release_threshold_ratio": 0.9
+  },
+  "schema": "process_sentinel_noboom_component_ablation/v1",
+  "source": "reports/noboom_balanced_refinement.json",
+  "source_sha256": "f709d8d58af064b7ff916c08798bf0144e34c6860d2c6ea436e35896b99d066f",
+  "threshold": 3.6118120417646815,
+  "variants": {
+    "full_controlled": {
+      "alarm_control": true,
+      "label": "Full level + rate + control",
+      "level_branch": true,
+      "metrics": {
+        "alarm_score": 17.76847979436188,
+        "average_alarm_segments_per_detected_event": 1.105263157894737,
+        "detected_events": 19,
+        "early_detection_frequency": 0.2631578947368421,
+        "event_recall": 0.24675324675324675,
+        "events": 77,
+        "late_detection_frequency": 0.15789473684210525,
+        "maximum_alarm_score": 77.9999999992257,
+        "normalized_alarm": 0.2278010230069009,
+        "point_f1": 0.0017726673853156066,
+        "point_false_positive_rate": 1.2936066724232164e-05,
+        "point_precision": 0.9487179487179487,
+        "point_recall": 0.0008871625185824582
+      },
+      "rate_branch": true
+    },
+    "full_raw": {
+      "alarm_control": false,
+      "label": "No alarm control",
+      "level_branch": true,
+      "metrics": {
+        "alarm_score": 11.536273650576396,
+        "average_alarm_segments_per_detected_event": 2.0714285714285716,
+        "detected_events": 14,
+        "early_detection_frequency": 0.2857142857142857,
+        "event_recall": 0.18181818181818182,
+        "events": 77,
+        "late_detection_frequency": 0.07142857142857142,
+        "maximum_alarm_score": 77.9999999992257,
+        "normalized_alarm": 0.14790094423962713,
+        "point_f1": 0.0013178071688709988,
+        "point_false_positive_rate": 1.6170083405290205e-05,
+        "point_precision": 0.9166666666666666,
+        "point_recall": 0.0006593775475950703
+      },
+      "rate_branch": true
+    },
+    "level_controlled": {
+      "alarm_control": true,
+      "label": "Rate branch zeroed",
+      "level_branch": true,
+      "metrics": {
+        "alarm_score": 0.0,
+        "average_alarm_segments_per_detected_event": 0.0,
+        "detected_events": 0,
+        "early_detection_frequency": 0.0,
+        "event_recall": 0.0,
+        "events": 77,
+        "late_detection_frequency": 0.0,
+        "maximum_alarm_score": 77.9999999992257,
+        "normalized_alarm": 0.0,
+        "point_f1": 0.0,
+        "point_false_positive_rate": 0.0,
+        "point_precision": 0.0,
+        "point_recall": 0.0
+      },
+      "rate_branch": false
+    },
+    "level_raw": {
+      "alarm_control": false,
+      "label": "Rate zeroed, raw",
+      "level_branch": true,
+      "metrics": {
+        "alarm_score": 0.0,
+        "average_alarm_segments_per_detected_event": 0.0,
+        "detected_events": 0,
+        "early_detection_frequency": 0.0,
+        "event_recall": 0.0,
+        "events": 77,
+        "late_detection_frequency": 0.0,
+        "maximum_alarm_score": 77.9999999992257,
+        "normalized_alarm": 0.0,
+        "point_f1": 0.0,
+        "point_false_positive_rate": 0.0,
+        "point_precision": 0.0,
+        "point_recall": 0.0
+      },
+      "rate_branch": false
+    },
+    "rate_controlled": {
+      "alarm_control": true,
+      "label": "Level branch zeroed",
+      "level_branch": false,
+      "metrics": {
+        "alarm_score": 0.0,
+        "average_alarm_segments_per_detected_event": 0.0,
+        "detected_events": 0,
+        "early_detection_frequency": 0.0,
+        "event_recall": 0.0,
+        "events": 77,
+        "late_detection_frequency": 0.0,
+        "maximum_alarm_score": 77.9999999992257,
+        "normalized_alarm": 0.0,
+        "point_f1": 0.0,
+        "point_false_positive_rate": 0.0,
+        "point_precision": 0.0,
+        "point_recall": 0.0
+      },
+      "rate_branch": true
+    },
+    "rate_raw": {
+      "alarm_control": false,
+      "label": "Level zeroed, raw",
+      "level_branch": false,
+      "metrics": {
+        "alarm_score": 0.0,
+        "average_alarm_segments_per_detected_event": 0.0,
+        "detected_events": 0,
+        "early_detection_frequency": 0.0,
+        "event_recall": 0.0,
+        "events": 77,
+        "late_detection_frequency": 0.0,
+        "maximum_alarm_score": 77.9999999992257,
+        "normalized_alarm": 0.0,
+        "point_f1": 0.0,
+        "point_false_positive_rate": 0.0,
+        "point_precision": 0.0,
+        "point_recall": 0.0
+      },
+      "rate_branch": true
+    }
+  }
+}

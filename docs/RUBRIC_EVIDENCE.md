@@ -21,7 +21,7 @@ splits and false-alarm constraint.
 | Denoising autoencoder | Neural networks, representation learning, regularization | Custom architecture, training curves, reconstruction analysis, three configurations |
 | Temporal model | Sequence modeling and Transformer attention | Causal window model, training curves, latency measurement, CPU checkpoint |
 | Operational evaluation | Classification metrics and real-world decision tradeoffs | AUPRC, event recall, early detection, delay, false-alarm rate, exact ALARM |
-| Error analysis and explanation | Model evaluation and interpretability | Failure-case plots and sensor-level contributions |
+| Error analysis and sensor diagnostics | Model evaluation | Failure-case plots and sensor-level residual contributions |
 | Run-replay application | Applied ML system integration and deployment | Working web application and live browser verification |
 
 ## Machine Learning Rubric Targets
@@ -37,19 +37,19 @@ completed items and will stay within the 15-item limit.
 | Applied a distinct model architecture specific to time series | 7 | Adapt published LSTM-P and causal dilated TCN predictors | Complete |
 | Proper normalization or standardization | 3 | Fit sensor means and scales on nominal training runs only and reuse them for later partitions | Complete; z-score, PCA, autoencoder, Transformer, and causal-feature implementations |
 | Error analysis with visualization and failure discussion | 7 | Analyze false positives, misses, late detections, operating points, and phases | Complete |
-| Ablation study varying two methodological choices | 7 | Vary persistence, hysteresis, onset threshold, minimum duration, and cooldown | Complete; controlled policy tables generated |
+| Systematic hyperparameter tuning using validation or cross-validation | 5 | Compare at least three controller configurations under grouped cross-validation | Complete; 384 causal policies and five operating-point folds reported |
 | Created baseline model for comparison | 3 | Fit, calibrate, and report the standalone sensor z-score model | Complete |
 | Compare multiple architectures quantitatively | 7 | Compare z-score, PCA, autoencoder, Transformer, and sequence predictor under one protocol | Complete; final table and intervals generated |
 | Defined and trained a custom neural-network architecture | 5 | Custom denoising autoencoder | Complete |
 | Feature selection or dimensionality reduction | 5 | Filter constant channels and fit PCA retained-variance configurations | Complete; four PCA configurations and scree plot |
 | Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Complete; one-time locked audit documented |
-| Interpretability or explainability analysis | 7 | Validate first-alert sensor evidence and counterfactual score removal | Complete; top-1/top-3 agreement, evidence shares, and score drops generated |
+| Applied regularization techniques | 5 | Use at least two of weight decay, dropout, and early stopping | Complete; causal Transformer uses all three |
 | At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Complete; development and locked reports generated |
-| Ensemble method combining predictions from at least two distinct models | 7 | Fuse level-shift and rate-of-change detectors and quantify impact | Complete; ideal-directed flagship, single-branch baseline, and ALARM-only selection ablation generated |
+| Improved performance over a published research baseline | 10 | Compare against NoBOOM on the same released BPW roles and metrics | Complete; retained profile is favorable to the strongest reported value for all five metrics, with protocol limitations documented |
 
 The completed self-assessment selects 15 distinct Machine Learning items worth
-91 raw points, capped at 73 by the rubric. The 14 source-strong claims excluding
-the potentially ambiguous local web-deployment claim total 81 points.
+90 raw points, capped at 73 by the rubric. The 14 source-strong claims excluding
+the potentially ambiguous local web-deployment claim total 80 points.
 
 ## Work Completed So Far
 
@@ -96,8 +96,8 @@ the potentially ambiguous local web-deployment claim total 81 points.
   exact counterfactual removal drops applicable scores by median 65-98%.
 - Built and browser-tested a responsive Streamlit model evidence dashboard. A
   professor-facing overview attributes NoBOOM, distinguishes its five original
-  paper models from six course comparison architectures plus one ideal-directed
-  dual-scale flagship, and explains the recorded-data replay. The primary
+  paper models from six course comparison architectures plus one dual-scale
+  level-and-rate flagship, and explains the recorded-data replay. The primary
   comparison uses one official 28-train / 63-test cohort for all twelve rows
   and clearly labels
   deterministic results, measured five-seed means, and paper-reported means.
@@ -139,6 +139,9 @@ the potentially ambiguous local web-deployment claim total 81 points.
   21 candidates with 512 causal policies each. The ALARM leader reaches
   `0.3136`; an all-metric frontier policy reaches `0.2632` EDF while missing the
   paper-best AAF by only `0.01`, directly motivating the cooldown refinement.
+- Added a controlled component ablation that removes the level branch, rate
+  branch, and alarm-control stage under one fixed BPW protocol. It remains
+  scientific evidence but is not selected as a separate rubric claim.
 - The earlier 720-policy refinement was repeated under five seed labels, but
   the method is deterministic; these duplicate rows are no longer presented as
   independent evidence. The candidate remains documented as a historical

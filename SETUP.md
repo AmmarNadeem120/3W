@@ -156,6 +156,15 @@ independent evidence. This is a reported-value comparison, not proof that
 the unpublished NoBOOM seeds or runner were reproduced; see
 `docs/NOBOOM_PROTOCOL_COMPARABILITY.md`.
 
+Run the controlled component ablation:
+
+```powershell
+python scripts/run_noboom_component_ablation.py
+```
+
+This holds the official BPW cohort, score threshold, and controller fixed while
+removing the level branch, rate branch, or causal alarm-control stage.
+
 Run the PCA reconstruction milestone:
 
 ```powershell
@@ -271,7 +280,7 @@ and reported-value comparison. Use **Compare results** to review all twelve resu
 on the same official 28-train / 63-test task. ProcessSentinel rows distinguish
 deterministic results from actual five-seed neural means; NoBOOM rows show the
 paper-reported means because per-seed values were not published. The selector
-includes our stacked LSTM, dilated causal TCN, and ideal-directed dual-scale
+includes our stacked LSTM, dilated causal TCN, and dual-scale level-and-rate
 flagship. Use
 **Replay a process run** to select a friendly fault
 scenario, inspect ground truth against the model alarm, see how far the anomaly

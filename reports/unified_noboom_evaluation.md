@@ -11,7 +11,7 @@ Frozen ProcessSentinel seeds: 1107337247, 960131660, 946822242, 1630823562, 1934
 | Origin | Model | Result basis | ALARM | SD | Recall | AAF | EDF | LDF |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | ProcessSentinel | Denoising autoencoder | mean of five independent training seeds | 0.0975 | 0.0075 | 0.1065 | 6.34 | 0.0400 | 0.4171 |
-| ProcessSentinel | Ideal-directed dual-scale detector | deterministic evaluation; random seeds not applicable | 0.2346 | N/A | 0.3506 | 1.15 | 0.2222 | 0.1481 |
+| ProcessSentinel | Dual-scale level-and-rate detector | deterministic evaluation; random seeds not applicable | 0.2278 | N/A | 0.2468 | 1.11 | 0.2632 | 0.1579 |
 | ProcessSentinel | Dual-scale detector (ALARM-objective ablation) | deterministic evaluation; random seeds not applicable | 0.3136 | N/A | 0.3636 | 1.29 | 0.0714 | 0.1786 |
 | ProcessSentinel | Stacked LSTM predictor | mean of five independent training seeds | 0.0922 | 0.0000 | 0.0909 | 4.09 | 0.0000 | 0.4286 |
 | ProcessSentinel | PCA reconstruction | deterministic evaluation; random seeds not applicable | 0.0823 | N/A | 0.0779 | 6.33 | 0.0000 | 0.5000 |

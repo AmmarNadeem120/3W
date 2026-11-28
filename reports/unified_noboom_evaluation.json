@@ -110,10 +110,10 @@
           "sample_standard_deviation": 0.023137659186898415
         },
         "point_false_positive_rate": {
-          "maximum": 0.00001602030092533258,
-          "mean": 0.000008330556481172943,
-          "minimum": 0.0000032040601850665165,
-          "sample_standard_deviation": 0.000007019744155860432
+          "maximum": 1.602030092533258e-05,
+          "mean": 8.330556481172943e-06,
+          "minimum": 3.2040601850665165e-06,
+          "sample_standard_deviation": 7.019744155860432e-06
         },
         "point_precision": {
           "maximum": 0.9997125610807703,
@@ -145,7 +145,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09217605305988848,
             "point_f1": 0.06970032783857415,
-            "point_false_positive_rate": 0.0000032040601850665165,
+            "point_false_positive_rate": 3.2040601850665165e-06,
             "point_precision": 0.9996688741721854,
             "point_recall": 0.03610898478614487
           },
@@ -172,7 +172,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.10559027745158937,
             "point_f1": 0.11824411761396245,
-            "point_false_positive_rate": 0.00001602030092533258,
+            "point_false_positive_rate": 1.602030092533258e-05,
             "point_precision": 0.9990492489066363,
             "point_recall": 0.06284087647115108
           },
@@ -199,7 +199,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.10584952036614935,
             "point_f1": 0.1104406779661017,
-            "point_false_positive_rate": 0.00001602030092533258,
+            "point_false_positive_rate": 1.602030092533258e-05,
             "point_precision": 0.9989779231398201,
             "point_recall": 0.05845134436895991
           },
@@ -226,7 +226,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09171817764976527,
             "point_f1": 0.07987414883966608,
-            "point_false_positive_rate": 0.0000032040601850665165,
+            "point_false_positive_rate": 3.2040601850665165e-06,
             "point_precision": 0.9997125610807703,
             "point_recall": 0.04159889005836762
           },
@@ -253,7 +253,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09217605308717663,
             "point_f1": 0.06970032783857415,
-            "point_false_positive_rate": 0.0000032040601850665165,
+            "point_false_positive_rate": 3.2040601850665165e-06,
             "point_precision": 0.9996688741721854,
             "point_recall": 0.03610898478614487
           },
@@ -272,136 +272,125 @@
       "stochastic_training": true
     },
     "balanced_ensemble": {
-      "key": "balanced_ensemble",
-      "name": "Ideal-directed dual-scale detector",
-      "origin": "ProcessSentinel",
-      "result_basis": "deterministic evaluation; random seeds not applicable",
-      "stochastic_training": false,
       "architecture": {
-        "level_detector": "w50_m1_c2_d0_a0",
-        "difference_detector": "w50_m0_c1_d1_a0",
-        "fusion": "mean",
         "alarm_policy": {
           "cooldown_steps": 900,
           "minimum_alarm_steps": 1,
           "onset_threshold_multiplier": 0.75,
           "persistence_hits": 2,
           "persistence_window": 3,
-          "release_threshold_ratio": 1
+          "release_threshold_ratio": 0.9
         },
-        "selection_objective": {
-          "objective": "equal_weight_ideal_distance",
-          "tie_breaker": "minimum_utility_then_mean_utility_then_alarm",
-          "utilities": [
-            "normalized_alarm",
-            "event_recall",
-            "inverse_average_alarm_frequency",
-            "early_detection_frequency",
-            "inverse_late_detection_frequency"
-          ]
-        }
+        "difference_detector": "w5_m0_c2_d1_a1",
+        "fusion": "mean",
+        "level_detector": "w50_m1_c3_d0_a0"
       },
-      "seed_runs": [
-        {
-          "run": "deterministic",
-          "threshold": 3.518253305542775,
-          "metrics": {
-            "alarm_score": 18.29936577547451,
-            "average_alarm_segments_per_detected_event": 1.1481481481481481,
-            "detected_events": 27,
-            "early_detection_frequency": 0.2222222222222222,
-            "event_recall": 0.35064935064935066,
-            "events": 77,
-            "late_detection_frequency": 0.14814814814814814,
-            "maximum_alarm_score": 77.9999999992257,
-            "normalized_alarm": 0.23460725353405343,
-            "point_f1": 0.002274849740188214,
-            "point_false_positive_rate": 0.00006145804356404898,
-            "point_precision": 0.8333333333333334,
-            "point_recall": 0.0011389794743909456
-          }
-        }
-      ],
+      "key": "balanced_ensemble",
       "metric_summary": {
         "alarm_score": {
-          "mean": 18.29936577547451,
-          "sample_standard_deviation": 0,
-          "minimum": 18.29936577547451,
-          "maximum": 18.29936577547451
+          "maximum": 17.76847979436188,
+          "mean": 17.76847979436188,
+          "minimum": 17.76847979436188,
+          "sample_standard_deviation": 0.0
         },
         "average_alarm_segments_per_detected_event": {
-          "mean": 1.1481481481481481,
-          "sample_standard_deviation": 0,
-          "minimum": 1.1481481481481481,
-          "maximum": 1.1481481481481481
+          "maximum": 1.105263157894737,
+          "mean": 1.105263157894737,
+          "minimum": 1.105263157894737,
+          "sample_standard_deviation": 0.0
         },
         "detected_events": {
-          "mean": 27,
-          "sample_standard_deviation": 0,
-          "minimum": 27,
-          "maximum": 27
+          "maximum": 19.0,
+          "mean": 19.0,
+          "minimum": 19.0,
+          "sample_standard_deviation": 0.0
         },
         "early_detection_frequency": {
-          "mean": 0.2222222222222222,
-          "sample_standard_deviation": 0,
-          "minimum": 0.2222222222222222,
-          "maximum": 0.2222222222222222
+          "maximum": 0.2631578947368421,
+          "mean": 0.2631578947368421,
+          "minimum": 0.2631578947368421,
+          "sample_standard_deviation": 0.0
         },
         "event_recall": {
-          "mean": 0.35064935064935066,
-          "sample_standard_deviation": 0,
-          "minimum": 0.35064935064935066,
-          "maximum": 0.35064935064935066
+          "maximum": 0.24675324675324675,
+          "mean": 0.24675324675324675,
+          "minimum": 0.24675324675324675,
+          "sample_standard_deviation": 0.0
         },
         "events": {
-          "mean": 77,
-          "sample_standard_deviation": 0,
-          "minimum": 77,
-          "maximum": 77
+          "maximum": 77.0,
+          "mean": 77.0,
+          "minimum": 77.0,
+          "sample_standard_deviation": 0.0
         },
         "late_detection_frequency": {
-          "mean": 0.14814814814814814,
-          "sample_standard_deviation": 0,
-          "minimum": 0.14814814814814814,
-          "maximum": 0.14814814814814814
+          "maximum": 0.15789473684210525,
+          "mean": 0.15789473684210525,
+          "minimum": 0.15789473684210525,
+          "sample_standard_deviation": 0.0
         },
         "maximum_alarm_score": {
+          "maximum": 77.9999999992257,
           "mean": 77.9999999992257,
-          "sample_standard_deviation": 0,
           "minimum": 77.9999999992257,
-          "maximum": 77.9999999992257
+          "sample_standard_deviation": 0.0
         },
         "normalized_alarm": {
-          "mean": 0.23460725353405343,
-          "sample_standard_deviation": 0,
-          "minimum": 0.23460725353405343,
-          "maximum": 0.23460725353405343
+          "maximum": 0.2278010230069009,
+          "mean": 0.2278010230069009,
+          "minimum": 0.2278010230069009,
+          "sample_standard_deviation": 0.0
         },
         "point_f1": {
-          "mean": 0.002274849740188214,
-          "sample_standard_deviation": 0,
-          "minimum": 0.002274849740188214,
-          "maximum": 0.002274849740188214
+          "maximum": 0.0017726673853156066,
+          "mean": 0.0017726673853156066,
+          "minimum": 0.0017726673853156066,
+          "sample_standard_deviation": 0.0
         },
         "point_false_positive_rate": {
-          "mean": 0.00006145804356404898,
-          "sample_standard_deviation": 0,
-          "minimum": 0.00006145804356404898,
-          "maximum": 0.00006145804356404898
+          "maximum": 1.2936066724232164e-05,
+          "mean": 1.2936066724232164e-05,
+          "minimum": 1.2936066724232164e-05,
+          "sample_standard_deviation": 0.0
         },
         "point_precision": {
-          "mean": 0.8333333333333334,
-          "sample_standard_deviation": 0,
-          "minimum": 0.8333333333333334,
-          "maximum": 0.8333333333333334
+          "maximum": 0.9487179487179487,
+          "mean": 0.9487179487179487,
+          "minimum": 0.9487179487179487,
+          "sample_standard_deviation": 0.0
         },
         "point_recall": {
-          "mean": 0.0011389794743909456,
-          "sample_standard_deviation": 0,
-          "minimum": 0.0011389794743909456,
-          "maximum": 0.0011389794743909456
+          "maximum": 0.0008871625185824582,
+          "mean": 0.0008871625185824582,
+          "minimum": 0.0008871625185824582,
+          "sample_standard_deviation": 0.0
         }
-      }
+      },
+      "name": "Dual-scale level-and-rate detector",
+      "origin": "ProcessSentinel",
+      "result_basis": "deterministic evaluation; random seeds not applicable",
+      "seed_runs": [
+        {
+          "metrics": {
+            "alarm_score": 17.76847979436188,
+            "average_alarm_segments_per_detected_event": 1.105263157894737,
+            "detected_events": 19,
+            "early_detection_frequency": 0.2631578947368421,
+            "event_recall": 0.24675324675324675,
+            "events": 77,
+            "late_detection_frequency": 0.15789473684210525,
+            "maximum_alarm_score": 77.9999999992257,
+            "normalized_alarm": 0.2278010230069009,
+            "point_f1": 0.0017726673853156066,
+            "point_false_positive_rate": 1.2936066724232164e-05,
+            "point_precision": 0.9487179487179487,
+            "point_recall": 0.0008871625185824582
+          },
+          "run": "deterministic",
+          "threshold": 3.6118120417646815
+        }
+      ],
+      "stochastic_training": false
     },
     "dual_scale_alarm_max": {
       "architecture": {
@@ -420,82 +409,82 @@
       "key": "dual_scale_alarm_max",
       "metric_summary": {
         "alarm_score": {
+          "maximum": 24.460306526684274,
           "mean": 24.460306526684274,
-          "sample_standard_deviation": 0,
           "minimum": 24.460306526684274,
-          "maximum": 24.460306526684274
+          "sample_standard_deviation": 0
         },
         "average_alarm_segments_per_detected_event": {
+          "maximum": 1.2857142857142858,
           "mean": 1.2857142857142858,
-          "sample_standard_deviation": 0,
           "minimum": 1.2857142857142858,
-          "maximum": 1.2857142857142858
+          "sample_standard_deviation": 0
         },
         "detected_events": {
+          "maximum": 28,
           "mean": 28,
-          "sample_standard_deviation": 0,
           "minimum": 28,
-          "maximum": 28
+          "sample_standard_deviation": 0
         },
         "early_detection_frequency": {
+          "maximum": 0.07142857142857142,
           "mean": 0.07142857142857142,
-          "sample_standard_deviation": 0,
           "minimum": 0.07142857142857142,
-          "maximum": 0.07142857142857142
+          "sample_standard_deviation": 0
         },
         "event_recall": {
+          "maximum": 0.36363636363636365,
           "mean": 0.36363636363636365,
-          "sample_standard_deviation": 0,
           "minimum": 0.36363636363636365,
-          "maximum": 0.36363636363636365
+          "sample_standard_deviation": 0
         },
         "events": {
+          "maximum": 77,
           "mean": 77,
-          "sample_standard_deviation": 0,
           "minimum": 77,
-          "maximum": 77
+          "sample_standard_deviation": 0
         },
         "late_detection_frequency": {
+          "maximum": 0.17857142857142858,
           "mean": 0.17857142857142858,
-          "sample_standard_deviation": 0,
           "minimum": 0.17857142857142858,
-          "maximum": 0.17857142857142858
+          "sample_standard_deviation": 0
         },
         "maximum_alarm_score": {
+          "maximum": 77.9999999992257,
           "mean": 77.9999999992257,
-          "sample_standard_deviation": 0,
           "minimum": 77.9999999992257,
-          "maximum": 77.9999999992257
+          "sample_standard_deviation": 0
         },
         "normalized_alarm": {
+          "maximum": 0.3135936734221422,
           "mean": 0.3135936734221422,
-          "sample_standard_deviation": 0,
           "minimum": 0.3135936734221422,
-          "maximum": 0.3135936734221422
+          "sample_standard_deviation": 0
         },
         "point_f1": {
+          "maximum": 0.0346114135535949,
           "mean": 0.0346114135535949,
-          "sample_standard_deviation": 0,
           "minimum": 0.0346114135535949,
-          "maximum": 0.0346114135535949
+          "sample_standard_deviation": 0
         },
         "point_false_positive_rate": {
+          "maximum": 0.0011288872212554262,
           "mean": 0.0011288872212554262,
-          "sample_standard_deviation": 0,
           "minimum": 0.0011288872212554262,
-          "maximum": 0.0011288872212554262
+          "sample_standard_deviation": 0
         },
         "point_precision": {
+          "maximum": 0.8086622807017544,
           "mean": 0.8086622807017544,
-          "sample_standard_deviation": 0,
           "minimum": 0.8086622807017544,
-          "maximum": 0.8086622807017544
+          "sample_standard_deviation": 0
         },
         "point_recall": {
+          "maximum": 0.01768415499712258,
           "mean": 0.01768415499712258,
-          "sample_standard_deviation": 0,
           "minimum": 0.01768415499712258,
-          "maximum": 0.01768415499712258
+          "sample_standard_deviation": 0
         }
       },
       "name": "Dual-scale detector (ALARM-objective ablation)",
@@ -518,8 +507,8 @@
             "point_precision": 0.8086622807017544,
             "point_recall": 0.01768415499712258
           },
-          "threshold": 3.526073763284638,
-          "run": "deterministic"
+          "run": "deterministic",
+          "threshold": 3.526073763284638
         }
       ],
       "stochastic_training": false
@@ -593,7 +582,7 @@
           "maximum": 0.0921760598827611,
           "mean": 0.09216165547060798,
           "minimum": 0.09210404895692914,
-          "sample_standard_deviation": 0.00003220302017437583
+          "sample_standard_deviation": 3.220302017437583e-05
         },
         "point_f1": {
           "maximum": 0.07778648474232507,
@@ -602,16 +591,16 @@
           "sample_standard_deviation": 0.01270853142854557
         },
         "point_false_positive_rate": {
-          "maximum": 0.0000032358689602505857,
-          "mean": 0.0000032358689602505857,
-          "minimum": 0.0000032358689602505857,
+          "maximum": 3.2358689602505857e-06,
+          "mean": 3.2358689602505857e-06,
+          "minimum": 3.2358689602505857e-06,
           "sample_standard_deviation": 0
         },
         "point_precision": {
           "maximum": 0.9997037914691943,
           "mean": 0.9996624662119032,
           "minimum": 0.9995159728944821,
-          "sample_standard_deviation": 0.0000820188577145695
+          "sample_standard_deviation": 8.20188577145695e-05
         },
         "point_recall": {
           "maximum": 0.040467625899280574,
@@ -637,7 +626,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.0921760598827611,
             "point_f1": 0.07696653177924578,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.9997005091344714,
             "point_recall": 0.04002398081534772
           },
@@ -664,7 +653,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09217605573445241,
             "point_f1": 0.07778648474232507,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.9997037914691943,
             "point_recall": 0.040467625899280574
           },
@@ -691,7 +680,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.0921760563894486,
             "point_f1": 0.07481360079407216,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.999691548426897,
             "point_recall": 0.03886091127098321
           },
@@ -718,7 +707,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09210404895692914,
             "point_f1": 0.04832330985421104,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.9995159728944821,
             "point_recall": 0.024760191846522783
           },
@@ -745,7 +734,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.0921760563894486,
             "point_f1": 0.07696653177924578,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.9997005091344714,
             "point_recall": 0.04002398081534772
           },
@@ -964,82 +953,82 @@
       "key": "pca",
       "metric_summary": {
         "alarm_score": {
+          "maximum": 6.419748942076692,
           "mean": 6.419748942076692,
-          "sample_standard_deviation": 0,
           "minimum": 6.419748942076692,
-          "maximum": 6.419748942076692
+          "sample_standard_deviation": 0
         },
         "average_alarm_segments_per_detected_event": {
+          "maximum": 6.333333333333333,
           "mean": 6.333333333333333,
-          "sample_standard_deviation": 0,
           "minimum": 6.333333333333333,
-          "maximum": 6.333333333333333
+          "sample_standard_deviation": 0
         },
         "detected_events": {
+          "maximum": 6,
           "mean": 6,
-          "sample_standard_deviation": 0,
           "minimum": 6,
-          "maximum": 6
+          "sample_standard_deviation": 0
         },
         "early_detection_frequency": {
+          "maximum": 0,
           "mean": 0,
-          "sample_standard_deviation": 0,
           "minimum": 0,
-          "maximum": 0
+          "sample_standard_deviation": 0
         },
         "event_recall": {
+          "maximum": 0.07792207792207792,
           "mean": 0.07792207792207792,
-          "sample_standard_deviation": 0,
           "minimum": 0.07792207792207792,
-          "maximum": 0.07792207792207792
+          "sample_standard_deviation": 0
         },
         "events": {
+          "maximum": 77,
           "mean": 77,
-          "sample_standard_deviation": 0,
           "minimum": 77,
-          "maximum": 77
+          "sample_standard_deviation": 0
         },
         "late_detection_frequency": {
+          "maximum": 0.5,
           "mean": 0.5,
-          "sample_standard_deviation": 0,
           "minimum": 0.5,
-          "maximum": 0.5
+          "sample_standard_deviation": 0
         },
         "maximum_alarm_score": {
+          "maximum": 77.9999999992257,
           "mean": 77.9999999992257,
-          "sample_standard_deviation": 0,
           "minimum": 77.9999999992257,
-          "maximum": 77.9999999992257
+          "sample_standard_deviation": 0
         },
         "normalized_alarm": {
+          "maximum": 0.08230447361718489,
           "mean": 0.08230447361718489,
-          "sample_standard_deviation": 0,
           "minimum": 0.08230447361718489,
-          "maximum": 0.08230447361718489
+          "sample_standard_deviation": 0
         },
         "point_f1": {
+          "maximum": 0.013755092829059118,
           "mean": 0.013755092829059118,
-          "sample_standard_deviation": 0,
           "minimum": 0.013755092829059118,
-          "maximum": 0.013755092829059118
+          "sample_standard_deviation": 0
         },
         "point_false_positive_rate": {
+          "maximum": 0,
           "mean": 0,
-          "sample_standard_deviation": 0,
           "minimum": 0,
-          "maximum": 0
+          "sample_standard_deviation": 0
         },
         "point_precision": {
+          "maximum": 1,
           "mean": 1,
-          "sample_standard_deviation": 0,
           "minimum": 1,
-          "maximum": 1
+          "sample_standard_deviation": 0
         },
         "point_recall": {
+          "maximum": 0.006925174624437853,
           "mean": 0.006925174624437853,
-          "sample_standard_deviation": 0,
           "minimum": 0.006925174624437853,
-          "maximum": 0.006925174624437853
+          "sample_standard_deviation": 0
         }
       },
       "name": "PCA reconstruction",
@@ -1063,8 +1052,8 @@
             "point_recall": 0.006925174624437853
           },
           "positive_fraction": 0.0014631853469189713,
-          "threshold": 16150.844365354289,
-          "run": "deterministic"
+          "run": "deterministic",
+          "threshold": 16150.844365354289
         }
       ],
       "stochastic_training": false
@@ -1156,16 +1145,16 @@
           "sample_standard_deviation": 0.01378770374607954
         },
         "point_false_positive_rate": {
-          "maximum": 0.0000032358689602505857,
-          "mean": 0.0000032358689602505857,
-          "minimum": 0.0000032358689602505857,
+          "maximum": 3.2358689602505857e-06,
+          "mean": 3.2358689602505857e-06,
+          "minimum": 3.2358689602505857e-06,
           "sample_standard_deviation": 0
         },
         "point_precision": {
           "maximum": 0.9997927031509121,
           "mean": 0.999759703390932,
           "minimum": 0.9996846420687481,
-          "sample_standard_deviation": 0.00004282115181753105
+          "sample_standard_deviation": 4.282115181753105e-05
         },
         "point_recall": {
           "maximum": 0.05782973621103118,
@@ -1191,7 +1180,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09263392857234815,
             "point_f1": 0.10171844770683965,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.9997762863534676,
             "point_recall": 0.05358513189448441
           },
@@ -1218,7 +1207,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09220467033058544,
             "point_f1": 0.10111336262835546,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.9997748761819001,
             "point_recall": 0.05324940047961631
           },
@@ -1245,7 +1234,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09217784168705737,
             "point_f1": 0.07323468598029363,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.9996846420687481,
             "point_recall": 0.03800959232613909
           },
@@ -1272,7 +1261,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.09309180403022814,
             "point_f1": 0.0990791812918813,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.999770009199632,
             "point_recall": 0.05212230215827338
           },
@@ -1299,7 +1288,7 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.10444210737315815,
             "point_f1": 0.10933532825535001,
-            "point_false_positive_rate": 0.0000032358689602505857,
+            "point_false_positive_rate": 3.2358689602505857e-06,
             "point_precision": 0.9997927031509121,
             "point_recall": 0.05782973621103118
           },
@@ -1389,9 +1378,9 @@
           "sample_standard_deviation": 0.0001499045873242415
         },
         "point_false_positive_rate": {
-          "maximum": 0.000003222334645897646,
-          "mean": 0.000003222334645897646,
-          "minimum": 0.000003222334645897646,
+          "maximum": 3.222334645897646e-06,
+          "mean": 3.222334645897646e-06,
+          "minimum": 3.222334645897646e-06,
           "sample_standard_deviation": 0
         },
         "point_precision": {
@@ -1404,7 +1393,7 @@
           "maximum": 0.00034735530854733616,
           "mean": 0.00021320429283250286,
           "minimum": 0.00017966653890379457,
-          "sample_standard_deviation": 0.00007499269759725244
+          "sample_standard_deviation": 7.499269759725244e-05
         }
       },
       "name": "Causal Transformer",
@@ -1424,11 +1413,11 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.06357421875063109,
             "point_f1": 0.0003592642268633838,
-            "point_false_positive_rate": 0.000003222334645897646,
+            "point_false_positive_rate": 3.222334645897646e-06,
             "point_precision": 0.9375,
             "point_recall": 0.00017966653890379457
           },
-          "positive_fraction": 0.000040627491607883764,
+          "positive_fraction": 4.0627491607883764e-05,
           "seed": 1107337247,
           "threshold": 86.5166244506836,
           "training": {
@@ -1451,11 +1440,11 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.06357421875063109,
             "point_f1": 0.0003592642268633838,
-            "point_false_positive_rate": 0.000003222334645897646,
+            "point_false_positive_rate": 3.222334645897646e-06,
             "point_precision": 0.9375,
             "point_recall": 0.00017966653890379457
           },
-          "positive_fraction": 0.000040627491607883764,
+          "positive_fraction": 4.0627491607883764e-05,
           "seed": 960131660,
           "threshold": 86.09834289550781,
           "training": {
@@ -1478,11 +1467,11 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.06357421875063109,
             "point_f1": 0.0003592642268633838,
-            "point_false_positive_rate": 0.000003222334645897646,
+            "point_false_positive_rate": 3.222334645897646e-06,
             "point_precision": 0.9375,
             "point_recall": 0.00017966653890379457
           },
-          "positive_fraction": 0.000040627491607883764,
+          "positive_fraction": 4.0627491607883764e-05,
           "seed": 946822242,
           "threshold": 87.75983428955078,
           "training": {
@@ -1505,11 +1494,11 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.06357421875063109,
             "point_f1": 0.0003592642268633838,
-            "point_false_positive_rate": 0.000003222334645897646,
+            "point_false_positive_rate": 3.222334645897646e-06,
             "point_precision": 0.9375,
             "point_recall": 0.00017966653890379457
           },
-          "positive_fraction": 0.000040627491607883764,
+          "positive_fraction": 4.0627491607883764e-05,
           "seed": 1630823562,
           "threshold": 86.26992797851562,
           "training": {
@@ -1532,11 +1521,11 @@
             "maximum_alarm_score": 77.9999999992257,
             "normalized_alarm": 0.07511654063242301,
             "point_f1": 0.0006944610742594411,
-            "point_false_positive_rate": 0.000003222334645897646,
+            "point_false_positive_rate": 3.222334645897646e-06,
             "point_precision": 0.9666666666666667,
             "point_recall": 0.00034735530854733616
           },
-          "positive_fraction": 0.00007617654676478206,
+          "positive_fraction": 7.617654676478206e-05,
           "seed": 1934331375,
           "threshold": 84.05059814453125,
           "training": {
@@ -1618,82 +1607,82 @@
       "key": "zscore",
       "metric_summary": {
         "alarm_score": {
+          "maximum": 6.3780822753954745,
           "mean": 6.3780822753954745,
-          "sample_standard_deviation": 0,
           "minimum": 6.3780822753954745,
-          "maximum": 6.3780822753954745
+          "sample_standard_deviation": 0
         },
         "average_alarm_segments_per_detected_event": {
+          "maximum": 6.833333333333333,
           "mean": 6.833333333333333,
-          "sample_standard_deviation": 0,
           "minimum": 6.833333333333333,
-          "maximum": 6.833333333333333
+          "sample_standard_deviation": 0
         },
         "detected_events": {
+          "maximum": 6,
           "mean": 6,
-          "sample_standard_deviation": 0,
           "minimum": 6,
-          "maximum": 6
+          "sample_standard_deviation": 0
         },
         "early_detection_frequency": {
+          "maximum": 0,
           "mean": 0,
-          "sample_standard_deviation": 0,
           "minimum": 0,
-          "maximum": 0
+          "sample_standard_deviation": 0
         },
         "event_recall": {
+          "maximum": 0.07792207792207792,
           "mean": 0.07792207792207792,
-          "sample_standard_deviation": 0,
           "minimum": 0.07792207792207792,
-          "maximum": 0.07792207792207792
+          "sample_standard_deviation": 0
         },
         "events": {
+          "maximum": 77,
           "mean": 77,
-          "sample_standard_deviation": 0,
           "minimum": 77,
-          "maximum": 77
+          "sample_standard_deviation": 0
         },
         "late_detection_frequency": {
+          "maximum": 0.5,
           "mean": 0.5,
-          "sample_standard_deviation": 0,
           "minimum": 0.5,
-          "maximum": 0.5
+          "sample_standard_deviation": 0
         },
         "maximum_alarm_score": {
+          "maximum": 77.9999999992257,
           "mean": 77.9999999992257,
-          "sample_standard_deviation": 0,
           "minimum": 77.9999999992257,
-          "maximum": 77.9999999992257
+          "sample_standard_deviation": 0
         },
         "normalized_alarm": {
+          "maximum": 0.081770285582805,
           "mean": 0.081770285582805,
-          "sample_standard_deviation": 0,
           "minimum": 0.081770285582805,
-          "maximum": 0.081770285582805
+          "sample_standard_deviation": 0
         },
         "point_f1": {
+          "maximum": 0.01450978995238604,
           "mean": 0.01450978995238604,
-          "sample_standard_deviation": 0,
           "minimum": 0.01450978995238604,
-          "maximum": 0.01450978995238604
+          "sample_standard_deviation": 0
         },
         "point_false_positive_rate": {
+          "maximum": 0,
           "mean": 0,
-          "sample_standard_deviation": 0,
           "minimum": 0,
-          "maximum": 0
+          "sample_standard_deviation": 0
         },
         "point_precision": {
+          "maximum": 1,
           "mean": 1,
-          "sample_standard_deviation": 0,
           "minimum": 1,
-          "maximum": 1
+          "sample_standard_deviation": 0
         },
         "point_recall": {
+          "maximum": 0.007307913118361879,
           "mean": 0.007307913118361879,
-          "sample_standard_deviation": 0,
           "minimum": 0.007307913118361879,
-          "maximum": 0.007307913118361879
+          "sample_standard_deviation": 0
         }
       },
       "name": "Sensor z-score",
@@ -1717,8 +1706,8 @@
             "point_recall": 0.007307913118361879
           },
           "positive_fraction": 0.0015440522400129387,
-          "threshold": 138.4816494821593,
-          "run": "deterministic"
+          "run": "deterministic",
+          "threshold": 138.4816494821593
         }
       ],
       "stochastic_training": false

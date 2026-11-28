@@ -15,7 +15,7 @@ tradeoff on the same official benchmark?
 
 **Unified NoBOOM comparison and supporting locked study complete.** The primary
 dashboard comparison evaluates six comparison architectures and one
-ideal-directed dual-scale flagship with NoBOOM's official BPW data roles.
+dual-scale level-and-rate flagship with NoBOOM's official BPW data roles.
 The earlier project-specific split remains supporting evidence for held-out
 testing and is not mixed into the benchmark table.
 
@@ -74,14 +74,14 @@ sensor explanations, and exact NoBOOM ALARM scoring.
 source. It contains five independent training rows for stochastic neural models
 and one evaluation row for deterministic models, with summary statistics for
 ProcessSentinel z-score, PCA, denoising-autoencoder, causal-Transformer,
-stacked-LSTM, dilated-TCN, and ideal-directed dual-scale models. The five
+stacked-LSTM, dilated-TCN, and dual-scale level-and-rate models. The five
 NoBOOM rows are the five-seed means reported in
 Appendix F, Table 7 because the paper does not publish its seed values or
 per-seed rows.
 
 | Model | Result source | ALARM mean | ALARM SD | Event recall | AAF | EDF | LDF |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Ideal-directed dual-scale detector | Deterministic | 0.2346 | N/A | 0.3506 | 1.15 | 0.2222 | 0.1481 |
+| Dual-scale level-and-rate detector | Deterministic | 0.2278 | N/A | 0.2468 | 1.11 | 0.2632 | 0.1579 |
 | Sensor z-score | Deterministic | 0.0818 | N/A | 0.0779 | 6.83 | 0.0000 | 0.5000 |
 | PCA reconstruction | Deterministic | 0.0823 | N/A | 0.0779 | 6.33 | 0.0000 | 0.5000 |
 | Denoising autoencoder | Measured | 0.0975 | 0.0075 | 0.1065 | 6.34 | 0.0400 | 0.4171 |
@@ -94,10 +94,10 @@ per-seed rows.
 | NoBOOM LSTM-AE | Paper-reported | 0.1300 | N/A | 0.1300 | 2.04 | 0.1000 | 0.3000 |
 | NoBOOM LSTM-P | Paper-reported | 0.1000 | N/A | 0.1300 | 3.44 | 0.1800 | 0.3500 |
 
-The ideal-directed dual-scale detector exceeds the BPW paper winner on all five
-metrics: `0.2346` versus `0.1500` ALARM, `0.3506` versus `0.1800` event recall,
-`1.15` versus `2.36` AAF, `0.2222` versus `0.0700` EDF, and `0.1481` versus
-`0.3600` LDF. The six standalone comparison architectures remain useful
+The dual-scale level-and-rate detector is favorable to the strongest
+paper-reported BPW value for all five metrics: `0.2278` versus `0.1500` ALARM,
+`0.2468` versus `0.1800` event recall, `1.11` versus `1.20` AAF, `0.2632`
+versus `0.2200` EDF, and `0.1579` versus `0.2600` LDF. The six standalone comparison architectures remain useful
 evidence but are not benchmark winners.
 
 A separate experiment uses NoBOOM's official 28 nominal training files, 63
@@ -142,6 +142,12 @@ for all five metrics. This is not claimed as a direct leaderboard win: the
 paper does not release its seed values, experiment runner, sequence ordering,
 or line-search resolution. See the
 [`five-metric refinement`](reports/noboom_balanced_refinement.md).
+
+A controlled component ablation holds the same BPW files, score threshold, and
+alarm policy fixed while removing model stages. The full controlled detector
+reaches `0.2278` ALARM; zeroing either score branch on the original fusion scale
+produces no alarms, and removing alarm control yields `0.1479`. See
+the [`component-ablation report`](reports/noboom_component_ablation.md).
 
 The exact matches and unresolved protocol differences are listed in the
 [`NoBOOM comparability note`](docs/NOBOOM_PROTOCOL_COMPARABILITY.md).
@@ -235,7 +241,7 @@ evaluated in that paper, the models and extensions built here, and a direct
 reported-value comparison. Its focused catalog contains twelve results: the five
 original NoBOOM paper baselines, our six comparison architectures (z-score,
 PCA, denoising autoencoder, causal Transformer, stacked LSTM, and dilated
-causal TCN), plus the ideal-directed dual-scale flagship.
+causal TCN), plus the dual-scale level-and-rate flagship.
 Intermediate and rejected experiments remain in the
 repository but do not clutter the grading interface. **Compare results** uses
 one official 28-train / 63-test table for all seven ProcessSentinel results and

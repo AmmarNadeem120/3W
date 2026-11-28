@@ -18,7 +18,7 @@ Configurations will become immutable evidence once referenced by a result in `do
 the dashboard. It fixes the official 28 nominal training runs, 63 labeled test
 runs, hard-fault target, and ALARM settings for z-score, PCA, the denoising
 autoencoder, the causal Transformer, stacked LSTM, dilated causal TCN, and the
-ideal-directed dual-scale detector. Neural early stopping uses the same
+dual-scale level-and-rate detector. Neural early stopping uses the same
 chronological 75/25 split within every nominal run as the referenced TimeSeAD
 experiments. Neural models retain five actual training seeds; deterministic
 models report one result.

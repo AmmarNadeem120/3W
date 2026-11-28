@@ -106,13 +106,20 @@ class MultiScaleNoBoomDetector:
             return np.maximum(level, difference)
         return (level + difference) / 2.0
 
-    def aligned_score(self, features: np.ndarray) -> np.ndarray:
+    def aligned_branch_scores(
+        self, features: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Return calibrated level and rate evidence on the shared timeline."""
         level = self.level_normalizer_.transform(
             self._aligned_score(self.level_detector, features)
         )
         difference = self.difference_normalizer_.transform(
             self._aligned_score(self.difference_detector, features)
         )
+        return level, difference
+
+    def aligned_score(self, features: np.ndarray) -> np.ndarray:
+        level, difference = self.aligned_branch_scores(features)
         return self._fuse(level, difference)
 
     def score(self, features: np.ndarray) -> np.ndarray:

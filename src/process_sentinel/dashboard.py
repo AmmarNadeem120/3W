@@ -314,10 +314,10 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
             "dual_scale_alarm_max",
         ),
         "balanced_ensemble": (
-            "Ideal-directed dual-scale detector",
-            "Level-shift branch + rate-of-change branch with equal-weight selection",
-            "Our flagship setting, selected with equal priority for ALARM, event "
-            "recall, one coherent alarm per event, early detection, and avoiding late detection.",
+            "Dual-scale level-and-rate detector",
+            "Nominal-rank level and rate branches with causal alarm control",
+            "Our flagship setting combines sustained level shifts with rapid "
+            "rate changes, then applies a causal controller to reduce fragmented alarms.",
             "balanced",
         ),
         "zscore": (
