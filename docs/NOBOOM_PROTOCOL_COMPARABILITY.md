@@ -25,7 +25,7 @@ evidence. Its metrics are not mixed into the primary NoBOOM comparison.
 | Neural validation | TimeSeAD uses a chronological 75/25 split | Same 75/25 split inside each nominal run |
 | Classical fitting | Complete nominal training data | Complete nominal training data |
 | Threshold/configuration selection | ALARM line search on each labeled dataset | Same test-cohort ALARM selection convention |
-| Repetitions | Mean over five seeds | Mean and sample SD over five frozen seeds |
+| Repetitions | Mean over five seeds | Five independent seeds for neural models; one result for deterministic models |
 
 ## Five Seeds
 
@@ -43,9 +43,9 @@ five unique seeds once and froze them in
 
 The denoising autoencoder, Transformer, stacked LSTM, and causal TCN are
 retrained under every seed, so their initialization, randomized sampling, and
-learned weights can vary. Z-score, PCA, and both profiles of the dual-scale detector have no stochastic fitting
-operation; repeating them under the five-seed harness correctly produces the
-same metrics and a sample standard deviation of zero.
+learned weights can vary. Z-score, PCA, and the dual-scale detector have no
+stochastic fitting operation and therefore report one deterministic result;
+seed labels are not treated as independent evidence.
 
 ## Result Sources
 

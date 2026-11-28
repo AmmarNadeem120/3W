@@ -361,11 +361,11 @@ def _render_model_metrics(model: ModelSummary) -> None:
     if model.cohort == "benchmark":
         values = [
             ("Normalized ALARM", _format_decimal(metrics["normalized_alarm"]), "NoBOOM's combined event-detection and alarm-quality score. Higher is better."),
-            ("Five-seed ALARM SD", _format_decimal(metrics["normalized_alarm_sd"]), "Sample standard deviation across our five runs. The paper did not publish this value."),
+            ("ALARM SD", _format_decimal(metrics["normalized_alarm_sd"]), "Sample standard deviation across independent stochastic training runs. Deterministic models and paper aggregates show N/A."),
             ("Fault events caught", _format_percent(metrics["event_recall"]), "Share of labeled fault events detected at least once. Higher is better."),
-            ("Alarm segments / event", _format_decimal(metrics["alarm_burden"], 2), "Separate alarm bursts per detected event. Lower is better."),
-            ("Caught in early phase", _format_percent(metrics["early_detection"]), "Share first flagged during the early-fault phase. Higher is better."),
-            ("Caught in recovery", _format_percent(metrics["late_detection"]), "Share first flagged only during recovery. Lower is better."),
+            ("AAF (ideal 1)", _format_decimal(metrics["alarm_burden"], 2), "Average Alarm Frequency: separate alarm bursts per detected event. Exactly one is ideal."),
+            ("EDF (higher)", _format_percent(metrics["early_detection"]), "Early Detection Frequency: share first flagged during phase 1."),
+            ("LDF (lower)", _format_percent(metrics["late_detection"]), "Late Detection Frequency: share first flagged only during phase 3."),
         ]
     else:
         values = [
@@ -385,7 +385,8 @@ def _status_badge(model: ModelSummary) -> str:
     replay = "Replay available" if model.replay_available else "Result only"
     return (
         f'<span class="ps-badge">{model.origin}</span>'
-        f'<span class="ps-badge ps-{model.status_tone}">{model.status}</span>'
+        f'<span class="ps-badge ps-{model.status_tone}">{model.role}</span>'
+        f'<span class="ps-badge">{model.result_basis}</span>'
         f'<span class="ps-badge">{replay}</span>'
     )
 
@@ -413,13 +414,14 @@ def _comparison_rows(catalog: dict[str, ModelSummary], cohort: str) -> pd.DataFr
             rows.append({
                 "Detector": model.name,
                 "Origin": model.origin,
-                "Result basis": model.status,
+                "Role": model.role,
+                "Result basis": model.result_basis,
                 "ALARM (higher)": _format_decimal(metrics["normalized_alarm"]),
                 "ALARM SD": _format_decimal(metrics["normalized_alarm_sd"]),
                 "Events caught": _format_percent(metrics["event_recall"]),
-                "Alarm segments/event (lower)": _format_decimal(metrics["alarm_burden"], 2),
-                "Early catches": _format_percent(metrics["early_detection"]),
-                "Late catches": _format_percent(metrics["late_detection"]),
+                "AAF (ideal 1)": _format_decimal(metrics["alarm_burden"], 2),
+                "EDF (higher)": _format_percent(metrics["early_detection"]),
+                "LDF (lower)": _format_percent(metrics["late_detection"]),
             })
         else:
             rows.append({
@@ -438,7 +440,7 @@ def _comparison_rows(catalog: dict[str, ModelSummary], cohort: str) -> pd.DataFr
 
 def _render_seed_details(catalog: dict[str, ModelSummary], selected_key: str) -> None:
     selected = catalog[selected_key]
-    with st.expander("Five-seed details for the selected model"):
+    with st.expander("Evaluation details for the selected model"):
         if selected.origin == "NoBOOM paper":
             st.markdown(
                 "The NoBOOM paper reports this five-seed mean but does not publish "
@@ -446,24 +448,63 @@ def _render_seed_details(catalog: dict[str, ModelSummary], selected_key: str) ->
             )
             return
         if not (REPO_ROOT / "reports/unified_noboom_evaluation.json").exists():
-            st.info("The unified five-seed benchmark is still running.")
+            st.info("The unified benchmark is still running.")
             return
         report = _read_json("reports/unified_noboom_evaluation.json")
+        model_result = report["models"][selected_key]
+        if not model_result["stochastic_training"]:
+            metrics = model_result["metric_summary"]
+            st.markdown(
+                "This model has no random initialization, sampling, or stochastic "
+                "training step. Repeating seed values cannot create independent "
+                "runs, so one deterministic result is reported."
+            )
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "ALARM": _format_decimal(
+                                metrics["normalized_alarm"]["mean"], 4
+                            ),
+                            "Events caught": _format_percent(
+                                metrics["event_recall"]["mean"]
+                            ),
+                            "AAF": _format_decimal(
+                                metrics[
+                                    "average_alarm_segments_per_detected_event"
+                                ]["mean"],
+                                2,
+                            ),
+                            "EDF": _format_percent(
+                                metrics["early_detection_frequency"]["mean"]
+                            ),
+                            "LDF": _format_percent(
+                                metrics["late_detection_frequency"]["mean"]
+                            ),
+                        }
+                    ]
+                ),
+                hide_index=True,
+                width="stretch",
+            )
+            return
         rows = []
-        for run in report["models"][selected_key]["seed_runs"]:
+        for run in model_result["seed_runs"]:
             metrics = run["metrics"]
             rows.append(
                 {
                     "Seed": run["seed"],
                     "ALARM": _format_decimal(metrics["normalized_alarm"], 4),
+                    "Threshold": _format_decimal(run["threshold"], 4),
+                    "Best epoch": run.get("training", {}).get("best_epoch", "N/A"),
                     "Events caught": _format_percent(metrics["event_recall"]),
-                    "Alarm segments/event": _format_decimal(
+                    "AAF": _format_decimal(
                         metrics["average_alarm_segments_per_detected_event"], 2
                     ),
-                    "Early catches": _format_percent(
+                    "EDF": _format_percent(
                         metrics["early_detection_frequency"]
                     ),
-                    "Late catches": _format_percent(
+                    "LDF": _format_percent(
                         metrics["late_detection_frequency"]
                     ),
                 }
@@ -476,8 +517,9 @@ def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> N
     st.info(
         "Every row uses the same NoBOOM batch-bpw task: 28 nominal training "
         "runs, 63 labeled test runs, the hard-fault target, and the same five "
-        "reported metrics. ProcessSentinel rows are our measured five-seed "
-        "means; NoBOOM rows are the paper's five-seed means."
+        "reported metrics. Neural ProcessSentinel rows are measured five-seed "
+        "means; deterministic rows are one evaluation; NoBOOM rows are the "
+        "paper's five-seed means."
     )
     figure = comparison_figure(catalog, "benchmark", selected_key, FOCAL_MODEL_KEYS)
     st.pyplot(figure, width="stretch")
@@ -496,9 +538,13 @@ def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> N
 
             **Fault events caught:** Percentage of complete fault episodes detected at least once. Higher is better.
 
-            **Alarm segments per event:** How fragmented the warning behavior is. One continuous warning scores better than many separate bursts.
+            **AAF (Average Alarm Frequency):** Mean number of separate alarm segments per detected fault event. The ideal is exactly one coherent alarm per event.
 
-            **Five-seed ALARM SD:** Run-to-run variation from stochastic training. It is zero for deterministic models. NoBOOM did not publish per-seed values, so its SD is unavailable.
+            **EDF (Early Detection Frequency):** Among detected events, the share first flagged in phase 1, before the effect is visible to the operator. The ideal is 100%.
+
+            **LDF (Late Detection Frequency):** Among detected events, the share first flagged only in phase 3, after the fault cause has been removed. The ideal is 0%.
+
+            **ALARM SD:** Run-to-run variation from stochastic training. It is N/A for deterministic models and for NoBOOM rows because the paper did not publish per-seed values.
             """
         )
 
@@ -579,26 +625,26 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
         for key in FOCAL_MODEL_KEYS
     ):
         st.info(
-            "The unified five-seed benchmark is currently running. This page will "
+            "The unified benchmark is currently running. This page will "
             "show the single 28-train / 63-test comparison when it completes."
         )
         return
 
     st.markdown("### What we built")
     built_rows = []
-    for key in (*COURSE_MODEL_KEYS, "dual_scale_alarm_max"):
+    for key in (*COURSE_MODEL_KEYS, "balanced_ensemble"):
         model = catalog[key]
         built_rows.append(
             {
                 "Model": (
                     "Dual-scale statistical detector"
-                    if key == "dual_scale_alarm_max"
+                    if key == "balanced_ensemble"
                     else model.name
                 ),
                 "Architecture": model.family,
                 "Training data": "28 official nominal runs",
                 "Test data": "63 official labeled runs",
-                "Reported result": "Mean of 5 fixed seeds",
+                "Reported result": model.result_basis,
             }
         )
     st.dataframe(pd.DataFrame(built_rows), hide_index=True, width="stretch")
@@ -617,15 +663,16 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
             {
                 "Origin": model.origin,
                 "Method": model.name,
-                "Result basis": model.status,
+                "Role": model.role,
+                "Result basis": model.result_basis,
                 "ALARM (higher)": _format_decimal(model.metrics["normalized_alarm"]),
                 "ALARM SD": _format_decimal(model.metrics["normalized_alarm_sd"]),
                 "Events caught": _format_percent(model.metrics["event_recall"]),
-                "Alarm segments/event (lower)": _format_decimal(
+                "AAF (ideal 1)": _format_decimal(
                     model.metrics["alarm_burden"], 2
                 ),
-                "Early catches": _format_percent(model.metrics["early_detection"]),
-                "Late catches (lower)": _format_percent(model.metrics["late_detection"]),
+                "EDF (higher)": _format_percent(model.metrics["early_detection"]),
+                "LDF (lower)": _format_percent(model.metrics["late_detection"]),
             }
         )
     st.dataframe(
@@ -644,13 +691,13 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
     st.markdown("### Best result on the shared task")
     st.markdown(
         f"**{best_measured.name}** has the highest measured ProcessSentinel "
-        f"five-seed mean ALARM (`{best_measured.metrics['normalized_alarm']:.3f}`). "
+        f"ALARM (`{best_measured.metrics['normalized_alarm']:.3f}`). "
         f"The strongest NoBOOM paper result is **{best_paper.name}** at "
         f"`{best_paper.metrics['normalized_alarm']:.3f}`. The paper publishes only "
         "its aggregate means, so its seed-level SD is unavailable."
     )
 
-    st.markdown("### How our dual-scale flagship works")
+    st.markdown("### How our ideal-directed flagship works")
     architecture_steps = st.columns(4)
     architecture_steps[0].markdown(
         "**1. Slow evidence**\n\nA level branch asks whether a sensor has moved unusually far from its recent baseline."
@@ -666,24 +713,34 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
     )
     flagship_rows = []
     for key, purpose in (
-        ("dual_scale_alarm_max", "Maximize NoBOOM's primary ALARM metric"),
-        ("balanced_ensemble", "Earlier, less fragmented warning behavior"),
+        (
+            "balanced_ensemble",
+            "Equal priority for ALARM, recall, AAF, EDF, and LDF",
+        ),
+        (
+            "dual_scale_alarm_max",
+            "Single-metric ablation: select only by ALARM",
+        ),
     ):
         model = catalog[key]
         flagship_rows.append(
             {
-                "Profile": model.name,
+                "Configuration": model.name,
                 "Purpose": purpose,
                 "ALARM": _format_decimal(model.metrics["normalized_alarm"], 4),
                 "Events caught": _format_percent(model.metrics["event_recall"]),
-                "Alarm segments/event": _format_decimal(
+                "AAF": _format_decimal(
                     model.metrics["alarm_burden"], 2
                 ),
-                "Early catches": _format_percent(model.metrics["early_detection"]),
+                "EDF": _format_percent(model.metrics["early_detection"]),
             }
         )
     st.dataframe(
         pd.DataFrame(flagship_rows), hide_index=True, width="stretch"
+    )
+    st.caption(
+        "The single-metric configuration is evidence for the selection ablation. "
+        "It is not presented as a second flagship."
     )
 
     st.markdown("### How to use this application")

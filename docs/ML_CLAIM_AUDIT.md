@@ -12,27 +12,38 @@ worth 81 points are strong on direct source evidence. The remaining
 "deployed" as requiring hosting rather than a locally runnable application.
 The ML cap therefore does not depend on that interpretation.
 
+## Plain-Language Terms
+
+- **Multi-factor ablation:** a controlled experiment that changes several
+  independent design choices and measures the effect. The alarm-control study
+  varies onset threshold, persistence, release hysteresis, minimum duration,
+  and cooldown rather than treating the controller as one opaque setting.
+- **Explainability:** evidence about which sensor residuals contributed to an
+  anomaly score. The project ranks sensors at the first alert, measures
+  evidence shares, and removes leading evidence to measure the score change.
+- **Error analysis:** a structured analysis of failures. The project locates
+  missed events, false alarms, delayed detections, weak operating points, and
+  phase-specific behavior instead of reporting only aggregate accuracy.
+
 ## Direct Runtime Checks
 
 - Git history contains one author identity across all project commits.
 - The Streamlit application was opened in a live desktop and mobile browser.
-  Its project overview, focused thirteen-result catalog, unified official-protocol
+  Its project overview, focused twelve-result catalog, unified official-protocol
   comparison, and chronological replay all load. The dual-scale, DAE,
   Transformer, stacked-LSTM, and causal-TCN official-protocol artifacts were
   replayed without browser errors; model switching and replay stepping work.
-- Z-score, PCA, DAE, Transformer, stacked LSTM, causal TCN, and both profiles
-  of the dual-scale detector were all evaluated on the same official 28-train /
-  63-test hard-fault task under five
-  frozen seeds. The measured mean ALARM values are 0.0818, 0.0823, 0.0975,
-  0.0659, 0.0922, 0.0949, 0.3136, and 0.2278, respectively. The paper's five
+- Z-score, PCA, DAE, Transformer, stacked LSTM, causal TCN, and the
+  ideal-directed dual-scale detector were all evaluated on the same official
+  28-train / 63-test hard-fault task. Neural models use five frozen training
+  seeds; deterministic models run once. The measured mean ALARM values are 0.0818, 0.0823, 0.0975,
+  0.0659, 0.0922, 0.0949, and 0.2346, respectively. The paper's five
   rows remain explicitly labeled as paper-reported means because their per-seed
   rows are unavailable.
-- The balanced detector was reconstructed from 28 raw nominal runs and
-  evaluated on all 63 raw test runs under five frozen random seeds. All five
-  output hashes, selected policies, and metric rows match: ALARM 0.2278010230,
-  event recall 0.2467532468, AAF 1.1052631579, EDF 0.2631578947, and LDF
-  0.1578947368. The sample standard deviation is zero for all five metrics.
-
+- The deterministic ideal-directed detector was reconstructed from 28 raw
+  nominal runs and evaluated on all 63 raw BPW test runs: ALARM 0.2346072535,
+  event recall 0.3506493506, AAF 1.1481481481, EDF 0.2222222222, and LDF
+  0.1481481481. It exceeds the BPW paper winner on all five metrics.
 ## Claim Audit
 
 | # | Claim | Pts | Verdict | Direct source finding |
@@ -51,7 +62,7 @@ The ML cap therefore does not depend on that interpretation.
 | 12 | Proper train/validation/test split | 3 | Strong | `data/splits.py` assigns whole runs, groups test runs by operating point, separates fit/validation/calibration/development/locked roles, and rejects duplicate assignment or target-contaminated nominal runs. This claim applies to the custom locked study, not the paper-matched search. |
 | 13 | Interpretability or explainability analysis | 7 | Strong | The explanation analysis separately ranks first-alert sensors, measures top-1 and top-3 agreement with the dominant fault-period sensor, computes evidence share, and performs exact counterfactual score removal for max/sum/mean detectors. The report explicitly limits this to diagnostic evidence rather than physical root-cause proof. |
 | 14 | At least three appropriate metrics | 3 | Strong | `evaluation/metrics.py` computes point precision/recall/F1/FPR, AUPRC, event recall, EDF, LDF, delay, and AAF; `evaluation/alarm.py` computes ALARM. |
-| 15 | Ensemble method combining at least two distinct models with evidence of impact | 7 | Strong | `models/multiscale.py` combines separately configured level-shift and first-difference detectors after nominal-rank calibration. The controlled search raises normalized ALARM from the reproduced threshold's 0.2344 to 0.3136; the distinct balanced policy improves the early-warning/alarm-burden tradeoff. |
+| 15 | Ensemble method combining at least two distinct models with evidence of impact | 7 | Strong | `models/multiscale.py` combines separately configured level-shift and first-difference detectors after nominal-rank calibration. The ideal-directed BPW setting improves ALARM, recall, AAF, EDF, and LDF over the paper winner; the ALARM-only setting is retained as a selection ablation. |
 
 ## Work Separation
 

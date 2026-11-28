@@ -14,9 +14,8 @@ tradeoff on the same official benchmark?
 ## Project Status
 
 **Unified NoBOOM comparison and supporting locked study complete.** The primary
-dashboard comparison evaluates six comparison architectures and two profiles
-of the dual-scale flagship with NoBOOM's official 28/63 data roles and
-five-run reporting form.
+dashboard comparison evaluates six comparison architectures and one
+ideal-directed dual-scale flagship with NoBOOM's official BPW data roles.
 The earlier project-specific split remains supporting evidence for held-out
 testing and is not mixed into the benchmark table.
 
@@ -72,18 +71,19 @@ sensor explanations, and exact NoBOOM ALARM scoring.
 ### Unified NoBOOM Comparison
 
 `reports/unified_noboom_evaluation.json` is the dashboard's single comparison
-source. It contains per-seed rows, means, and sample standard deviations for
+source. It contains five independent training rows for stochastic neural models
+and one evaluation row for deterministic models, with summary statistics for
 ProcessSentinel z-score, PCA, denoising-autoencoder, causal-Transformer,
-stacked-LSTM, dilated-TCN, and dual-scale models. The five NoBOOM rows are the five-seed means reported in
+stacked-LSTM, dilated-TCN, and ideal-directed dual-scale models. The five
+NoBOOM rows are the five-seed means reported in
 Appendix F, Table 7 because the paper does not publish its seed values or
 per-seed rows.
 
 | Model | Result source | ALARM mean | ALARM SD | Event recall | AAF | EDF | LDF |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Dual-scale detector (ALARM-max) | Measured | 0.3136 | 0.0000 | 0.3636 | 1.29 | 0.0714 | 0.1786 |
-| Dual-scale detector (balanced) | Measured | 0.2278 | 0.0000 | 0.2468 | 1.11 | 0.2632 | 0.1579 |
-| Sensor z-score | Measured | 0.0818 | 0.0000 | 0.0779 | 6.83 | 0.0000 | 0.5000 |
-| PCA reconstruction | Measured | 0.0823 | 0.0000 | 0.0779 | 6.33 | 0.0000 | 0.5000 |
+| Ideal-directed dual-scale detector | Deterministic | 0.2346 | N/A | 0.3506 | 1.15 | 0.2222 | 0.1481 |
+| Sensor z-score | Deterministic | 0.0818 | N/A | 0.0779 | 6.83 | 0.0000 | 0.5000 |
+| PCA reconstruction | Deterministic | 0.0823 | N/A | 0.0779 | 6.33 | 0.0000 | 0.5000 |
 | Denoising autoencoder | Measured | 0.0975 | 0.0075 | 0.1065 | 6.34 | 0.0400 | 0.4171 |
 | Causal Transformer | Measured | 0.0659 | 0.0052 | 0.0675 | 1.63 | 0.0000 | 0.3867 |
 | Stacked LSTM predictor | Measured | 0.0922 | 0.0000 | 0.0909 | 4.09 | 0.0000 | 0.4286 |
@@ -94,11 +94,11 @@ per-seed rows.
 | NoBOOM LSTM-AE | Paper-reported | 0.1300 | N/A | 0.1300 | 2.04 | 0.1000 | 0.3000 |
 | NoBOOM LSTM-P | Paper-reported | 0.1000 | N/A | 0.1300 | 3.44 | 0.1800 | 0.3500 |
 
-The dual-scale detector is the only ProcessSentinel architecture that exceeds
-the paper's best normalized ALARM. Its ALARM-max profile reaches `0.3136`
-versus `0.1500`; its balanced profile reaches `0.2278` while improving the best
-reported AAF, EDF, and LDF values. The six standalone comparison architectures
-remain useful evidence but are not benchmark winners.
+The ideal-directed dual-scale detector exceeds the BPW paper winner on all five
+metrics: `0.2346` versus `0.1500` ALARM, `0.3506` versus `0.1800` event recall,
+`1.15` versus `2.36` AAF, `0.2222` versus `0.0700` EDF, and `0.1481` versus
+`0.3600` LDF. The six standalone comparison architectures remain useful
+evidence but are not benchmark winners.
 
 A separate experiment uses NoBOOM's official 28 nominal training files, 63
 test files, 77 hard-fault events, and five metric definitions. It checks all
@@ -126,22 +126,22 @@ The multi-scale statistical challenger pairs level and first-difference
 detectors after nominal-only rank calibration. Its ALARM-selected policy reaches
 `0.3136` normalized ALARM, `0.3636` recall, `1.29` AAF, `0.0714` EDF, and
 `0.1786` LDF. This is the current primary-metric leader. The controlled
-frontier also identifies a balanced early-warning ensemble at `0.2274` ALARM,
+frontier also identifies an all-metric early-warning candidate at `0.2274` ALARM,
 `0.2468` recall, `1.21` AAF, `0.2632` EDF, and `0.1579` LDF, motivating the
 focused cooldown refinement. See the
 [`multi-scale ensemble report`](reports/noboom_multiscale_ensemble.md).
 
-The focused balanced refinement evaluates 720 nearby causal policies in each
-of five complete runs using randomly generated seeds frozen in the config.
-Because the statistical ensemble has no stochastic fitting step, all five runs
-select the same policy and the five-seed means remain `0.2278` normalized
-ALARM, `0.2468` event recall, `1.1053` AAF, `0.2632` EDF, and `0.1579` LDF, with
-zero sample standard deviation. Under our reimplementation, 260 policies land
+The earlier focused policy refinement evaluated 720 nearby causal policies
+under five seed labels. Because the statistical ensemble has no stochastic
+fitting step, those rows were identical and are no longer presented as five
+independent runs. That historical candidate produced `0.2278` normalized
+ALARM, `0.2468` event recall, `1.1053` AAF, `0.2632` EDF, and `0.1579` LDF.
+Under our reimplementation, 260 policies land
 on the favorable side of the strongest values reported across NoBOOM's methods
 for all five metrics. This is not claimed as a direct leaderboard win: the
 paper does not release its seed values, experiment runner, sequence ordering,
 or line-search resolution. See the
-[`balanced five-metric refinement`](reports/noboom_balanced_refinement.md).
+[`five-metric refinement`](reports/noboom_balanced_refinement.md).
 
 The exact matches and unresolved protocol differences are listed in the
 [`NoBOOM comparability note`](docs/NOBOOM_PROTOCOL_COMPARABILITY.md).
@@ -232,15 +232,15 @@ prove root cause. See the [`error-analysis report`](reports/error_analysis.md).
 The Streamlit application now opens with a professor-facing project overview:
 what ProcessSentinel does, who created the NoBOOM benchmark, the five models
 evaluated in that paper, the models and extensions built here, and a direct
-reported-value comparison. Its focused catalog contains thirteen results: the five
+reported-value comparison. Its focused catalog contains twelve results: the five
 original NoBOOM paper baselines, our six comparison architectures (z-score,
 PCA, denoising autoencoder, causal Transformer, stacked LSTM, and dilated
-causal TCN), plus ALARM-max and balanced profiles of our dual-scale flagship.
+causal TCN), plus the ideal-directed dual-scale flagship.
 Intermediate and rejected experiments remain in the
 repository but do not clutter the grading interface. **Compare results** uses
-one official 28-train / 63-test table for all eight ProcessSentinel results and
+one official 28-train / 63-test table for all seven ProcessSentinel results and
 the five NoBOOM paper methods. It distinguishes our
-measured five-seed means from the paper-reported five-seed means rather than
+measured results from the paper-reported five-seed means rather than
 mixing custom-development metrics into the benchmark. **Replay a process run** replaces filenames
 with fault scenarios, states whether a fault is present and whether the alarm is
 active, expresses the score as a percentage above or below its alert threshold,

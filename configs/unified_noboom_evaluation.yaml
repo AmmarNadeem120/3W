@@ -11,7 +11,8 @@ expected_dataset:
   features: 18
 
 # Generated once, then frozen so every stochastic ProcessSentinel model uses
-# the same five-run protocol. NoBOOM did not publish its seed values.
+# the same five independent training runs. Deterministic models run once.
+# NoBOOM did not publish its seed values.
 random_seeds:
   - 1107337247
   - 960131660

@@ -130,4 +130,8 @@ def test_committed_report_keeps_every_model_on_the_official_protocol() -> None:
         "lstm_predictor",
     }
     for model in report["models"].values():
-        assert [row["seed"] for row in model["seed_runs"]] == SEEDS
+        if model["stochastic_training"]:
+            assert [row["seed"] for row in model["seed_runs"]] == SEEDS
+        else:
+            assert len(model["seed_runs"]) == 1
+            assert model["seed_runs"][0]["run"] == "deterministic"

@@ -10,14 +10,14 @@ Frozen ProcessSentinel seeds: 1107337247, 960131660, 946822242, 1630823562, 1934
 
 | Origin | Model | Result basis | ALARM | SD | Recall | AAF | EDF | LDF |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| ProcessSentinel | Dual-scale detector (ALARM-max) | Measured mean | 0.3136 | 0.0000 | 0.3636 | 1.29 | 0.0714 | 0.1786 |
-| ProcessSentinel | Dual-scale detector (balanced) | Measured mean | 0.2278 | 0.0000 | 0.2468 | 1.11 | 0.2632 | 0.1579 |
-| ProcessSentinel | Sensor z-score | Measured mean | 0.0818 | 0.0000 | 0.0779 | 6.83 | 0.0000 | 0.5000 |
-| ProcessSentinel | PCA reconstruction | Measured mean | 0.0823 | 0.0000 | 0.0779 | 6.33 | 0.0000 | 0.5000 |
-| ProcessSentinel | Denoising autoencoder | Measured mean | 0.0975 | 0.0075 | 0.1065 | 6.34 | 0.0400 | 0.4171 |
-| ProcessSentinel | Causal Transformer | Measured mean | 0.0659 | 0.0052 | 0.0675 | 1.63 | 0.0000 | 0.3867 |
-| ProcessSentinel | Stacked LSTM predictor | Measured mean | 0.0922 | 0.0000 | 0.0909 | 4.09 | 0.0000 | 0.4286 |
-| ProcessSentinel | Dilated causal TCN predictor | Measured mean | 0.0949 | 0.0053 | 0.0935 | 1.60 | 0.0250 | 0.4179 |
+| ProcessSentinel | Denoising autoencoder | mean of five independent training seeds | 0.0975 | 0.0075 | 0.1065 | 6.34 | 0.0400 | 0.4171 |
+| ProcessSentinel | Ideal-directed dual-scale detector | deterministic evaluation; random seeds not applicable | 0.2346 | N/A | 0.3506 | 1.15 | 0.2222 | 0.1481 |
+| ProcessSentinel | Dual-scale detector (ALARM-objective ablation) | deterministic evaluation; random seeds not applicable | 0.3136 | N/A | 0.3636 | 1.29 | 0.0714 | 0.1786 |
+| ProcessSentinel | Stacked LSTM predictor | mean of five independent training seeds | 0.0922 | 0.0000 | 0.0909 | 4.09 | 0.0000 | 0.4286 |
+| ProcessSentinel | PCA reconstruction | deterministic evaluation; random seeds not applicable | 0.0823 | N/A | 0.0779 | 6.33 | 0.0000 | 0.5000 |
+| ProcessSentinel | Dilated causal TCN predictor | mean of five independent training seeds | 0.0949 | 0.0053 | 0.0935 | 1.60 | 0.0250 | 0.4179 |
+| ProcessSentinel | Causal Transformer | mean of five independent training seeds | 0.0659 | 0.0052 | 0.0675 | 1.63 | 0.0000 | 0.3867 |
+| ProcessSentinel | Sensor z-score | deterministic evaluation; random seeds not applicable | 0.0818 | N/A | 0.0779 | 6.83 | 0.0000 | 0.5000 |
 | NoBOOM paper | NoBOOM Extended Isolation Forest | Paper-reported mean | 0.0300 | N/A | 0.0400 | 10.61 | 0.2200 | 0.2600 |
 | NoBOOM paper | NoBOOM k-means | Paper-reported mean | 0.1300 | N/A | 0.1300 | 1.20 | 0.0000 | 0.4000 |
 | NoBOOM paper | NoBOOM LSTM autoencoder | Paper-reported mean | 0.1300 | N/A | 0.1300 | 2.04 | 0.1000 | 0.3000 |

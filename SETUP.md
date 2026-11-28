@@ -150,10 +150,9 @@ python scripts/run_noboom_balanced_refinement.py --config configs/noboom_balance
 ```
 
 This consumes the committed multi-scale report and repeats the complete raw
-reconstruction plus 720-policy search under five randomly generated seeds
-frozen in the config. It reports every run, the five-seed mean, sample standard
-deviation, and range. The ensemble has no stochastic fitting operation, so the
-runs should be identical. This is a reported-value comparison, not proof that
+reconstruction plus 720-policy search. The ensemble has no stochastic fitting
+operation; the historical seed-labeled duplicate rows are not treated as
+independent evidence. This is a reported-value comparison, not proof that
 the unpublished NoBOOM seeds or runner were reproduced; see
 `docs/NOBOOM_PROTOCOL_COMPARABILITY.md`.
 
@@ -268,11 +267,12 @@ streamlit run app.py
 
 Open `http://127.0.0.1:8501`. Begin with **Project overview** for the project
 question, NoBOOM attribution, original paper baselines, work completed here,
-and reported-value comparison. Use **Compare results** to review all thirteen results
-on the same official 28-train / 63-test task. ProcessSentinel rows show measured
-five-seed means and sample SD; NoBOOM rows show the paper-reported five-seed
-means because per-seed values were not published. The selector includes our
-stacked LSTM, dilated causal TCN, and both dual-scale flagship profiles. Use
+and reported-value comparison. Use **Compare results** to review all twelve results
+on the same official 28-train / 63-test task. ProcessSentinel rows distinguish
+deterministic results from actual five-seed neural means; NoBOOM rows show the
+paper-reported means because per-seed values were not published. The selector
+includes our stacked LSTM, dilated causal TCN, and ideal-directed dual-scale
+flagship. Use
 **Replay a process run** to select a friendly fault
 scenario, inspect ground truth against the model alarm, see how far the anomaly
 score is above or below its threshold, and review event and sensor evidence.

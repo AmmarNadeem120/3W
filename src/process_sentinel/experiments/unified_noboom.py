@@ -37,7 +37,7 @@ from .noboom_balanced import _validated_seeds
 from .noboom_threshold import _event_count, _load_source_runs, _metric_subset
 
 
-RESULT_SCHEMA = "process_sentinel_unified_noboom_evaluation/v2"
+RESULT_SCHEMA = "process_sentinel_unified_noboom_evaluation/v3"
 
 
 def _sha256(path: Path) -> str:
@@ -146,8 +146,8 @@ def _seed_record(seed: int, result, training: dict[str, Any] | None = None) -> d
 
 
 def _summarize_seed_runs(seed_runs: list[dict[str, Any]]) -> dict[str, Any]:
-    if len(seed_runs) != 5:
-        raise ValueError("Unified NoBOOM results require exactly five seed runs")
+    if not seed_runs:
+        raise ValueError("At least one evaluation row is required")
     metric_keys = seed_runs[0]["metrics"].keys()
     summary = {}
     for key in metric_keys:
@@ -158,7 +158,9 @@ def _summarize_seed_runs(seed_runs: list[dict[str, Any]]) -> dict[str, Any]:
         summary[key] = {
             "mean": float(values[0] if identical else np.mean(values)),
             "sample_standard_deviation": (
-                0.0 if identical else float(np.std(values, ddof=1))
+                0.0
+                if len(values) == 1 or identical
+                else float(np.std(values, ddof=1))
             ),
             "minimum": float(np.min(values)),
             "maximum": float(np.max(values)),
@@ -172,16 +174,22 @@ def _deterministic_model_result(
     detector,
     test_runs,
     config: dict[str, Any],
-    seeds: list[int],
 ) -> dict[str, Any]:
     _, _, labels, scores = _score_test(detector, test_runs)
     threshold = _threshold_result(labels, scores, config)
-    seed_runs = [_seed_record(seed, threshold) for seed in seeds]
+    seed_runs = [
+        {
+            "run": "deterministic",
+            "threshold": float(threshold.threshold),
+            "positive_fraction": float(threshold.positive_fraction),
+            "metrics": _metric_subset(threshold.metrics),
+        }
+    ]
     return {
         "key": key,
         "name": name,
         "origin": "ProcessSentinel",
-        "result_basis": "independently measured five-seed mean",
+        "result_basis": "deterministic evaluation; random seeds not applicable",
         "stochastic_training": False,
         "seed_runs": seed_runs,
         "metric_summary": _summarize_seed_runs(seed_runs),
@@ -256,7 +264,7 @@ def _run_autoencoder(
         "key": "autoencoder",
         "name": model_config["name"],
         "origin": "ProcessSentinel",
-        "result_basis": "independently measured five-seed mean",
+        "result_basis": "mean of five independent training seeds",
         "stochastic_training": True,
         "architecture": asdict(architecture),
         "seed_runs": seed_runs,
@@ -328,7 +336,7 @@ def _run_transformer(
         "key": "transformer",
         "name": model_config["name"],
         "origin": "ProcessSentinel",
-        "result_basis": "independently measured five-seed mean",
+        "result_basis": "mean of five independent training seeds",
         "stochastic_training": True,
         "architecture": asdict(architecture),
         "seed_runs": seed_runs,
@@ -408,7 +416,7 @@ def _run_sequence_predictor(
         "key": key,
         "name": model_config["name"],
         "origin": "ProcessSentinel",
-        "result_basis": "independently measured five-seed mean",
+        "result_basis": "mean of five independent training seeds",
         "stochastic_training": True,
         "architecture": asdict(architecture),
         "seed_runs": seed_runs,
@@ -418,48 +426,56 @@ def _run_sequence_predictor(
 
 
 def _final_model_result(source: dict[str, Any]) -> dict[str, Any]:
+    source_row = source["seed_runs"][0]
     seed_runs = [
         {
-            "seed": int(row["seed"]),
+            "run": "deterministic",
             "threshold": float(source["ensemble"]["threshold"]),
-            "metrics": row["selected"]["metrics"],
+            "metrics": source_row["selected"]["metrics"],
         }
-        for row in source["seed_runs"]
     ]
     return {
         "key": "balanced_ensemble",
-        "name": "Dual-scale detector (balanced)",
+        "name": "Ideal-directed dual-scale detector",
         "origin": "ProcessSentinel",
-        "result_basis": "independently measured five-seed mean",
+        "result_basis": "deterministic evaluation; random seeds not applicable",
         "stochastic_training": False,
         "architecture": {
             "level_detector": source["ensemble"]["level_detector"],
             "difference_detector": source["ensemble"]["difference_detector"],
             "fusion": source["ensemble"]["fusion"],
             "alarm_policy": source["selected"]["policy"],
+            "selection_objective": {
+                "objective": "equal_weight_ideal_distance",
+                "tie_breaker": "minimum_utility_then_mean_utility_then_alarm",
+                "utilities": [
+                    "normalized_alarm",
+                    "event_recall",
+                    "inverse_average_alarm_frequency",
+                    "early_detection_frequency",
+                    "inverse_late_detection_frequency",
+                ],
+            },
         },
         "seed_runs": seed_runs,
-        "metric_summary": source["metric_summary"],
+        "metric_summary": _summarize_seed_runs(seed_runs),
     }
 
 
-def _alarm_max_model_result(
-    source: dict[str, Any], seeds: list[int]
-) -> dict[str, Any]:
+def _alarm_objective_ablation_result(source: dict[str, Any]) -> dict[str, Any]:
     selected = source["selected"]
     seed_runs = [
         {
-            "seed": seed,
+            "run": "deterministic",
             "threshold": float(selected["threshold"]),
             "metrics": selected["controlled_metrics"],
         }
-        for seed in seeds
     ]
     return {
         "key": "dual_scale_alarm_max",
-        "name": "Dual-scale detector (ALARM-max)",
+        "name": "Dual-scale detector (ALARM-objective ablation)",
         "origin": "ProcessSentinel",
-        "result_basis": "deterministic five-run mean",
+        "result_basis": "deterministic evaluation; random seeds not applicable",
         "stochastic_training": False,
         "architecture": {
             "level_detector": selected["level_detector"],
@@ -515,10 +531,15 @@ def _render_report(result: dict[str, Any]) -> str:
     ]
     for model in result["models"].values():
         summary = model["metric_summary"]
+        alarm_sd = (
+            f"{summary['normalized_alarm']['sample_standard_deviation']:.4f}"
+            if model["stochastic_training"]
+            else "N/A"
+        )
         lines.append(
-            f"| {model['origin']} | {model['name']} | Measured mean | "
+            f"| {model['origin']} | {model['name']} | {model['result_basis']} | "
             f"{summary['normalized_alarm']['mean']:.4f} | "
-            f"{summary['normalized_alarm']['sample_standard_deviation']:.4f} | "
+            f"{alarm_sd} | "
             f"{summary['event_recall']['mean']:.4f} | "
             f"{summary['average_alarm_segments_per_detected_event']['mean']:.2f} | "
             f"{summary['early_detection_frequency']['mean']:.4f} | "
@@ -577,7 +598,6 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
         zscore_detector,
         test_runs,
         config,
-        seeds,
     )
     zscore["architecture"] = zscore_detector.metadata()
 
@@ -592,7 +612,6 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
         pca_detector,
         test_runs,
         config,
-        seeds,
     )
     pca["architecture"] = pca_detector.metadata()
 
@@ -656,7 +675,7 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
     alarm_max_source = json.loads(
         alarm_max_source_path.read_text(encoding="utf-8")
     )
-    alarm_max_model = _alarm_max_model_result(alarm_max_source, seeds)
+    alarm_max_model = _alarm_objective_ablation_result(alarm_max_source)
     result = {
         "schema": RESULT_SCHEMA,
         "config": config_path.relative_to(repo_root).as_posix(),
@@ -764,10 +783,10 @@ def run_unified_sequence_extension(config_path: Path) -> dict[str, Any]:
     alarm_max_source = json.loads(
         alarm_max_source_path.read_text(encoding="utf-8")
     )
-    alarm_max_model = _alarm_max_model_result(alarm_max_source, seeds)
+    alarm_max_model = _alarm_objective_ablation_result(alarm_max_source)
     existing_models = existing["models"]
     existing_models["balanced_ensemble"]["name"] = (
-        "Dual-scale detector (balanced)"
+        "Ideal-directed dual-scale detector"
     )
     existing["schema"] = RESULT_SCHEMA
     existing["config_sha256"] = _sha256(config_path)

@@ -62,7 +62,7 @@ COURSE_MODEL_KEYS = (
     "lstm",
     "tcn",
 )
-DUAL_SCALE_MODEL_KEYS = ("dual_scale_alarm_max", "balanced_ensemble")
+DUAL_SCALE_MODEL_KEYS = ("balanced_ensemble",)
 FOCAL_MODEL_KEYS = (*DUAL_SCALE_MODEL_KEYS, *COURSE_MODEL_KEYS, *PAPER_MODEL_KEYS)
 
 
@@ -81,6 +81,8 @@ class ModelSummary:
     metrics: dict[str, float | None]
     source: str
     origin: str = "ProcessSentinel"
+    role: str = "Experiment"
+    result_basis: str = "Measured result"
     replay_kind: str | None = None
     replay_note: str | None = None
 
@@ -128,7 +130,7 @@ def _metrics(values: Mapping[str, Any], validation_fpr: Any = None) -> dict:
 
 
 def _seed_mean_metrics(model: Mapping[str, Any]) -> dict[str, Any]:
-    """Flatten a five-seed metric summary for dashboard presentation."""
+    """Flatten a unified metric summary for dashboard presentation."""
     summary = model["metric_summary"]
     values = {key: item["mean"] for key, item in summary.items()}
     values["normalized_alarm_sd"] = summary["normalized_alarm"][
@@ -305,17 +307,17 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
     unified = _read_json(unified_path) if unified_path.exists() else None
     project_definitions = {
         "dual_scale_alarm_max": (
-            "Dual-scale detector (ALARM-max)",
+            "Dual-scale detector (ALARM-objective ablation)",
             "50-second level branch + 10-second rate branch, max fusion",
-            "Our primary-metric winner. It combines sustained level changes and "
-            "fast rate changes, then selects the alarm policy that maximizes ALARM.",
+            "A controlled ablation that selects only for ALARM. It is retained to "
+            "measure the effect of optimizing one metric rather than the full ideal vector.",
             "dual_scale_alarm_max",
         ),
         "balanced_ensemble": (
-            "Dual-scale detector (balanced)",
-            "50-second level shift + 5-second rate-of-change detection",
-            "The early-warning profile of our flagship architecture. It trades some "
-            "ALARM for earlier detection and fewer alarm fragments.",
+            "Ideal-directed dual-scale detector",
+            "Level-shift branch + rate-of-change branch with equal-weight selection",
+            "Our flagship setting, selected with equal priority for ALARM, event "
+            "recall, one coherent alarm per event, early detection, and avoiding late detection.",
             "balanced",
         ),
         "zscore": (
@@ -362,6 +364,11 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
     }
     for key, (name, family, description, replay_kind) in project_definitions.items():
         model = unified["models"].get(key) if unified is not None else None
+        metric_values = (
+            _metrics(_seed_mean_metrics(model))
+            if model is not None
+            else _metrics({})
+        )
         add(
             ModelSummary(
                 key=key,
@@ -371,12 +378,12 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
                 cohort_label="Unified NoBOOM 28-train / 63-test protocol",
                 status=(
                     (
-                        "Our ALARM-max flagship profile"
+                        "Single-metric ablation"
                         if key == "dual_scale_alarm_max"
                         else (
-                            "Our balanced flagship profile"
+                            "Flagship architecture"
                             if key == "balanced_ensemble"
-                            else "Our measured five-seed mean"
+                            else "Comparison architecture"
                         )
                     )
                     if model is not None
@@ -384,17 +391,27 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
                 ),
                 status_tone=(
                     "success"
-                    if key == "dual_scale_alarm_max"
+                    if key == "balanced_ensemble"
                     else "info"
                 ),
                 description=description,
-                metrics=(
-                    _metrics(_seed_mean_metrics(model))
-                    if model is not None
-                    else _metrics({})
-                ),
+                metrics=metric_values,
                 source="reports/unified_noboom_evaluation.json",
                 origin="ProcessSentinel",
+                role=(
+                    "Single-metric ablation"
+                    if key == "dual_scale_alarm_max"
+                    else (
+                        "Flagship architecture"
+                        if key == "balanced_ensemble"
+                        else "Comparison architecture"
+                    )
+                ),
+                result_basis=(
+                    "Measured deterministic result"
+                    if model is not None and not model["stochastic_training"]
+                    else "Measured five-seed mean"
+                ),
                 replay_kind=replay_kind if model is not None else None,
                 replay_note=(
                     None
@@ -446,12 +463,14 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
                 family=method["architecture"],
                 cohort="benchmark",
                 cohort_label="Unified NoBOOM 28-train / 63-test protocol",
-                status="Paper-reported five-seed mean",
+                status="Published reference",
                 status_tone="neutral",
                 description=paper_descriptions[report_key],
                 metrics=_metrics(method["metrics"]),
                 source="NoBOOM paper, Appendix F, Table 7",
                 origin="NoBOOM paper",
+                role="Published reference",
+                result_basis="Paper-reported five-seed mean",
                 replay_note=(
                     "The paper reports the five-seed aggregate but does not publish "
                     "this fitted checkpoint or its per-seed rows."

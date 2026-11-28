@@ -50,7 +50,9 @@ def test_catalog_includes_every_completed_model_family() -> None:
         "project_ensemble",
         "supervised_verifier",
     }
-    assert catalog["zscore"].status == "Our measured five-seed mean"
+    assert catalog["zscore"].status == "Comparison architecture"
+    assert catalog["zscore"].role == "Comparison architecture"
+    assert catalog["zscore"].result_basis == "Measured deterministic result"
     assert catalog["zscore"].cohort == "benchmark"
     assert catalog["zscore"].cohort_label == (
         "Unified NoBOOM 28-train / 63-test protocol"
@@ -69,13 +71,12 @@ def test_catalog_includes_every_completed_model_family() -> None:
         "tcn",
     )
     assert DUAL_SCALE_MODEL_KEYS == (
-        "dual_scale_alarm_max",
         "balanced_ensemble",
     )
-    assert len(FOCAL_MODEL_KEYS) == 13
+    assert len(FOCAL_MODEL_KEYS) == 12
     assert all(catalog[key].cohort == "benchmark" for key in FOCAL_MODEL_KEYS)
-    assert catalog["dual_scale_alarm_max"].name == (
-        "Dual-scale detector (ALARM-max)"
+    assert catalog["balanced_ensemble"].name == (
+        "Ideal-directed dual-scale detector"
     )
 
 

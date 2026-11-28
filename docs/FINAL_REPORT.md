@@ -121,16 +121,14 @@ A distinct frontier policy reaches 0.2274 ALARM, 0.2468 recall, 1.21 AAF,
 0.2632 EDF, and 0.1579 LDF. The latter misses the best published AAF (1.20) by
 one hundredth and motivates a focused longer-cooldown refinement.
 
-The focused refinement repeats the complete raw-data reconstruction and
-720-policy search under five randomly generated seeds frozen in the experiment
-configuration. A policy enters the reference-favorable set when all five
+The historical focused refinement repeats the complete raw-data reconstruction
+and 720-policy search. A policy enters the reference-favorable set when all five
 reimplementation metrics fall on the favorable side of the strongest values in
 the published table; these policies are ranked by normalized ALARM. There are
-260 such policies per seed. Every seed selects the same policy and produces the
-same output hash. The five-seed means are 0.2278 normalized ALARM, 0.2468 event
-recall, 1.1053 AAF, 0.2632 EDF, and 0.1579 LDF; the sample standard deviation is
-zero for all five measures. The separate ALARM-maximizing policy reaches
-0.3136.
+260 such policies. The method is deterministic, so historical duplicate
+seed-labeled rows are not treated as independent evidence. That candidate
+produces 0.2278 normalized ALARM, 0.2468 event recall, 1.1053 AAF, 0.2632 EDF,
+and 0.1579 LDF. The separate ALARM-objective ablation reaches 0.3136.
 
 This comparison is not an exact reproduction or a leaderboard claim. The five
 seed values used by NoBOOM are unpublished, and our deterministic method has no

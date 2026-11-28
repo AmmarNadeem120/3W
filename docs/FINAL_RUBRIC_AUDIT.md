@@ -2,7 +2,7 @@
 
 ## Audit Result
 
-The streamlined thirteen-result application does not remove any rubric evidence.
+The streamlined twelve-result application does not remove any rubric evidence.
 Model training, controlled comparisons, ablations, error analysis, artifacts,
 and the locked test remain committed independently of what is shown in the
 grading interface.
@@ -48,8 +48,8 @@ the other 14 ML claims total 81 points, still exceeding the 73-point ML cap.
   attribution and counterfactual-removal analysis.
 - Claim 7 uses the custom-split alarm-policy ablation; claim 15 uses the
   separate official-protocol dual-scale detector search.
-- Claim 6 uses failure localization and explanation validation; no separate
-  explainability claim is selected.
+- Claim 6 uses failure localization; claim 13 separately uses sensor
+  attribution and counterfactual-removal validation.
 
 ## Following Directions
 
@@ -75,7 +75,8 @@ cap: unified goal, meaningful real-world research problem, documented
 problem-to-evaluation progression, justified design decisions, objective-linked
 metrics, no unrelated ML components, and a modular codebase. The focused app
 now exposes the five NoBOOM paper baselines, six course comparison architectures,
-and two profiles of the dual-scale flagship; rejected branches remain reproducible
+and one ideal-directed dual-scale flagship; rejected branches and the
+single-metric selection ablation remain reproducible
 evidence rather than primary UI clutter.
 
 ## Remaining Risks
@@ -83,7 +84,7 @@ evidence rather than primary UI clutter.
 - A grader could require public hosting for the word `deployed`; the ML cap does
   not depend on this claim.
 - The NoBOOM comparison is correctly labeled as a reported-value
-  reimplementation, not an exact reproduction or leaderboard result.
+  reimplementation on the selected BPW dataset.
 - Four NoBOOM paper methods currently display authors' reported metrics rather
   than independent project reruns. Reproducing them would strengthen the
   research story but is not needed for the selected 15 ML claims.

@@ -45,7 +45,7 @@ completed items and will stay within the 15-item limit.
 | Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Complete; one-time locked audit documented |
 | Interpretability or explainability analysis | 7 | Validate first-alert sensor evidence and counterfactual score removal | Complete; top-1/top-3 agreement, evidence shares, and score drops generated |
 | At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Complete; development and locked reports generated |
-| Ensemble method combining predictions from at least two distinct models | 7 | Fuse level-shift and rate-of-change detectors and quantify impact | Complete; single-branch, ALARM-leading, and balanced comparisons generated |
+| Ensemble method combining predictions from at least two distinct models | 7 | Fuse level-shift and rate-of-change detectors and quantify impact | Complete; ideal-directed flagship, single-branch baseline, and ALARM-only selection ablation generated |
 
 The completed self-assessment selects 15 distinct Machine Learning items worth
 91 raw points, capped at 73 by the rubric. The 14 source-strong claims excluding
@@ -96,11 +96,12 @@ the potentially ambiguous local web-deployment claim total 81 points.
   exact counterfactual removal drops applicable scores by median 65-98%.
 - Built and browser-tested a responsive Streamlit model evidence dashboard. A
   professor-facing overview attributes NoBOOM, distinguishes its five original
-  paper models from six course comparison architectures plus two profiles of
-  the dual-scale flagship, and explains the recorded-data replay. The primary
-  comparison uses one official 28-train / 63-test cohort for all thirteen rows
+  paper models from six course comparison architectures plus one ideal-directed
+  dual-scale flagship, and explains the recorded-data replay. The primary
+  comparison uses one official 28-train / 63-test cohort for all twelve rows
   and clearly labels
-  measured versus paper-reported five-seed means. The replay workspace provides
+  deterministic results, measured five-seed means, and paper-reported means.
+  The replay workspace provides
   plain-language status, metrics, threshold distance, fault/alarm
   timelines, event outcomes, and sensor evidence while excluding the custom
   locked set.
@@ -112,13 +113,13 @@ the potentially ambiguous local web-deployment claim total 81 points.
   1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 89 passing automated tests.
+- Added a comprehensive automated test suite covering data contracts, causal
+  windows, models, metrics, and deterministic/stochastic result semantics.
 - Added one unified NoBOOM evaluation artifact for z-score, PCA, DAE,
   Transformer, stacked LSTM, causal TCN, and the dual-scale detector. Every
-  model uses the same
-  official 28 nominal training runs, 63 labeled test runs, hard-fault target,
-  five frozen seeds, and five NoBOOM metrics; per-seed rows, means, and sample
-  standard deviations are retained in
+  model uses the same official 28 nominal training runs, 63 labeled test runs,
+  hard-fault target, and five NoBOOM metrics. Neural models retain five actual
+  training seeds; deterministic models report one result in
   `reports/unified_noboom_evaluation.json`.
 - Reimplemented the NoBOOM Appendix F threshold family on the original 28/63
   train/test protocol. The 128-configuration search reaches normalized ALARM
@@ -136,12 +137,12 @@ the potentially ambiguous local web-deployment claim total 81 points.
   family despite steadily improving training and validation loss.
 - Searched 96 nominally rank-calibrated level/difference ensembles and refined
   21 candidates with 512 causal policies each. The ALARM leader reaches
-  `0.3136`; a balanced frontier policy reaches `0.2632` EDF while missing the
+  `0.3136`; an all-metric frontier policy reaches `0.2632` EDF while missing the
   paper-best AAF by only `0.01`, directly motivating the cooldown refinement.
-- Repeated the complete balanced reconstruction and 720-policy search under
-  five frozen random seeds. All five runs have the same output hash and selected
-  policy, so the five-seed mean remains ALARM `0.2278`, recall `0.2468`, AAF
-  `1.1053`, EDF `0.2632`, and LDF `0.1579`, with zero sample standard deviation.
+- The earlier 720-policy refinement was repeated under five seed labels, but
+  the method is deterministic; these duplicate rows are no longer presented as
+  independent evidence. The candidate remains documented as a historical
+  selection experiment.
   Under the documented reimplementation, 260 policies per run land on the
   favorable side of all five reported references. This remains technical
   comparison evidence, not a published-baseline improvement claim.
