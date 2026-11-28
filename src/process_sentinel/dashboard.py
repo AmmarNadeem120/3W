@@ -58,6 +58,7 @@ class ModelSummary:
     description: str
     metrics: dict[str, float | None]
     source: str
+    origin: str = "ProcessSentinel"
     replay_kind: str | None = None
     replay_note: str | None = None
 
@@ -138,24 +139,55 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
             replay_kind="balanced",
         )
     )
-    add(
-        ModelSummary(
-            key="noboom_reference",
-            name="NoBOOM paper reference",
-            family="Best value reported across paper methods",
-            cohort="benchmark",
-            cohort_label="NoBOOM official test cohort",
-            status="Published reference only",
-            status_tone="neutral",
-            description=(
-                "The strongest value reported for each NoBOOM metric. This is a "
-                "reference row, not one downloadable model checkpoint."
-            ),
-            metrics=_metrics(balanced["best_published_reference"]),
-            source="NoBOOM paper table",
-            replay_note="The paper does not publish one model that combines these best values.",
+    paper_methods = {
+        "paper_threshold": (
+            "NoBOOM paper: threshold detector",
+            "Moving-window statistical rule",
+            "Compares each sensor with a rolling mean and standard-deviation boundary.",
+            "threshold",
+        ),
+        "paper_kmeans": (
+            "NoBOOM paper: k-means",
+            "Shallow clustering baseline",
+            "Learns clusters of normal windows and scores observations far from them.",
+            "kmeans",
+        ),
+        "paper_eif": (
+            "NoBOOM paper: Extended Isolation Forest",
+            "Randomized isolation-tree baseline",
+            "Scores observations that are easy for randomized trees to isolate.",
+            "eif",
+        ),
+        "paper_lstm_ae": (
+            "NoBOOM paper: LSTM autoencoder",
+            "Recurrent reconstruction network",
+            "Reconstructs normal sensor windows and treats large reconstruction errors as anomalies.",
+            "lstm_autoencoder",
+        ),
+        "paper_lstm_p": (
+            "NoBOOM paper: LSTM predictor",
+            "Recurrent future-state predictor",
+            "Predicts future sensor values and treats large prediction errors as anomalies.",
+            "lstm_predictor",
+        ),
+    }
+    for key, (name, family, description, report_key) in paper_methods.items():
+        add(
+            ModelSummary(
+                key=key,
+                name=name,
+                family=family,
+                cohort="benchmark",
+                cohort_label="NoBOOM official test cohort",
+                status="Original paper result",
+                status_tone="neutral",
+                description=description,
+                metrics=_metrics(balanced["published_methods"][report_key]),
+                source="NoBOOM paper, Appendix F, Table 7",
+                origin="NoBOOM paper",
+                replay_note="The paper reports aggregate metrics but does not provide this fitted checkpoint.",
+            )
         )
-    )
     add(
         ModelSummary(
             key="noboom_threshold",
@@ -171,6 +203,7 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
             ),
             metrics=_metrics(threshold["selected"]["metrics"]),
             source="reports/noboom_threshold_reproduction.json",
+            origin="ProcessSentinel reproduction",
             replay_kind="noboom_threshold",
         )
     )
@@ -189,6 +222,7 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
             ),
             metrics=_metrics(alarm_control["selected"]["metrics"]),
             source="reports/noboom_alarm_control.json",
+            origin="ProcessSentinel extension",
             replay_kind="noboom_alarm_control",
         )
     )
@@ -342,6 +376,17 @@ def format_duration(seconds: int | float | None) -> str:
     if hours:
         return f"{hours}:{minutes:02d}:{secs:02d}"
     return f"{minutes}:{secs:02d}"
+
+
+def threshold_status(ratio: float) -> str:
+    """Describe an anomaly score relative to its alert threshold."""
+    percentage = 100.0 * float(ratio)
+    difference = abs(percentage - 100.0)
+    if difference < 0.05:
+        return "At alert threshold"
+    if percentage > 100.0:
+        return f"{difference:.0f}% above threshold"
+    return f"{difference:.0f}% below threshold"
 
 
 def condition_label(operating_point: str) -> str:
@@ -540,21 +585,24 @@ def score_figure(
 ):
     """Plot a dimensionless score where one means the alert threshold."""
     ratio = np.asarray(scores, dtype=float) / max(float(threshold), 1e-12)
-    seconds = np.arange(len(ratio))
-    display_cap = max(2.0, min(6.0, float(np.quantile(ratio, 0.995)) * 1.05))
-    shown = np.minimum(ratio, display_cap)
+    percentage = 100.0 * ratio
+    seconds = np.arange(len(percentage))
+    display_cap = max(
+        200.0, min(600.0, float(np.quantile(percentage, 0.995)) * 1.05)
+    )
+    shown = np.minimum(percentage, display_cap)
     fig, axis = plt.subplots(figsize=(11.5, 3.15))
     _style_axis(axis)
     axis.plot(seconds, shown, color=COLORS["blue"], linewidth=1.1)
     axis.fill_between(
         seconds,
-        1.0,
+        100.0,
         shown,
-        where=shown >= 1.0,
+        where=shown >= 100.0,
         color=COLORS["red"],
         alpha=0.22,
     )
-    axis.axhline(1.0, color=COLORS["red"], linestyle="--", linewidth=1.2)
+    axis.axhline(100.0, color=COLORS["red"], linestyle="--", linewidth=1.2)
     axis.axvline(cursor, color=COLORS["ink"], linewidth=1.3)
     axis.scatter(
         [cursor],
@@ -564,13 +612,13 @@ def score_figure(
         linewidth=0.8,
         zorder=5,
     )
-    axis.set_ylabel("Score / alert threshold", color=COLORS["muted"], fontsize=9)
+    axis.set_ylabel("Percent of alert threshold", color=COLORS["muted"], fontsize=9)
     axis.set_xlabel("Elapsed time", color=COLORS["muted"], fontsize=9)
     axis.set_title("Did the anomaly score cross the alert threshold?", loc="left")
     axis.text(
         0.995,
         0.95,
-        "Above 1.0 = threshold crossed",
+        "Above 100% = threshold crossed",
         transform=axis.transAxes,
         ha="right",
         va="top",
@@ -578,6 +626,7 @@ def score_figure(
         fontsize=8,
     )
     axis.set_ylim(0, display_cap * 1.08)
+    axis.yaxis.set_major_formatter(FuncFormatter(lambda value, _position: f"{value:.0f}%"))
     if x_limits is not None:
         axis.set_xlim(*x_limits)
     else:

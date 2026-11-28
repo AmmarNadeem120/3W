@@ -95,10 +95,12 @@ the potentially ambiguous local web-deployment claim total exactly 73 points.
   sensors contain the dominant fault sensor in 74-92% of detected events, and
   exact counterfactual removal drops applicable scores by median 65-98%.
 - Built and browser-tested a responsive Streamlit model evidence dashboard. A
-  single catalog exposes all 13 completed models and references, separates the
-  development and NoBOOM cohorts, and provides plain-language status, metrics,
-  fault/alarm timelines, threshold-normalized scores, event outcomes, and
-  sensor evidence while excluding the custom locked set.
+  professor-facing overview attributes NoBOOM, distinguishes its five original
+  paper models from 12 ProcessSentinel results, and explains the recorded-data
+  replay. The comparison and replay workspaces separate evaluation cohorts and
+  provide plain-language status, metrics, threshold distance, fault/alarm
+  timelines, event outcomes, and sensor evidence while excluding the custom
+  locked set.
 - Computed 300 complete-run bootstrap samples per model and froze the final
   operational selection before locked-test access. Z-score alone satisfies both
   FPR and recall-preservation gates; the TCN remains the research leader.

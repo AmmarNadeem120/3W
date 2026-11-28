@@ -12,19 +12,21 @@ distillation runs and compares several anomaly detectors under that tradeoff.
 
 ## Application Walkthrough
 
-1. Open **Compare models** and show that development and NoBOOM results remain
+1. Open **Project overview** and identify NoBOOM as the dataset and benchmark,
+   the five original paper models, and the models built in this project.
+2. Open **Compare results** and show that development and NoBOOM results remain
    in separate cohort tables.
-2. Select Sensor z-score and point out its operational-selection status and
+3. Select Sensor z-score and point out its operational-selection status and
    directional metrics.
-3. Switch to **Investigate a run** and select a named fault scenario.
-4. Read the current verdict, then advance 30 seconds to show ground truth,
-   alarm state, threshold ratio, and leading sensor updating.
-5. Toggle Raw threshold and Operational alarm to show how persistence and
+4. Switch to **Replay a process run** and select a named fault scenario.
+5. Read the current verdict, then advance 30 seconds to show ground truth,
+   alarm state, percent above or below the threshold, and leading sensor.
+6. Toggle Raw threshold and Operational alarm to show how persistence and
    cooldown consolidate noisy crossings.
-6. Switch from Sensor z-score to Causal TCN. Explain that the TCN detects more
+7. Switch from Sensor z-score to Causal TCN. Explain that the TCN detects more
    events, but its false-positive rate prevents it from being the operational
    winner.
-7. Show the truth-versus-alarm lane, normalized score chart, sensor evidence,
+8. Show the truth-versus-alarm lane, threshold chart, sensor evidence,
    and plain-language event outcomes.
 
 ## Result

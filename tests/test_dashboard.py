@@ -12,6 +12,7 @@ from process_sentinel.dashboard import (
     load_model_catalog,
     scenario_options,
     summarize_run,
+    threshold_status,
 )
 
 
@@ -23,7 +24,11 @@ def test_catalog_includes_every_completed_model_family() -> None:
 
     assert set(catalog) == {
         "balanced_ensemble",
-        "noboom_reference",
+        "paper_threshold",
+        "paper_kmeans",
+        "paper_eif",
+        "paper_lstm_ae",
+        "paper_lstm_p",
         "noboom_threshold",
         "noboom_alarm_control",
         "noboom_tcn",
@@ -38,8 +43,9 @@ def test_catalog_includes_every_completed_model_family() -> None:
     }
     assert catalog["zscore"].status == "Operational selection"
     assert catalog["balanced_ensemble"].replay_available
-    assert catalog["noboom_reference"].replay_available is False
-    assert catalog["noboom_reference"].metrics["alarm_burden"] == 1.2
+    assert catalog["paper_kmeans"].replay_available is False
+    assert catalog["paper_kmeans"].origin == "NoBOOM paper"
+    assert catalog["paper_kmeans"].metrics["alarm_burden"] == 1.2
 
 
 def test_scenario_options_replace_filenames_with_domain_labels() -> None:
@@ -94,3 +100,9 @@ def test_event_outcomes_and_run_summary_use_plain_language() -> None:
     }
     assert format_duration(65) == "1:05"
     assert format_duration(None) == "Not detected"
+
+
+def test_threshold_status_uses_plain_percentage_language() -> None:
+    assert threshold_status(0.49) == "51% below threshold"
+    assert threshold_status(1.0) == "At alert threshold"
+    assert threshold_status(1.18) == "18% above threshold"

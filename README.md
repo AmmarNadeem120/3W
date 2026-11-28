@@ -190,15 +190,18 @@ counterfactual removal lowers applicable model scores by a median `65–98%`,
 supporting sensor residuals as useful diagnostic evidence without claiming they
 prove root cause. See the [`error-analysis report`](reports/error_analysis.md).
 
-The Streamlit application now opens as a model evidence dashboard. One detector
-selector covers all 13 completed models, ensembles, rejected branches, and
-published references, while clearly separating the project development cohort
-from the official NoBOOM benchmark cohort. The comparison workspace defines
-metric direction and status; the run-investigation workspace replaces filenames
+The Streamlit application now opens with a professor-facing project overview:
+what ProcessSentinel does, who created the NoBOOM benchmark, the five models
+evaluated in that paper, the models and extensions built here, and a direct
+reported-value comparison. Its catalog contains 17 clearly owned results: five
+original NoBOOM paper baselines and 12 ProcessSentinel models, reproductions,
+ensembles, or rejected branches. **Compare results** keeps the development and
+official NoBOOM cohorts separate. **Replay a process run** replaces filenames
 with fault scenarios, states whether a fault is present and whether the alarm is
-active, normalizes every score to its alert threshold, and reports event outcomes
-and sensor evidence in plain language. Replayable models use their committed
-artifacts; report-only results are labeled rather than silently omitted.
+active, expresses the score as a percentage above or below its alert threshold,
+and reports event outcomes and sensor evidence in plain language. Replayable
+models use committed artifacts; report-only results are labeled rather than
+silently omitted.
 
 The earlier controlled comparison freezes alarm-controlled z-score as the operational
 selection and the TCN sequence predictor as the research leader. Complete-run

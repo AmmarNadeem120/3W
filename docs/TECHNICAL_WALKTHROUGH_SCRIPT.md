@@ -60,6 +60,6 @@ Explain why z-score won operationally while TCN remained the research leader.
   sensor evidence.
 - `scripts/setup_noboom_data.py`: archive checksum, source fingerprint, and
   split verification on a fresh clone.
-- `tests/`: 82 automated tests.
+- `tests/`: 83 automated tests.
 - `ATTRIBUTION.md`: generated, adapted, and debugged components plus external
   licenses.

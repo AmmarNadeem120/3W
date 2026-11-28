@@ -23,6 +23,7 @@ from process_sentinel.dashboard import (
     sensor_figure,
     status_timeline_figure,
     summarize_run,
+    threshold_status,
 )
 from process_sentinel.data import (
     discover_experiment_files,
@@ -304,6 +305,7 @@ def _status_badge(model: ModelSummary) -> str:
     replay = "Replay available" if model.replay_available else "Result only"
     return (
         f'<span class="ps-badge ps-{model.status_tone}">{model.status}</span>'
+        f'<span class="ps-badge">{model.origin}</span>'
         f'<span class="ps-badge">{model.cohort_label}</span>'
         f'<span class="ps-badge">{replay}</span>'
     )
@@ -354,7 +356,7 @@ def _comparison_rows(catalog: dict[str, ModelSummary], cohort: str) -> pd.DataFr
 
 
 def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> None:
-    st.subheader("Model comparison")
+    st.subheader("Compare results")
     st.info("Project models and NoBOOM benchmark models use different evaluation cohorts. Compare rows within a table, not across the two tables.")
     project_tab, benchmark_tab = st.tabs(["Project development cohort", "NoBOOM benchmark cohort"])
     for tab, cohort in ((project_tab, "development"), (benchmark_tab, "benchmark")):
@@ -384,6 +386,124 @@ def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> N
         )
 
 
+def _render_overview(catalog: dict[str, ModelSummary]) -> None:
+    st.markdown(
+        """
+        <section class="ps-overview-intro">
+          <span class="ps-eyebrow">ECE 387 applied machine learning project</span>
+          <h2>Detect industrial process faults early without flooding an operator with alarms</h2>
+          <p>ProcessSentinel analyzes 18 temperature, pressure, flow, and level signals
+          recorded once per second from a real laboratory batch-distillation process.
+          We built and compared statistical, reconstruction, and temporal models, then
+          converted their anomaly scores into stable operator alarms.</p>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+    summary = st.columns(4)
+    summary[0].metric("Recorded batches", "91")
+    summary[1].metric("Sensor channels", "18")
+    summary[2].metric("Observations", "585,156")
+    summary[3].metric("Official test fault events", "77")
+
+    st.markdown("### What is NoBOOM?")
+    st.markdown(
+        """
+        **NoBOOM is a dataset collection and evaluation benchmark, not a model.**
+        The paper *NoBOOM: Chemical Process Datasets for Industrial Anomaly
+        Detection* was presented in the NeurIPS 2025 Datasets and Benchmarks track.
+        Dennis Wagner and collaborators from RPTU Kaiserslautern-Landau, BASF SE,
+        TUM Straubing, Fraunhofer ITWM, TU Dortmund, UC Irvine, and other institutions
+        released six real chemical-process datasets. This project uses the
+        `batch bpw` dataset: batch distillation of 1-butanol, 2-propanol, and water.
+        """
+    )
+
+    st.markdown("### The five models evaluated in the NoBOOM paper")
+    paper_rows = []
+    for model in catalog.values():
+        if model.origin != "NoBOOM paper":
+            continue
+        paper_rows.append(
+            {
+                "Paper model": model.name.replace("NoBOOM paper: ", ""),
+                "Approach": model.family,
+                "What it detects": model.description,
+                "Reported ALARM": _format_decimal(model.metrics["normalized_alarm"]),
+                "Reported events caught": _format_percent(model.metrics["event_recall"]),
+            }
+        )
+    st.dataframe(pd.DataFrame(paper_rows), hide_index=True, width="stretch")
+
+    st.markdown("### What we built")
+    built_rows = []
+    for model in catalog.values():
+        if model.origin == "NoBOOM paper":
+            continue
+        built_rows.append(
+            {
+                "Our model or experiment": model.name,
+                "Approach": model.family,
+                "Outcome": model.status,
+                "Evaluated on": model.cohort_label,
+            }
+        )
+    st.dataframe(
+        pd.DataFrame(built_rows), hide_index=True, width="stretch", height=455
+    )
+
+    st.markdown("### How our benchmark results compare")
+    benchmark_rows = []
+    for model in catalog.values():
+        if model.cohort != "benchmark":
+            continue
+        benchmark_rows.append(
+            {
+                "Origin": model.origin,
+                "Method": model.name,
+                "ALARM (higher)": _format_decimal(model.metrics["normalized_alarm"]),
+                "Events caught": _format_percent(model.metrics["event_recall"]),
+                "Alarm segments/event (lower)": _format_decimal(
+                    model.metrics["alarm_burden"], 2
+                ),
+                "Early catches": _format_percent(model.metrics["early_detection"]),
+                "Late catches (lower)": _format_percent(model.metrics["late_detection"]),
+            }
+        )
+    st.dataframe(
+        pd.DataFrame(benchmark_rows), hide_index=True, width="stretch", height=455
+    )
+    st.markdown(
+        """
+        Our reproduced threshold plus alarm control has the strongest normalized
+        ALARM and event recall among our benchmark experiments. Our balanced ensemble
+        produces fewer alarm fragments and more early detections. These are
+        **reported-value comparisons under our documented reimplementation**, not an
+        exact leaderboard claim: the paper's exact seeds, runner, ordering, and line
+        search are unavailable, and our benchmark configurations were selected using
+        the labeled test cohort.
+        """
+    )
+
+    st.markdown("### How to use this application")
+    steps = st.columns(3)
+    steps[0].markdown(
+        "**1. Project overview**\n\nUnderstand the research question, the NoBOOM benchmark, and which models belong to whom."
+    )
+    steps[1].markdown(
+        "**2. Compare results**\n\nSelect a model and compare whole-dataset metrics only against models evaluated on the same cohort."
+    )
+    steps[2].markdown(
+        "**3. Replay a process run**\n\nPlay a recorded batch forward one second at a time and inspect whether the selected model flags each fault."
+    )
+    st.info(
+        "The replay is a simulation of live monitoring using recorded plant data; it "
+        "is not a synthetic physics simulation. Ground-truth fault phases are shown "
+        "for grading and evaluation. The detector uses the sensor history available "
+        "at that replay time, not future readings."
+    )
+
+
 def _next_event_position(labels: np.ndarray, cursor: int, direction: int) -> int:
     starts = [start for start, _ in contiguous_segments(np.asarray(labels) > 0)]
     if not starts:
@@ -394,7 +514,7 @@ def _next_event_position(labels: np.ndarray, cursor: int, direction: int) -> int
 
 
 def _render_replay(model: ModelSummary) -> None:
-    st.subheader("Run investigation")
+    st.subheader("Replay a process run")
     if not model.replay_available:
         st.warning(f"Interactive replay is not available for this result. {model.replay_note or 'No retained checkpoint is available.'}")
         st.caption(f"Evidence source: {model.source}")
@@ -463,7 +583,16 @@ def _render_replay(model: ModelSummary) -> None:
     summary_columns = st.columns(4)
     summary_columns[0].metric("Ground truth now", {0: "Normal", 1: "Early fault", 2: "Active fault", 3: "Recovery"}[phase])
     summary_columns[1].metric("Model alarm now", "ACTIVE" if alerts[cursor] else "Clear")
-    summary_columns[2].metric("Score vs threshold", f"{ratio:.2f}x", "Threshold crossed" if ratio >= 1 else "Below threshold", delta_color="inverse" if ratio >= 1 else "normal")
+    summary_columns[2].metric(
+        "Alert threshold status",
+        threshold_status(ratio),
+        "Raw threshold crossed" if ratio >= 1 else "No raw threshold crossing",
+        delta_color="inverse" if ratio >= 1 else "normal",
+        help=(
+            "Each model produces an anomaly score. The alert threshold is the "
+            "model-specific boundary above which that raw score is considered anomalous."
+        ),
+    )
     summary_columns[3].metric("Leading sensor evidence", "Warmup" if cursor < result["warmup"] else friendly_sensor_name(evidence[0]["sensor"]))
 
     run_summary = summarize_run(run.labels, alerts)
@@ -514,6 +643,9 @@ def _render_replay(model: ModelSummary) -> None:
             - **Source file:** `{run.path.name}`
             - **Observations:** `{len(run.labels):,}` at one-second intervals
             - **Model threshold:** `{result['threshold']:.6g}`
+            - **Threshold interpretation:** a raw model score at or above this
+              value counts as a threshold crossing. The operational alarm may also
+              require persistence and apply cooldown.
             - **Warmup:** `{result['warmup']}` seconds
             - **Evidence source:** `{model.source}`
             """
@@ -532,6 +664,7 @@ st.markdown(
       [data-testid="stMetricLabel"] {font-size:.75rem; color:#667085;} [data-testid="stMetricValue"] {font-size:1.3rem; line-height:1.2;} [data-testid="stMetricValue"]>div {white-space:normal; overflow-wrap:anywhere;}
       [data-testid="stDataFrame"] {border:1px solid #D7DEE5; border-radius:6px; overflow:hidden;} button{border-radius:6px !important;}
       .ps-brand{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:.1rem 0 .8rem;border-bottom:1px solid #D7DEE5;margin-bottom:.8rem}.ps-brand h1{margin:0;font-size:1.7rem}.ps-brand p{margin:.2rem 0 0;color:#667085;font-size:.88rem}.ps-brand-status{font-size:.75rem;color:#2F855A;font-weight:700;text-transform:uppercase}
+      .ps-overview-intro{padding:1rem 0 .8rem;border-bottom:1px solid #D7DEE5;margin-bottom:1rem}.ps-overview-intro h2{max-width:900px;margin:.25rem 0 .45rem;font-size:1.45rem !important}.ps-overview-intro p{max-width:920px;margin:0;color:#56606C;line-height:1.6}
       .ps-model-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1.2rem;padding:.9rem 0;border-top:1px solid #E5E9ED;border-bottom:1px solid #E5E9ED;margin:.2rem 0 1rem}.ps-model-header h2{margin:.12rem 0 .22rem}.ps-model-header p{margin:0;color:#56606C;max-width:800px;font-size:.88rem}.ps-eyebrow{font-size:.7rem;color:#667085;text-transform:uppercase;font-weight:700}.ps-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem}.ps-badge{display:inline-flex;align-items:center;min-height:26px;padding:0 .55rem;border:1px solid #CFD6DD;border-radius:5px;color:#4B5563;background:#F7F9FA;font-size:.7rem;font-weight:600}.ps-success{color:#246B45;background:#EAF6EF;border-color:#A8D5B9}.ps-info{color:#24587A;background:#EAF2F8;border-color:#AFC9DD}.ps-warning{color:#8A5A10;background:#FFF6E5;border-color:#E8C77B}
       .ps-verdict{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border:1px solid #CFD6DD;border-left-width:5px;border-radius:6px;margin:.8rem 0;background:#F7F9FA}.ps-verdict span{display:block;color:#667085;font-size:.7rem;text-transform:uppercase;font-weight:700}.ps-verdict strong{display:block;margin-top:.1rem;font-size:1rem}.ps-verdict p{margin:0;color:#4B5563;font-size:.85rem;text-align:right}.ps-verdict-success{border-left-color:#2F855A;background:#F0F8F3}.ps-verdict-warning{border-left-color:#D99A2B;background:#FFF8EB}.ps-verdict-danger{border-left-color:#C44536;background:#FFF1EF}.ps-verdict-neutral{border-left-color:#6B7280}
       div[data-testid="stTabs"] button{font-size:.82rem}
@@ -543,22 +676,29 @@ st.markdown(
 st.markdown("""<header class="ps-brand"><div><h1>ProcessSentinel</h1><p>Early warning for industrial process faults</p></div><span class="ps-brand-status">Model evidence dashboard</span></header>""", unsafe_allow_html=True)
 
 catalog = _catalog()
-model_keys = list(catalog)
-top_controls = st.columns([2.6, 1.4])
-with top_controls[0]:
+workspace = st.segmented_control(
+    "Workspace",
+    ["Project overview", "Compare results", "Replay a process run"],
+    default="Project overview",
+    help="Start with the overview, compare whole-dataset results, or replay one recorded batch.",
+)
+if workspace == "Project overview":
+    _render_overview(catalog)
+else:
+    model_keys = list(catalog)
     selected_key = st.selectbox(
         "Detector",
         model_keys,
         format_func=lambda key: catalog[key].name,
-        help="Every completed model and benchmark result is listed here.",
+        help="The catalog labels original NoBOOM paper results separately from models and extensions built in ProcessSentinel.",
     )
-with top_controls[1]:
-    workspace = st.segmented_control("Workspace", ["Compare models", "Investigate a run"], default="Compare models")
-selected_model = catalog[selected_key]
-_render_model_identity(selected_model)
-_render_model_metrics(selected_model)
-st.caption(f"Metric basis: {selected_model.cohort_label}. Evidence: {selected_model.source}.")
-if workspace == "Investigate a run":
-    _render_replay(selected_model)
-else:
-    _render_comparison(catalog, selected_key)
+    selected_model = catalog[selected_key]
+    _render_model_identity(selected_model)
+    _render_model_metrics(selected_model)
+    st.caption(
+        f"Metric basis: {selected_model.cohort_label}. Evidence: {selected_model.source}."
+    )
+    if workspace == "Replay a process run":
+        _render_replay(selected_model)
+    else:
+        _render_comparison(catalog, selected_key)
