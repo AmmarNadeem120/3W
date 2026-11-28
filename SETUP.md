@@ -266,10 +266,12 @@ Start the local application from the repository root:
 streamlit run app.py
 ```
 
-Open `http://127.0.0.1:8501`. The default mode reconstructs the balanced
-NoBOOM winner from the official 28 nominal runs and replays all 63 official
-test runs. The secondary model-comparison mode loads the earlier committed
-checkpoints and exposes development runs only; its custom locked partition is
+Open `http://127.0.0.1:8501`. Use **Compare models** to review every completed
+model under its documented cohort. Use **Investigate a run** to select a
+friendly fault scenario, inspect ground truth against the model alarm, compare
+the score with its threshold, and review event and sensor evidence. Models from
+the development and NoBOOM benchmark cohorts are displayed separately because
+their metrics are not directly interchangeable. The custom locked partition is
 not offered by the interface.
 
 Freeze the controlled development comparison and final selection artifact:

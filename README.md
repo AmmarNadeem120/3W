@@ -190,13 +190,15 @@ counterfactual removal lowers applicable model scores by a median `65–98%`,
 supporting sensor residuals as useful diagnostic evidence without claiming they
 prove root cause. See the [`error-analysis report`](reports/error_analysis.md).
 
-The Streamlit replay application opens on the balanced benchmark winner and
-reconstructs its nominal-rank calibration from the 28 official training runs.
-It replays all 63 official NoBOOM test runs with the five benchmark metrics,
-raw/controlled alarms, chronological stepping, phase-aware sensor and score
-traces, sensor evidence, and event-delay tables. A secondary mode retains the
-older five-model development comparison and continues to exclude its custom
-locked partition.
+The Streamlit application now opens as a model evidence dashboard. One detector
+selector covers all 13 completed models, ensembles, rejected branches, and
+published references, while clearly separating the project development cohort
+from the official NoBOOM benchmark cohort. The comparison workspace defines
+metric direction and status; the run-investigation workspace replaces filenames
+with fault scenarios, states whether a fault is present and whether the alarm is
+active, normalizes every score to its alert threshold, and reports event outcomes
+and sensor evidence in plain language. Replayable models use their committed
+artifacts; report-only results are labeled rather than silently omitted.
 
 The earlier controlled comparison freezes alarm-controlled z-score as the operational
 selection and the TCN sequence predictor as the research leader. Complete-run

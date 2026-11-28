@@ -54,10 +54,12 @@ Explain why z-score won operationally while TCN remained the research leader.
 
 ## Application and Reproducibility
 
-- `app.py` and `replay.py`: cached artifacts, development-only run inventory,
-  controlled alarms, timeline, event table, and sensor evidence.
+- `app.py`, `dashboard.py`, and `replay.py`: complete model catalog, explicit
+  evaluation cohorts, cached artifacts, controlled alarms, scenario naming,
+  truth/alarm timelines, threshold-normalized scores, event outcomes, and
+  sensor evidence.
 - `scripts/setup_noboom_data.py`: archive checksum, source fingerprint, and
   split verification on a fresh clone.
-- `tests/`: 51 automated tests.
+- `tests/`: 82 automated tests.
 - `ATTRIBUTION.md`: generated, adapted, and debugged components plus external
   licenses.

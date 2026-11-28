@@ -94,10 +94,11 @@ the potentially ambiguous local web-deployment claim total exactly 73 points.
 - Validated sensor residual explanations across 31 events. First-alert top-three
   sensors contain the dominant fault sensor in 74-92% of detected events, and
   exact counterfactual removal drops applicable scores by median 65-98%.
-- Built and browser-tested a responsive Streamlit application whose default
-  mode replays the balanced winner across the official test runs; a secondary
-  mode retains every earlier development detector while excluding its custom
-  locked set.
+- Built and browser-tested a responsive Streamlit model evidence dashboard. A
+  single catalog exposes all 13 completed models and references, separates the
+  development and NoBOOM cohorts, and provides plain-language status, metrics,
+  fault/alarm timelines, threshold-normalized scores, event outcomes, and
+  sensor evidence while excluding the custom locked set.
 - Computed 300 complete-run bootstrap samples per model and froze the final
   operational selection before locked-test access. Z-score alone satisfies both
   FPR and recall-preservation gates; the TCN remains the research leader.

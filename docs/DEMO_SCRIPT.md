@@ -12,16 +12,20 @@ distillation runs and compares several anomaly detectors under that tradeoff.
 
 ## Application Walkthrough
 
-1. Open the default development run in `ProcessSentinel Run Replay`.
-2. Point out the shaded fault phases and the current-time cursor.
-3. Advance the timeline with `+30s` and show the process state, alarm state,
-   score-to-threshold ratio, and leading sensor updating.
-4. Toggle Raw and Controlled alarm views to show how persistence, hysteresis,
-   and cooldown consolidate noisy threshold crossings.
-5. Switch from Z-score to Sequence. Explain that the TCN detects more events,
-   but its false-positive rate prevents it from being the operational winner.
-6. Use Local window near an alarm and show the sensor evidence table.
-7. Show the event table, including first-detection delay and missed events.
+1. Open **Compare models** and show that development and NoBOOM results remain
+   in separate cohort tables.
+2. Select Sensor z-score and point out its operational-selection status and
+   directional metrics.
+3. Switch to **Investigate a run** and select a named fault scenario.
+4. Read the current verdict, then advance 30 seconds to show ground truth,
+   alarm state, threshold ratio, and leading sensor updating.
+5. Toggle Raw threshold and Operational alarm to show how persistence and
+   cooldown consolidate noisy crossings.
+6. Switch from Sensor z-score to Causal TCN. Explain that the TCN detects more
+   events, but its false-positive rate prevents it from being the operational
+   winner.
+7. Show the truth-versus-alarm lane, normalized score chart, sensor evidence,
+   and plain-language event outcomes.
 
 ## Result
 

@@ -1,0 +1,681 @@
+"""Presentation models and figures for the ProcessSentinel dashboard."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Mapping
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import Patch
+from matplotlib.ticker import FuncFormatter
+
+from process_sentinel.evaluation import contiguous_segments, event_detection_rows
+
+
+COLORS = {
+    "ink": "#17202A",
+    "muted": "#6B7280",
+    "line": "#D7DEE5",
+    "blue": "#2F6690",
+    "teal": "#23867B",
+    "red": "#C44536",
+    "amber": "#D99A2B",
+    "purple": "#7A5195",
+    "green": "#2F855A",
+    "surface": "#F7F9FA",
+}
+
+PHASE_NAMES = {
+    0: "Normal operation",
+    1: "Early fault",
+    2: "Active fault",
+    3: "Recovery",
+}
+
+PHASE_COLORS = {
+    0: "#D7DEE5",
+    1: COLORS["amber"],
+    2: COLORS["red"],
+    3: COLORS["purple"],
+}
+
+
+@dataclass(frozen=True)
+class ModelSummary:
+    """One model result shown in the application catalog."""
+
+    key: str
+    name: str
+    family: str
+    cohort: str
+    cohort_label: str
+    status: str
+    status_tone: str
+    description: str
+    metrics: dict[str, float | None]
+    source: str
+    replay_kind: str | None = None
+    replay_note: str | None = None
+
+    @property
+    def replay_available(self) -> bool:
+        return self.replay_kind is not None
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _number(value: Any) -> float | None:
+    if value is None:
+        return None
+    return float(value)
+
+
+def _metrics(values: Mapping[str, Any], validation_fpr: Any = None) -> dict:
+    """Normalize report-specific names into one dashboard metric contract."""
+    return {
+        "normalized_alarm": _number(values.get("normalized_alarm")),
+        "alarm_score_per_event": _number(values.get("alarm_score_per_event")),
+        "auprc": _number(values.get("average_precision")),
+        "precision": _number(values.get("point_precision")),
+        "recall": _number(values.get("point_recall")),
+        "f1": _number(values.get("point_f1")),
+        "event_recall": _number(values.get("event_recall")),
+        "early_detection": _number(values.get("early_detection_frequency")),
+        "late_detection": _number(values.get("late_detection_frequency")),
+        "alarm_burden": _number(
+            values.get(
+                "average_alarm_segments_per_detected_event",
+                values.get("average_alarm_frequency"),
+            )
+        ),
+        "false_positive_rate": _number(
+            validation_fpr
+            if validation_fpr is not None
+            else values.get("point_false_positive_rate")
+        ),
+        "median_delay": _number(values.get("median_detection_delay_steps")),
+    }
+
+
+def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
+    """Load every completed model result without loading model weights."""
+    reports = repo_root / "reports"
+    comparison = _read_json(reports / "controlled_comparison.json")
+    sequence = _read_json(reports / "sequence_predictors.json")
+    ensemble = _read_json(reports / "ensemble.json")
+    supervised = _read_json(reports / "supervised_verifier.json")
+    balanced = _read_json(reports / "noboom_balanced_refinement.json")
+    threshold = _read_json(reports / "noboom_threshold_reproduction.json")
+    alarm_control = _read_json(reports / "noboom_alarm_control.json")
+    benchmark_tcn = _read_json(reports / "noboom_tcn_challenger.json")
+
+    catalog: dict[str, ModelSummary] = {}
+
+    def add(summary: ModelSummary) -> None:
+        catalog[summary.key] = summary
+
+    add(
+        ModelSummary(
+            key="balanced_ensemble",
+            name="ProcessSentinel balanced ensemble",
+            family="Level shift + rate-of-change fusion",
+            cohort="benchmark",
+            cohort_label="NoBOOM official test cohort",
+            status="Benchmark comparison leader",
+            status_tone="success",
+            description=(
+                "Fuses a slow level-shift detector with a fast rate-of-change "
+                "detector, then stabilizes alerts with persistence and cooldown."
+            ),
+            metrics=_metrics(balanced["selected"]["metrics"]),
+            source="reports/noboom_balanced_refinement.json",
+            replay_kind="balanced",
+        )
+    )
+    add(
+        ModelSummary(
+            key="noboom_reference",
+            name="NoBOOM paper reference",
+            family="Best value reported across paper methods",
+            cohort="benchmark",
+            cohort_label="NoBOOM official test cohort",
+            status="Published reference only",
+            status_tone="neutral",
+            description=(
+                "The strongest value reported for each NoBOOM metric. This is a "
+                "reference row, not one downloadable model checkpoint."
+            ),
+            metrics=_metrics(balanced["best_published_reference"]),
+            source="NoBOOM paper table",
+            replay_note="The paper does not publish one model that combines these best values.",
+        )
+    )
+    add(
+        ModelSummary(
+            key="noboom_threshold",
+            name="NoBOOM threshold baseline",
+            family="Moving-mean deviation threshold",
+            cohort="benchmark",
+            cohort_label="NoBOOM official test cohort",
+            status="Reproduced paper baseline",
+            status_tone="info",
+            description=(
+                "Reimplementation of the public NoBOOM moving-mean detector and "
+                "Appendix F configuration search."
+            ),
+            metrics=_metrics(threshold["selected"]["metrics"]),
+            source="reports/noboom_threshold_reproduction.json",
+            replay_kind="noboom_threshold",
+        )
+    )
+    add(
+        ModelSummary(
+            key="noboom_alarm_control",
+            name="NoBOOM threshold with alarm control",
+            family="Moving-mean threshold + causal alarm policy",
+            cohort="benchmark",
+            cohort_label="NoBOOM official test cohort",
+            status="ProcessSentinel extension",
+            status_tone="info",
+            description=(
+                "Applies persistence, release, minimum-duration, and cooldown logic "
+                "to the reproduced NoBOOM threshold score."
+            ),
+            metrics=_metrics(alarm_control["selected"]["metrics"]),
+            source="reports/noboom_alarm_control.json",
+            replay_kind="noboom_alarm_control",
+        )
+    )
+    add(
+        ModelSummary(
+            key="noboom_tcn",
+            name="NoBOOM-protocol TCN challenger",
+            family="Causal temporal convolutional network",
+            cohort="benchmark",
+            cohort_label="NoBOOM official test cohort",
+            status="Rejected benchmark challenger",
+            status_tone="warning",
+            description=(
+                "A causal TCN retrained on the official nominal runs. Calibration "
+                "iterations improved training behavior but not benchmark detection."
+            ),
+            metrics=_metrics(benchmark_tcn["controlled"]["metrics"]),
+            source="reports/noboom_tcn_challenger.json",
+            replay_note="The benchmark TCN result is retained as a negative experiment.",
+        )
+    )
+
+    project_definitions = {
+        "zscore": (
+            "Sensor z-score",
+            "Statistical threshold baseline",
+            "Operational selection",
+            "success",
+            "Flags the largest absolute train-standardized sensor deviation.",
+            "zscore",
+        ),
+        "pca": (
+            "PCA reconstruction",
+            "Linear multivariate reconstruction",
+            "Baseline",
+            "neutral",
+            "Flags readings that cannot be reconstructed from dominant linear sensor relationships.",
+            "pca",
+        ),
+        "autoencoder": (
+            "Denoising autoencoder",
+            "Nonlinear reconstruction network",
+            "Research candidate",
+            "info",
+            "Learns to reconstruct clean nominal sensor states from corrupted inputs.",
+            "autoencoder",
+        ),
+        "transformer": (
+            "Causal Transformer",
+            "Past-window next-state prediction",
+            "Research candidate",
+            "info",
+            "Predicts the next sensor state from the previous 30 seconds and scores the residual.",
+            "transformer",
+        ),
+        "sequence": (
+            "Causal TCN predictor",
+            "Dilated temporal convolution",
+            "Research recall leader",
+            "info",
+            "Uses a 50-second causal context and multi-horizon prediction to detect temporal faults.",
+            "sequence",
+        ),
+    }
+    for key, definition in project_definitions.items():
+        entry = comparison["models"][key]
+        name, family, status, tone, description, replay_kind = definition
+        add(
+            ModelSummary(
+                key=key,
+                name=name,
+                family=family,
+                cohort="development",
+                cohort_label="Project development cohort",
+                status=status,
+                status_tone=tone,
+                description=description,
+                metrics=_metrics(entry["controlled"], entry.get("validation_fpr")),
+                source="reports/controlled_comparison.json",
+                replay_kind=replay_kind,
+            )
+        )
+
+    lstm = sequence["candidates"]["lstm_published"]
+    add(
+        ModelSummary(
+            key="lstm",
+            name="LSTM predictor",
+            family="Stacked recurrent sequence model",
+            cohort="development",
+            cohort_label="Project development cohort",
+            status="Architecture candidate",
+            status_tone="neutral",
+            description=(
+                "Published-style stacked LSTM that predicts three future sensor "
+                "states from a causal 50-second context."
+            ),
+            metrics=_metrics(
+                lstm["development"],
+                lstm["validation_normal"].get("point_false_positive_rate"),
+            ),
+            source="reports/sequence_predictors.json",
+            replay_note="Only the validation-selected TCN checkpoint was retained.",
+        )
+    )
+    add(
+        ModelSummary(
+            key="project_ensemble",
+            name="Autoencoder + z-score ensemble",
+            family="Calibration-tail score fusion",
+            cohort="development",
+            cohort_label="Project development cohort",
+            status="Rejected ensemble",
+            status_tone="warning",
+            description=(
+                "Averages nominal-tail evidence from the denoising autoencoder and "
+                "sensor z-score models. It did not clear the promotion gates."
+            ),
+            metrics=_metrics(ensemble["cross_validated"]),
+            source="reports/ensemble.json",
+            replay_kind="project_ensemble",
+        )
+    )
+    add(
+        ModelSummary(
+            key="supervised_verifier",
+            name="Supervised causal verifier",
+            family="Gradient-boosted causal feature model",
+            cohort="development",
+            cohort_label="Project development cohort",
+            status="Rejected verifier",
+            status_tone="warning",
+            description=(
+                "Uses current sensors, past-only changes, elapsed time, and base-model "
+                "scores. Cross-validation showed weak transfer across conditions."
+            ),
+            metrics=_metrics(supervised["cross_validated"]),
+            source="reports/supervised_verifier.json",
+            replay_note="The verifier is documented as a rejected cross-validation branch.",
+        )
+    )
+    return catalog
+
+
+def format_duration(seconds: int | float | None) -> str:
+    if seconds is None:
+        return "Not detected"
+    total = max(0, int(round(float(seconds))))
+    hours, remainder = divmod(total, 3600)
+    minutes, secs = divmod(remainder, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes}:{secs:02d}"
+
+
+def condition_label(operating_point: str) -> str:
+    match = re.search(r"(\d+)$", operating_point)
+    value = int(match.group(1)) if match else operating_point
+    return f"Test condition {value}"
+
+
+def scenario_options(run_map: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Return friendly, deterministic names for complete experimental runs."""
+    rows = []
+    fault_index = normal_index = 0
+    for path, run in sorted(run_map.items()):
+        events = len(contiguous_segments(np.asarray(run.labels) > 0))
+        if events:
+            fault_index += 1
+            kind = f"Fault scenario {fault_index:02d}"
+        else:
+            normal_index += 1
+            kind = f"Normal scenario {normal_index:02d}"
+        rows.append(
+            {
+                "path": path,
+                "label": (
+                    f"{kind} | {condition_label(run.operating_point)} | "
+                    f"{format_duration(len(run.labels) - 1)} | "
+                    f"{events} fault event{'s' if events != 1 else ''}"
+                ),
+                "event_count": events,
+                "condition": condition_label(run.operating_point),
+                "source_name": run.path.name,
+            }
+        )
+    return rows
+
+
+def friendly_sensor_name(name: str) -> str:
+    prefix_names = (
+        ("PDI", "Differential pressure"),
+        ("FYI", "Flow signal"),
+        ("FT", "Flow"),
+        ("LS", "Level"),
+        ("PY", "Pressure signal"),
+        ("T", "Temperature"),
+    )
+    for prefix, label in prefix_names:
+        if name.startswith(prefix):
+            return f"{label} ({name})"
+    return name
+
+
+def event_outcomes(labels: np.ndarray, alerts: np.ndarray) -> list[dict[str, Any]]:
+    """Describe event detection with language suitable for the dashboard."""
+    rows = []
+    for index, event in enumerate(event_detection_rows(labels, alerts), start=1):
+        phase = event["first_phase"]
+        if phase is None:
+            result = "Missed"
+        elif phase == 1:
+            result = "Caught early"
+        elif phase == 2:
+            result = "Caught during active fault"
+        else:
+            result = "Caught during recovery"
+        rows.append(
+            {
+                "Fault event": index,
+                "Starts at": format_duration(event["start"]),
+                "Duration": format_duration(event["duration"]),
+                "Model result": result,
+                "First alert delay": format_duration(event["delay"]),
+            }
+        )
+    return rows
+
+
+def summarize_run(labels: np.ndarray, alerts: np.ndarray) -> dict[str, int]:
+    truth = np.asarray(labels) > 0
+    predicted = np.asarray(alerts, dtype=bool)
+    outcomes = event_detection_rows(labels, predicted)
+    detected = sum(row["delay"] is not None for row in outcomes)
+    return {
+        "events": len(outcomes),
+        "detected": detected,
+        "missed": len(outcomes) - detected,
+        "false_alarm_segments": len(contiguous_segments(predicted & ~truth)),
+        "alarm_segments": len(contiguous_segments(predicted)),
+    }
+
+
+def current_verdict(
+    labels: np.ndarray,
+    alerts: np.ndarray,
+    cursor: int,
+    warmup_steps: int = 0,
+) -> dict[str, str]:
+    if cursor < warmup_steps:
+        return {
+            "title": "MODEL WARMUP",
+            "detail": f"The detector needs {warmup_steps - cursor} more seconds of context.",
+            "tone": "neutral",
+        }
+    phase = int(labels[cursor])
+    alert = bool(alerts[cursor])
+    if phase and alert:
+        return {
+            "title": "FAULT DETECTED",
+            "detail": f"{PHASE_NAMES[phase]} is present and the model alarm is active.",
+            "tone": "danger",
+        }
+    if phase and not alert:
+        return {
+            "title": "FAULT PRESENT - NO ALARM",
+            "detail": f"{PHASE_NAMES[phase]} is present, but the model has not flagged it.",
+            "tone": "danger",
+        }
+    if alert:
+        return {
+            "title": "FALSE ALARM",
+            "detail": "The model alarm is active during labeled normal operation.",
+            "tone": "warning",
+        }
+    return {
+        "title": "PROCESS NORMAL",
+        "detail": "The process is labeled normal and the model alarm is clear.",
+        "tone": "success",
+    }
+
+
+def _time_axis(value: float, _position: int) -> str:
+    return format_duration(value)
+
+
+def _style_axis(axis) -> None:
+    axis.set_facecolor("white")
+    axis.spines[["top", "right"]].set_visible(False)
+    axis.spines[["left", "bottom"]].set_color(COLORS["line"])
+    axis.tick_params(colors=COLORS["muted"], labelsize=8)
+    axis.grid(axis="x", color=COLORS["line"], linewidth=0.6, alpha=0.7)
+    axis.xaxis.set_major_formatter(FuncFormatter(_time_axis))
+
+
+def status_timeline_figure(
+    labels: np.ndarray,
+    alerts: np.ndarray,
+    cursor: int,
+    x_limits: tuple[int, int] | None = None,
+):
+    """Show ground truth and model alarms as two unambiguous lanes."""
+    labels = np.asarray(labels, dtype=np.int8)
+    alerts = np.asarray(alerts, dtype=bool)
+    fig, axis = plt.subplots(figsize=(11.5, 2.65))
+    _style_axis(axis)
+    for phase, color in PHASE_COLORS.items():
+        for start, end in contiguous_segments(labels == phase):
+            axis.broken_barh([(start, end - start)], (1.05, 0.62), color=color)
+    for start, end in contiguous_segments(alerts):
+        axis.broken_barh(
+            [(start, end - start)], (0.05, 0.62), color=COLORS["teal"]
+        )
+    axis.axvline(cursor, color=COLORS["ink"], linewidth=1.4, zorder=5)
+    axis.set_yticks([1.36, 0.36], ["Ground truth", "Model alarm"])
+    axis.set_ylim(-0.15, 1.85)
+    axis.set_xlabel("Elapsed time", color=COLORS["muted"], fontsize=9)
+    axis.set_title(
+        "Was a fault present, and did the model flag it?", loc="left", pad=42
+    )
+    axis.legend(
+        handles=[
+            Patch(color=PHASE_COLORS[0], label="Normal"),
+            Patch(color=PHASE_COLORS[1], label="Early fault"),
+            Patch(color=PHASE_COLORS[2], label="Active fault"),
+            Patch(color=PHASE_COLORS[3], label="Recovery"),
+            Patch(color=COLORS["teal"], label="Model alarm"),
+        ],
+        ncol=5,
+        frameon=False,
+        fontsize=8,
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.01),
+        borderaxespad=0.0,
+    )
+    if x_limits is not None:
+        axis.set_xlim(*x_limits)
+    else:
+        axis.set_xlim(0, max(len(labels) - 1, 1))
+    fig.tight_layout()
+    return fig
+
+
+def score_figure(
+    scores: np.ndarray,
+    threshold: float,
+    cursor: int,
+    x_limits: tuple[int, int] | None = None,
+):
+    """Plot a dimensionless score where one means the alert threshold."""
+    ratio = np.asarray(scores, dtype=float) / max(float(threshold), 1e-12)
+    seconds = np.arange(len(ratio))
+    display_cap = max(2.0, min(6.0, float(np.quantile(ratio, 0.995)) * 1.05))
+    shown = np.minimum(ratio, display_cap)
+    fig, axis = plt.subplots(figsize=(11.5, 3.15))
+    _style_axis(axis)
+    axis.plot(seconds, shown, color=COLORS["blue"], linewidth=1.1)
+    axis.fill_between(
+        seconds,
+        1.0,
+        shown,
+        where=shown >= 1.0,
+        color=COLORS["red"],
+        alpha=0.22,
+    )
+    axis.axhline(1.0, color=COLORS["red"], linestyle="--", linewidth=1.2)
+    axis.axvline(cursor, color=COLORS["ink"], linewidth=1.3)
+    axis.scatter(
+        [cursor],
+        [shown[cursor]],
+        color=COLORS["ink"],
+        edgecolor="white",
+        linewidth=0.8,
+        zorder=5,
+    )
+    axis.set_ylabel("Score / alert threshold", color=COLORS["muted"], fontsize=9)
+    axis.set_xlabel("Elapsed time", color=COLORS["muted"], fontsize=9)
+    axis.set_title("Did the anomaly score cross the alert threshold?", loc="left")
+    axis.text(
+        0.995,
+        0.95,
+        "Above 1.0 = threshold crossed",
+        transform=axis.transAxes,
+        ha="right",
+        va="top",
+        color=COLORS["red"],
+        fontsize=8,
+    )
+    axis.set_ylim(0, display_cap * 1.08)
+    if x_limits is not None:
+        axis.set_xlim(*x_limits)
+    else:
+        axis.set_xlim(0, max(len(ratio) - 1, 1))
+    fig.tight_layout()
+    return fig
+
+
+def sensor_figure(
+    features: np.ndarray,
+    contributions: np.ndarray,
+    feature_names: tuple[str, ...],
+    cursor: int,
+    x_limits: tuple[int, int] | None = None,
+    limit: int = 3,
+):
+    """Plot the sensor traces with the strongest evidence at the cursor."""
+    values = np.asarray(features, dtype=float)
+    evidence = np.asarray(contributions, dtype=float)
+    if evidence.shape[1] != len(feature_names):
+        raise ValueError("Contribution columns must align with feature names")
+    row = np.maximum(evidence[cursor], 0.0)
+    if np.any(row):
+        indexes = np.argsort(row)[::-1][:limit]
+    else:
+        left, right = x_limits or (0, len(evidence) - 1)
+        indexes = np.argsort(np.max(np.maximum(evidence[left : right + 1], 0), axis=0))[
+            ::-1
+        ][:limit]
+    median = np.median(values, axis=0)
+    lower, upper = np.quantile(values, [0.25, 0.75], axis=0)
+    scale = np.where(upper - lower > 1e-12, upper - lower, 1.0)
+    normalized = (values - median) / scale
+    seconds = np.arange(len(values))
+
+    fig, axis = plt.subplots(figsize=(11.5, 3.15))
+    _style_axis(axis)
+    for index in indexes:
+        axis.plot(
+            seconds,
+            normalized[:, int(index)],
+            linewidth=1.15,
+            label=friendly_sensor_name(feature_names[int(index)]),
+        )
+    axis.axvline(cursor, color=COLORS["ink"], linewidth=1.3)
+    axis.set_ylabel("Within-run deviation", color=COLORS["muted"], fontsize=9)
+    axis.set_xlabel("Elapsed time", color=COLORS["muted"], fontsize=9)
+    axis.set_title("Which sensor signals are driving the current score?", loc="left")
+    axis.legend(frameon=False, fontsize=8, ncol=3, loc="upper right")
+    if x_limits is not None:
+        axis.set_xlim(*x_limits)
+    else:
+        axis.set_xlim(0, max(len(values) - 1, 1))
+    fig.tight_layout()
+    return fig
+
+
+def comparison_figure(
+    catalog: Mapping[str, ModelSummary], cohort: str, selected_key: str
+):
+    models = [model for model in catalog.values() if model.cohort == cohort]
+    fig, axis = plt.subplots(figsize=(8.8, 4.8))
+    _style_axis(axis)
+    if cohort == "benchmark":
+        x_key, y_key = "alarm_burden", "normalized_alarm"
+        x_label = "Average alarm segments per detected event (lower is better)"
+        y_label = "Normalized ALARM (higher is better)"
+    else:
+        x_key, y_key = "alarm_burden", "event_recall"
+        x_label = "Average alarm segments per detected event (lower is better)"
+        y_label = "Fault-event recall (higher is better)"
+
+    for model in models:
+        x_value = model.metrics.get(x_key)
+        y_value = model.metrics.get(y_key)
+        if x_value is None or y_value is None:
+            continue
+        selected = model.key == selected_key
+        axis.scatter(
+            [x_value],
+            [y_value],
+            s=95 if selected else 48,
+            color=COLORS["red"] if selected else COLORS["blue"],
+            marker="*" if selected else "o",
+            zorder=3,
+        )
+        axis.annotate(
+            model.name,
+            (x_value, y_value),
+            xytext=(5, 5),
+            textcoords="offset points",
+            fontsize=7.5,
+            color=COLORS["ink"],
+        )
+    axis.xaxis.set_major_formatter(FuncFormatter(lambda value, _position: f"{value:g}"))
+    axis.margins(x=0.12, y=0.15)
+    axis.set_xlabel(x_label, color=COLORS["muted"], fontsize=9)
+    axis.set_ylabel(y_label, color=COLORS["muted"], fontsize=9)
+    axis.set_title("Detection coverage versus alarm burden", loc="left")
+    fig.tight_layout()
+    return fig

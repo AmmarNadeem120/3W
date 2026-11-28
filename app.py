@@ -1,4 +1,4 @@
-"""Interactive replay for the balanced NoBOOM winner and legacy model study."""
+"""ProcessSentinel model comparison and industrial fault replay dashboard."""
 
 from __future__ import annotations
 
@@ -10,6 +10,20 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from process_sentinel.dashboard import (
+    ModelSummary,
+    comparison_figure,
+    current_verdict,
+    event_outcomes,
+    format_duration,
+    friendly_sensor_name,
+    load_model_catalog,
+    scenario_options,
+    score_figure,
+    sensor_figure,
+    status_timeline_figure,
+    summarize_run,
+)
 from process_sentinel.data import (
     discover_experiment_files,
     load_run,
@@ -17,19 +31,20 @@ from process_sentinel.data import (
     partition_paths,
 )
 from process_sentinel.data.runs import split_name
-from process_sentinel.evaluation import AlarmPolicy, apply_alarm_policy
+from process_sentinel.evaluation import (
+    AlarmPolicy,
+    EmpiricalTailNormalizer,
+    apply_alarm_policy,
+    contiguous_segments,
+)
 from process_sentinel.experiments.score_calibration import load_completed_detectors
 from process_sentinel.models import (
+    MovingMeanDifferenceConfig,
+    MovingMeanDifferenceDetector,
     MultiScaleNoBoomDetector,
     parse_moving_mean_config,
 )
-from process_sentinel.replay import (
-    PHASE_NAMES,
-    active_segments,
-    normalized_sensor_traces,
-    replay_event_rows,
-    top_contributions,
-)
+from process_sentinel.replay import top_contributions
 
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -38,32 +53,31 @@ DATASET_ROOT = (
     / "data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water"
 )
 MANIFEST_PATH = REPO_ROOT / "configs/splits/bpw_v1.json"
-BALANCED_REPORT_PATH = REPO_ROOT / "reports/noboom_balanced_refinement.json"
-LEGACY_MODEL_PATHS = {
+MODEL_PATHS = {
     "zscore": "models/zscore_baseline.json",
     "pca": "models/pca_baseline.json",
     "autoencoder": "models/denoising_autoencoder.json",
     "transformer": "models/causal_transformer.pt",
     "sequence": "models/sequence_predictor.pt",
 }
-COLORS = {
-    "ink": "#17202A",
-    "blue": "#2F6690",
-    "teal": "#2A9D8F",
-    "red": "#C44536",
-    "amber": "#E9C46A",
-    "purple": "#7A5195",
-}
 
 
-@st.cache_resource(show_spinner="Loading the balanced NoBOOM detector...")
-def _balanced_resources():
-    report = json.loads(BALANCED_REPORT_PATH.read_text(encoding="utf-8"))
-    target_label = report["target_label"]
+def _read_json(relative: str) -> dict:
+    return json.loads((REPO_ROOT / relative).read_text(encoding="utf-8"))
+
+
+@st.cache_data(show_spinner=False)
+def _catalog() -> dict[str, ModelSummary]:
+    return load_model_catalog(REPO_ROOT)
+
+
+@st.cache_resource(show_spinner="Loading official NoBOOM runs...")
+def _benchmark_runs():
+    balanced = _read_json("reports/noboom_balanced_refinement.json")
+    target_label = balanced["target_label"]
     paths = discover_experiment_files(DATASET_ROOT)
     nominal_paths = [path for path in paths if split_name(path) == "train_normal"]
     test_paths = [path for path in paths if split_name(path) == "test"]
-
     nominal_runs = []
     schema = None
     for path in nominal_paths:
@@ -71,7 +85,38 @@ def _balanced_resources():
         schema = run.feature_names
         nominal_runs.append(run)
     test_runs = [load_run(path, target_label, schema) for path in test_paths]
+    run_map = {
+        run.path.relative_to(DATASET_ROOT).as_posix(): run for run in test_runs
+    }
+    return nominal_runs, run_map, schema
 
+
+@st.cache_resource(show_spinner="Loading project development runs...")
+def _project_runs():
+    manifest = load_split_manifest(MANIFEST_PATH)
+    target_label = manifest["target_label"]
+    paths = partition_paths(DATASET_ROOT, manifest, "development_test")
+    development_runs = [load_run(path, target_label) for path in paths]
+    schema = development_runs[0].feature_names
+    fit_runs = [
+        load_run(path, target_label, schema)
+        for path in partition_paths(DATASET_ROOT, manifest, "fit_normal")
+    ]
+    calibration_runs = [
+        load_run(path, target_label, schema)
+        for path in partition_paths(DATASET_ROOT, manifest, "calibration_normal")
+    ]
+    run_map = {
+        run.path.relative_to(DATASET_ROOT).as_posix(): run
+        for run in development_runs
+    }
+    return manifest, run_map, fit_runs, calibration_runs
+
+
+@st.cache_resource(show_spinner="Reconstructing the balanced ensemble...")
+def _balanced_resources():
+    nominal_runs, _, schema = _benchmark_runs()
+    report = _read_json("reports/noboom_balanced_refinement.json")
     ensemble = report["ensemble"]
     detector = MultiScaleNoBoomDetector(
         schema,
@@ -80,310 +125,440 @@ def _balanced_resources():
         fusion=ensemble["fusion"],
     ).fit([run.features for run in nominal_runs])
     policy = AlarmPolicy(**report["selected"]["policy"])
-    run_map = {
-        run.path.relative_to(DATASET_ROOT).as_posix(): run for run in test_runs
-    }
-    return detector, policy, run_map, report
+    return detector, float(ensemble["threshold"]), policy
 
 
-@st.cache_resource(show_spinner="Loading comparison model artifacts...")
-def _legacy_resources():
-    manifest = load_split_manifest(MANIFEST_PATH)
-    paths = partition_paths(DATASET_ROOT, manifest, "development_test")
-    runs = [load_run(path, manifest["target_label"]) for path in paths]
-    fit_runs = [
-        load_run(path, manifest["target_label"], runs[0].feature_names)
-        for path in partition_paths(DATASET_ROOT, manifest, "fit_normal")
-    ]
+@st.cache_resource(show_spinner="Loading the reproduced NoBOOM baseline...")
+def _noboom_resources():
+    report = _read_json("reports/noboom_threshold_reproduction.json")
+    config = MovingMeanDifferenceConfig(
+        **{
+            key: value
+            for key, value in report["selected"]["configuration"].items()
+            if key != "name"
+        }
+    )
+    detector = MovingMeanDifferenceDetector(config)
+    alarm_report = _read_json("reports/noboom_alarm_control.json")
+    policy = AlarmPolicy(**alarm_report["selected"]["policy"])
+    return detector, float(report["selected"]["threshold"]), policy
+
+
+@st.cache_resource(show_spinner="Loading trained project models...")
+def _project_resources():
+    manifest, _, fit_runs, calibration_runs = _project_runs()
     detectors = load_completed_detectors(
         REPO_ROOT,
-        {"models": LEGACY_MODEL_PATHS},
+        {"models": MODEL_PATHS},
         manifest,
         manifest["target_label"],
-        runs[0].feature_names,
+        fit_runs[0].feature_names,
         fit_runs,
     )
-    alarm = json.loads((REPO_ROOT / "reports/alarm_control.json").read_text())
+    alarm_report = _read_json("reports/alarm_control.json")
     policies = {
-        name: AlarmPolicy(**alarm["models"][name]["final_policy"])
-        for name in detectors
+        name: AlarmPolicy(**alarm_report["models"][name]["final_policy"])
+        for name in ("zscore", "pca", "autoencoder", "transformer", "sequence")
     }
-    run_map = {run.path.relative_to(DATASET_ROOT).as_posix(): run for run in runs}
-    return manifest, detectors, policies, run_map
-
-
-@st.cache_data(show_spinner="Scoring the benchmark run...")
-def _score_balanced_run(relative_path: str):
-    detector, policy, run_map, report = _balanced_resources()
-    run = run_map[relative_path]
-    threshold = float(report["ensemble"]["threshold"])
-    aligned_scores = detector.aligned_score(run.features)
-    contributions = detector.feature_scores(run.features)
-    raw_aligned = aligned_scores > threshold
-    controlled_aligned = apply_alarm_policy(aligned_scores, threshold, policy)
-    scores = np.pad(
-        aligned_scores, (detector.common_warmup, 0), constant_values=0.0
-    )
-    raw_alerts = np.pad(
-        raw_aligned, (detector.common_warmup, 0), constant_values=False
-    )
-    controlled_alerts = np.pad(
-        controlled_aligned,
-        (detector.common_warmup, 0),
-        constant_values=False,
-    )
-    return scores, contributions, raw_alerts, controlled_alerts
-
-
-@st.cache_data(show_spinner="Scoring the comparison run...")
-def _score_legacy_run(model_name: str, relative_path: str):
-    _, detectors, policies, run_map = _legacy_resources()
-    run = run_map[relative_path]
-    detector = detectors[model_name]["detector"]
-    threshold = float(detectors[model_name]["threshold"])
-    scores = detector.score(run.features)
-    contributions = detector.feature_scores(run.features)
-    raw_alerts = scores >= threshold
-    controlled_alerts = apply_alarm_policy(
-        scores, threshold, policies[model_name]
-    )
-    return scores, contributions, raw_alerts, controlled_alerts
-
-
-def _timeline_figure(
-    run,
-    model_name: str,
-    scores: np.ndarray,
-    contributions: np.ndarray,
-    alerts: np.ndarray,
-    cursor: int,
-    threshold: float,
-    sensor_names: tuple[str, ...],
-    viewport: str,
-):
-    seconds = np.arange(len(scores))
-    traces = normalized_sensor_traces(run.features)
-    name_to_index = {name: index for index, name in enumerate(run.feature_names)}
-    cursor_evidence = contributions[cursor]
-    if np.any(cursor_evidence > 0):
-        ranked = np.argsort(cursor_evidence)[::-1][:5]
-    else:
-        ranked = np.argsort(np.max(contributions, axis=0))[::-1][:5]
-    selected_names = [sensor_names[int(index)] for index in ranked]
-
-    fig, axes = plt.subplots(
-        2, 1, figsize=(13, 7), sharex=True, height_ratios=[1.35, 1.0]
-    )
-    phase_colors = {1: COLORS["amber"], 2: COLORS["red"], 3: COLORS["purple"]}
-    for phase, color in phase_colors.items():
-        for start, end in active_segments(run.labels == phase):
-            for axis in axes:
-                axis.axvspan(start, end, color=color, alpha=0.12, linewidth=0)
-    for start, end in active_segments(alerts):
-        for axis in axes:
-            axis.axvspan(start, end, color=COLORS["teal"], alpha=0.09, linewidth=0)
-    for name in selected_names:
-        axes[0].plot(
-            seconds, traces[:, name_to_index[name]], linewidth=1.0, label=name
+    ensemble = _read_json("reports/ensemble.json")
+    ensemble_members = tuple(ensemble["selected_members"])
+    normalizers = {
+        name: EmpiricalTailNormalizer().fit(
+            [detectors[name]["detector"].score(run.features) for run in calibration_runs]
         )
-    axes[0].set_title(
-        f"{run.operating_point} / {run.path.name}", loc="left", fontsize=12
+        for name in ensemble_members
+    }
+    return detectors, policies, ensemble, normalizers
+
+
+@st.cache_data(show_spinner="Scoring the selected benchmark scenario...")
+def _score_benchmark(model_key: str, relative_path: str) -> dict:
+    _, run_map, _ = _benchmark_runs()
+    run = run_map[relative_path]
+    if model_key == "balanced_ensemble":
+        detector, threshold, policy = _balanced_resources()
+        scores = detector.score(run.features)
+        contributions = detector.feature_scores(run.features)
+        raw_alerts = scores >= threshold
+        alerts = apply_alarm_policy(scores, threshold, policy)
+        warmup = detector.common_warmup
+        feature_names = detector.selected_feature_names
+    elif model_key in {"noboom_threshold", "noboom_alarm_control"}:
+        detector, threshold, policy = _noboom_resources()
+        aligned_scores = detector.score(run.features)
+        aligned_contributions = np.maximum(detector.feature_scores(run.features), 0.0)
+        warmup = detector.config.warmup_steps
+        scores = np.pad(aligned_scores, (warmup, 0), constant_values=0.0)
+        contributions = np.pad(
+            aligned_contributions,
+            ((warmup, 0), (0, 0)),
+            constant_values=0.0,
+        )
+        raw_alerts = scores >= threshold
+        if model_key == "noboom_alarm_control":
+            aligned_alerts = apply_alarm_policy(aligned_scores, threshold, policy)
+            alerts = np.pad(aligned_alerts, (warmup, 0), constant_values=False)
+        else:
+            alerts = raw_alerts
+        feature_names = run.feature_names
+    else:
+        raise KeyError(f"No benchmark replay for {model_key}")
+    return {
+        "run": run,
+        "scores": scores,
+        "contributions": contributions,
+        "raw_alerts": raw_alerts,
+        "alerts": alerts,
+        "threshold": threshold,
+        "warmup": warmup,
+        "feature_names": feature_names,
+    }
+
+
+@st.cache_data(show_spinner="Scoring the selected development scenario...")
+def _score_project(model_key: str, relative_path: str) -> dict:
+    _, run_map, _, _ = _project_runs()
+    run = run_map[relative_path]
+    detectors, policies, ensemble, normalizers = _project_resources()
+    if model_key == "project_ensemble":
+        members = tuple(ensemble["selected_members"])
+        score_rows = []
+        contribution_rows = []
+        feature_names = None
+        for member in members:
+            detector = detectors[member]["detector"]
+            member_names = detector.selected_feature_names
+            if feature_names is None:
+                feature_names = member_names
+            elif feature_names != member_names:
+                raise ValueError("Ensemble members use different sensor schemas")
+            score_rows.append(normalizers[member].transform(detector.score(run.features)))
+            evidence = np.maximum(detector.feature_scores(run.features), 0.0)
+            totals = np.sum(evidence, axis=1, keepdims=True)
+            contribution_rows.append(
+                np.divide(evidence, totals, out=np.zeros_like(evidence), where=totals > 0)
+            )
+        scores = np.mean(np.column_stack(score_rows), axis=1)
+        contributions = np.mean(np.stack(contribution_rows), axis=0)
+        threshold = float(ensemble["threshold"])
+        raw_alerts = scores >= threshold
+        alerts = raw_alerts
+        warmup = 0
+    else:
+        detector_key = "sequence" if model_key == "sequence" else model_key
+        values = detectors[detector_key]
+        detector = values["detector"]
+        scores = detector.score(run.features)
+        contributions = np.maximum(detector.feature_scores(run.features), 0.0)
+        threshold = float(values["threshold"])
+        raw_alerts = scores >= threshold
+        alerts = apply_alarm_policy(scores, threshold, policies[detector_key])
+        warmup = int(getattr(detector, "warmup_steps", 0))
+        feature_names = detector.selected_feature_names
+    return {
+        "run": run,
+        "scores": scores,
+        "contributions": contributions,
+        "raw_alerts": raw_alerts,
+        "alerts": alerts,
+        "threshold": threshold,
+        "warmup": warmup,
+        "feature_names": feature_names,
+    }
+
+
+def _format_percent(value: float | None) -> str:
+    return "N/A" if value is None else f"{100 * value:.1f}%"
+
+
+def _format_decimal(value: float | None, digits: int = 3) -> str:
+    return "N/A" if value is None else f"{value:.{digits}f}"
+
+
+def _render_model_metrics(model: ModelSummary) -> None:
+    metrics = model.metrics
+    if model.cohort == "benchmark":
+        values = [
+            ("Normalized ALARM", _format_decimal(metrics["normalized_alarm"]), "NoBOOM's combined event-detection and alarm-quality score. Higher is better."),
+            ("Fault events caught", _format_percent(metrics["event_recall"]), "Share of labeled fault events detected at least once. Higher is better."),
+            ("Alert precision", _format_percent(metrics["precision"]), "Share of alerted seconds truly within a fault. Higher is better."),
+            ("Alarm segments / event", _format_decimal(metrics["alarm_burden"], 2), "Separate alarm bursts per detected event. Lower is better."),
+            ("Caught in early phase", _format_percent(metrics["early_detection"]), "Share first flagged during the early-fault phase. Higher is better."),
+            ("Caught in recovery", _format_percent(metrics["late_detection"]), "Share first flagged only during recovery. Lower is better."),
+        ]
+    else:
+        values = [
+            ("AUPRC", _format_decimal(metrics["auprc"]), "Precision-recall quality across all score thresholds. Higher is better."),
+            ("Fault events caught", _format_percent(metrics["event_recall"]), "Share of labeled fault events detected at least once. Higher is better."),
+            ("Alert precision", _format_percent(metrics["precision"]), "Share of alerted seconds truly within a fault. Higher is better."),
+            ("Point F1", _format_decimal(metrics["f1"]), "Balance of per-second precision and recall. Higher is better."),
+            ("Alarm segments / event", _format_decimal(metrics["alarm_burden"], 2), "Separate alarm bursts per detected event. Lower is better."),
+            ("False-positive rate", _format_percent(metrics["false_positive_rate"]), "Share of normal seconds incorrectly flagged. Lower is better."),
+        ]
+    columns = [*st.columns(3), *st.columns(3)]
+    for column, (label, value, help_text) in zip(columns, values):
+        column.metric(label, value, help=help_text)
+
+
+def _status_badge(model: ModelSummary) -> str:
+    replay = "Replay available" if model.replay_available else "Result only"
+    return (
+        f'<span class="ps-badge ps-{model.status_tone}">{model.status}</span>'
+        f'<span class="ps-badge">{model.cohort_label}</span>'
+        f'<span class="ps-badge">{replay}</span>'
     )
-    axes[0].set_ylabel("Robust sensor scale")
-    axes[0].legend(ncol=5, fontsize=8, loc="upper right")
-    axes[0].grid(alpha=0.18)
-    axes[1].plot(seconds, scores / threshold, color=COLORS["blue"], linewidth=1.0)
-    axes[1].axhline(1.0, color=COLORS["red"], linestyle="--", linewidth=1.0)
-    axes[1].set_ylabel(f"{model_name} score / threshold")
-    axes[1].set_xlabel("Elapsed seconds")
-    axes[1].grid(alpha=0.18)
-    for axis in axes:
-        axis.axvline(cursor, color=COLORS["ink"], linewidth=1.1)
-    if viewport == "Local window":
-        axes[1].set_xlim(max(0, cursor - 300), min(len(scores) - 1, cursor + 300))
-    fig.patch.set_facecolor("white")
-    return fig
 
 
-st.set_page_config(
-    page_title="ProcessSentinel Replay",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
+def _render_model_identity(model: ModelSummary) -> None:
+    st.markdown(
+        f"""
+        <section class="ps-model-header">
+          <div><span class="ps-eyebrow">{model.family}</span><h2>{model.name}</h2><p>{model.description}</p></div>
+          <div class="ps-badges">{_status_badge(model)}</div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _comparison_rows(catalog: dict[str, ModelSummary], cohort: str) -> pd.DataFrame:
+    rows = []
+    for model in catalog.values():
+        if model.cohort != cohort:
+            continue
+        metrics = model.metrics
+        if cohort == "benchmark":
+            rows.append({
+                "Detector": model.name,
+                "Status": model.status,
+                "ALARM (higher)": _format_decimal(metrics["normalized_alarm"]),
+                "Events caught": _format_percent(metrics["event_recall"]),
+                "Precision": _format_percent(metrics["precision"]),
+                "Alarm segments/event (lower)": _format_decimal(metrics["alarm_burden"], 2),
+                "Early catches": _format_percent(metrics["early_detection"]),
+                "Late catches": _format_percent(metrics["late_detection"]),
+            })
+        else:
+            rows.append({
+                "Detector": model.name,
+                "Status": model.status,
+                "AUPRC": _format_decimal(metrics["auprc"]),
+                "Events caught": _format_percent(metrics["event_recall"]),
+                "Precision": _format_percent(metrics["precision"]),
+                "Point F1": _format_decimal(metrics["f1"]),
+                "Alarm segments/event (lower)": _format_decimal(metrics["alarm_burden"], 2),
+                "False-positive rate": _format_percent(metrics["false_positive_rate"]),
+                "Median delay": format_duration(metrics["median_delay"]),
+            })
+    return pd.DataFrame(rows)
+
+
+def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> None:
+    st.subheader("Model comparison")
+    st.info("Project models and NoBOOM benchmark models use different evaluation cohorts. Compare rows within a table, not across the two tables.")
+    project_tab, benchmark_tab = st.tabs(["Project development cohort", "NoBOOM benchmark cohort"])
+    for tab, cohort in ((project_tab, "development"), (benchmark_tab, "benchmark")):
+        with tab:
+            figure = comparison_figure(catalog, cohort, selected_key)
+            st.pyplot(figure, width="stretch")
+            plt.close(figure)
+            st.dataframe(_comparison_rows(catalog, cohort), hide_index=True, width="stretch", height=360)
+            selected = catalog[selected_key]
+            if selected.cohort != cohort:
+                st.caption(f"The selected detector belongs to the {selected.cohort_label.lower()}.")
+    with st.expander("Metric definitions and interpretation"):
+        st.markdown(
+            """
+            **Normalized ALARM:** NoBOOM's combined reward for detecting events early and coherently, with penalties for false, fragmented, early-overflow, and late-overflow alarms. Higher is better.
+
+            **AUPRC:** Precision-recall quality across all possible score thresholds. It is useful when faults are rare. Higher is better.
+
+            **Fault events caught:** Percentage of complete fault episodes detected at least once. Higher is better.
+
+            **Alarm segments per event:** How fragmented the warning behavior is. One continuous warning scores better than many separate bursts.
+
+            **False-positive rate:** Percentage of normal seconds incorrectly flagged. Lower is better.
+
+            **Median delay:** Typical time from fault onset to the first alarm. Lower is better.
+            """
+        )
+
+
+def _next_event_position(labels: np.ndarray, cursor: int, direction: int) -> int:
+    starts = [start for start, _ in contiguous_segments(np.asarray(labels) > 0)]
+    if not starts:
+        return cursor
+    if direction > 0:
+        return next((value for value in starts if value > cursor), starts[-1])
+    return next((value for value in reversed(starts) if value < cursor), starts[0])
+
+
+def _render_replay(model: ModelSummary) -> None:
+    st.subheader("Run investigation")
+    if not model.replay_available:
+        st.warning(f"Interactive replay is not available for this result. {model.replay_note or 'No retained checkpoint is available.'}")
+        st.caption(f"Evidence source: {model.source}")
+        return
+    if model.cohort == "benchmark":
+        _, run_map, _ = _benchmark_runs()
+    else:
+        _, run_map, _, _ = _project_runs()
+    scenarios = scenario_options(run_map)
+    labels_by_path = {item["path"]: item["label"] for item in scenarios}
+    controls = st.columns([2.6, 1.0])
+    with controls[0]:
+        relative_path = st.selectbox(
+            "Scenario",
+            [item["path"] for item in scenarios],
+            format_func=labels_by_path.get,
+            help="One scenario is one complete experimental batch. Test condition identifies the process recipe and starting setup.",
+        )
+    with controls[1]:
+        alarm_view = st.segmented_control(
+            "Alarm signal",
+            ["Operational alarm", "Raw threshold"],
+            default="Operational alarm",
+            help="Operational alarm includes persistence and cooldown. Raw threshold shows every score crossing.",
+        )
+    result = _score_benchmark(model.key, relative_path) if model.cohort == "benchmark" else _score_project(model.key, relative_path)
+    run = result["run"]
+    alerts = result["alerts"] if alarm_view == "Operational alarm" else result["raw_alerts"]
+    active_key = f"{model.key}|{relative_path}|{alarm_view}"
+    if st.session_state.get("active_replay") != active_key:
+        events = contiguous_segments(run.labels > 0)
+        st.session_state.replay_cursor = max(0, events[0][0] - 60) if events else 0
+        st.session_state.active_replay = active_key
+
+    navigation = st.columns([1, 1, 1, 1, 3])
+    with navigation[0]:
+        if st.button("Back 30 s", icon=":material/replay_30:", width="stretch"):
+            st.session_state.replay_cursor = max(0, st.session_state.replay_cursor - 30)
+    with navigation[1]:
+        if st.button("Forward 30 s", icon=":material/forward_30:", width="stretch"):
+            st.session_state.replay_cursor = min(len(run.labels) - 1, st.session_state.replay_cursor + 30)
+    with navigation[2]:
+        if st.button("Previous fault", icon=":material/skip_previous:", width="stretch"):
+            st.session_state.replay_cursor = _next_event_position(run.labels, st.session_state.replay_cursor, -1)
+    with navigation[3]:
+        if st.button("Next fault", icon=":material/skip_next:", width="stretch"):
+            st.session_state.replay_cursor = _next_event_position(run.labels, st.session_state.replay_cursor, 1)
+    with navigation[4]:
+        window_mode = st.segmented_control("Timeline range", ["Around current time", "Full scenario"], default="Around current time", label_visibility="collapsed")
+    cursor = int(st.slider("Replay position (seconds)", 0, len(run.labels) - 1, key="replay_cursor", help="One observation is recorded each second."))
+    x_limits = (max(0, cursor - 300), min(len(run.labels) - 1, cursor + 300)) if window_mode == "Around current time" else None
+
+    verdict = current_verdict(run.labels, alerts, cursor, result["warmup"])
+    st.markdown(
+        f"""
+        <section class="ps-verdict ps-verdict-{verdict['tone']}">
+          <div><span>Current verdict at {format_duration(cursor)}</span><strong>{verdict['title']}</strong></div>
+          <p>{verdict['detail']}</p>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+    evidence = top_contributions(result["contributions"], result["feature_names"], cursor, limit=5)
+    phase = int(run.labels[cursor])
+    ratio = result["scores"][cursor] / max(result["threshold"], 1e-12)
+    summary_columns = st.columns(4)
+    summary_columns[0].metric("Ground truth now", {0: "Normal", 1: "Early fault", 2: "Active fault", 3: "Recovery"}[phase])
+    summary_columns[1].metric("Model alarm now", "ACTIVE" if alerts[cursor] else "Clear")
+    summary_columns[2].metric("Score vs threshold", f"{ratio:.2f}x", "Threshold crossed" if ratio >= 1 else "Below threshold", delta_color="inverse" if ratio >= 1 else "normal")
+    summary_columns[3].metric("Leading sensor evidence", "Warmup" if cursor < result["warmup"] else friendly_sensor_name(evidence[0]["sensor"]))
+
+    run_summary = summarize_run(run.labels, alerts)
+    run_columns = st.columns(4)
+    run_columns[0].metric("Fault events in scenario", run_summary["events"])
+    run_columns[1].metric("Events detected", run_summary["detected"])
+    run_columns[2].metric("Events missed", run_summary["missed"])
+    run_columns[3].metric("False-alarm segments", run_summary["false_alarm_segments"])
+
+    timeline = status_timeline_figure(run.labels, alerts, cursor, x_limits)
+    st.pyplot(timeline, width="stretch")
+    plt.close(timeline)
+    score_plot = score_figure(result["scores"], result["threshold"], cursor, x_limits)
+    st.pyplot(score_plot, width="stretch")
+    plt.close(score_plot)
+
+    detail_columns = st.columns([1.35, 1.0])
+    with detail_columns[0]:
+        selected_features = run.features[
+            :,
+            [run.feature_names.index(name) for name in result["feature_names"]],
+        ]
+        sensor_plot = sensor_figure(
+            selected_features,
+            result["contributions"],
+            result["feature_names"],
+            cursor,
+            x_limits,
+        )
+        st.pyplot(sensor_plot, width="stretch")
+        plt.close(sensor_plot)
+    with detail_columns[1]:
+        st.markdown("#### Sensor evidence at the cursor")
+        evidence_table = pd.DataFrame([{"Sensor": friendly_sensor_name(row["sensor"]), "Evidence": f"{row['contribution']:.3f}", "Share": f"{100 * row['share']:.1f}%"} for row in evidence])
+        st.dataframe(evidence_table, hide_index=True, width="stretch")
+        st.caption("Sensor evidence identifies signals contributing to the score; it does not prove physical root cause.")
+
+    st.markdown("#### Fault-event outcomes")
+    outcomes = event_outcomes(run.labels, alerts)
+    if outcomes:
+        st.dataframe(pd.DataFrame(outcomes), hide_index=True, width="stretch")
+    else:
+        st.success("This is a normal scenario with no labeled hard-fault event.")
+    with st.expander("Technical scenario details"):
+        st.markdown(
+            f"""
+            - **Test condition:** `{run.operating_point}` identifies the recipe and starting process setup used for this batch.
+            - **Source file:** `{run.path.name}`
+            - **Observations:** `{len(run.labels):,}` at one-second intervals
+            - **Model threshold:** `{result['threshold']:.6g}`
+            - **Warmup:** `{result['warmup']}` seconds
+            - **Evidence source:** `{model.source}`
+            """
+        )
+
+
+st.set_page_config(page_title="ProcessSentinel", page_icon=":material/monitor_heart:", layout="wide", initial_sidebar_state="collapsed")
 st.markdown(
     """
     <style>
-    .block-container {padding-top: 1.2rem; padding-bottom: 2rem;}
-    h1 {font-size: 1.65rem !important; letter-spacing: 0 !important;}
-    h2, h3 {letter-spacing: 0 !important;}
-    [data-testid="stMetric"] {border-left: 3px solid #2F6690; padding-left: 0.75rem;}
-    [data-testid="stMetricValue"] {font-size: 1.35rem; line-height: 1.25;}
-    [data-testid="stMetricValue"] > div {white-space: normal; overflow-wrap: anywhere;}
-    [data-testid="stSidebar"] {border-right: 1px solid #D9DEE3;}
+      .block-container {max-width:1480px; padding-top:1rem; padding-bottom:3rem;}
+      h1,h2,h3,h4 {letter-spacing:0 !important; color:#17202A;} h1{font-size:1.65rem !important;} h2{font-size:1.25rem !important;} h3{font-size:1.05rem !important;}
+      [data-testid="stHeader"] {background:rgba(255,255,255,.92);}
+      [data-testid="stToolbar"] {visibility:hidden;}
+      [data-testid="stMetric"] {border-left:3px solid #2F6690; padding:.3rem .7rem; min-height:84px;}
+      [data-testid="stMetricLabel"] {font-size:.75rem; color:#667085;} [data-testid="stMetricValue"] {font-size:1.3rem; line-height:1.2;} [data-testid="stMetricValue"]>div {white-space:normal; overflow-wrap:anywhere;}
+      [data-testid="stDataFrame"] {border:1px solid #D7DEE5; border-radius:6px; overflow:hidden;} button{border-radius:6px !important;}
+      .ps-brand{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:.1rem 0 .8rem;border-bottom:1px solid #D7DEE5;margin-bottom:.8rem}.ps-brand h1{margin:0;font-size:1.7rem}.ps-brand p{margin:.2rem 0 0;color:#667085;font-size:.88rem}.ps-brand-status{font-size:.75rem;color:#2F855A;font-weight:700;text-transform:uppercase}
+      .ps-model-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1.2rem;padding:.9rem 0;border-top:1px solid #E5E9ED;border-bottom:1px solid #E5E9ED;margin:.2rem 0 1rem}.ps-model-header h2{margin:.12rem 0 .22rem}.ps-model-header p{margin:0;color:#56606C;max-width:800px;font-size:.88rem}.ps-eyebrow{font-size:.7rem;color:#667085;text-transform:uppercase;font-weight:700}.ps-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem}.ps-badge{display:inline-flex;align-items:center;min-height:26px;padding:0 .55rem;border:1px solid #CFD6DD;border-radius:5px;color:#4B5563;background:#F7F9FA;font-size:.7rem;font-weight:600}.ps-success{color:#246B45;background:#EAF6EF;border-color:#A8D5B9}.ps-info{color:#24587A;background:#EAF2F8;border-color:#AFC9DD}.ps-warning{color:#8A5A10;background:#FFF6E5;border-color:#E8C77B}
+      .ps-verdict{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border:1px solid #CFD6DD;border-left-width:5px;border-radius:6px;margin:.8rem 0;background:#F7F9FA}.ps-verdict span{display:block;color:#667085;font-size:.7rem;text-transform:uppercase;font-weight:700}.ps-verdict strong{display:block;margin-top:.1rem;font-size:1rem}.ps-verdict p{margin:0;color:#4B5563;font-size:.85rem;text-align:right}.ps-verdict-success{border-left-color:#2F855A;background:#F0F8F3}.ps-verdict-warning{border-left-color:#D99A2B;background:#FFF8EB}.ps-verdict-danger{border-left-color:#C44536;background:#FFF1EF}.ps-verdict-neutral{border-left-color:#6B7280}
+      div[data-testid="stTabs"] button{font-size:.82rem}
+      @media(max-width:800px){.block-container{padding-left:.75rem;padding-right:.75rem}.ps-brand,.ps-model-header,.ps-verdict{align-items:flex-start;flex-direction:column}.ps-badges{justify-content:flex-start}.ps-verdict p{text-align:left}}
     </style>
     """,
     unsafe_allow_html=True,
 )
+st.markdown("""<header class="ps-brand"><div><h1>ProcessSentinel</h1><p>Early warning for industrial process faults</p></div><span class="ps-brand-status">Model evidence dashboard</span></header>""", unsafe_allow_html=True)
 
-with st.sidebar:
-    st.subheader("Replay Controls")
-    study = st.radio(
-        "Study", ["NoBOOM winner", "Model comparison"], horizontal=True
+catalog = _catalog()
+model_keys = list(catalog)
+top_controls = st.columns([2.6, 1.4])
+with top_controls[0]:
+    selected_key = st.selectbox(
+        "Detector",
+        model_keys,
+        format_func=lambda key: catalog[key].name,
+        help="Every completed model and benchmark result is listed here.",
     )
-    if study == "NoBOOM winner":
-        detector, policy, run_map, balanced_report = _balanced_resources()
-        manifest = None
-        detectors = None
-        model_name = "Balanced ensemble"
-        threshold = float(balanced_report["ensemble"]["threshold"])
-        warmup_steps = detector.common_warmup
-    else:
-        manifest, detectors, policies, run_map = _legacy_resources()
-        detector = None
-        balanced_report = None
-        warmup_steps = 0
-
-    run_paths = sorted(run_map)
-    operating_points = sorted({run_map[path].operating_point for path in run_paths})
-    operating_point = st.selectbox("Operating point", operating_points)
-    matching = [
-        path for path in run_paths if run_map[path].operating_point == operating_point
-    ]
-    relative_path = st.selectbox(
-        "Process run", matching, format_func=lambda value: Path(value).name
-    )
-    if study == "Model comparison":
-        model_name = st.selectbox(
-            "Detector",
-            list(detectors),
-            format_func=lambda value: value.replace("_", " ").title(),
-        )
-    alarm_view = st.radio("Alarm view", ["Controlled", "Raw"], horizontal=True)
-    viewport = st.radio("Timeline", ["Full run", "Local window"], horizontal=True)
-
-run = run_map[relative_path]
-if study == "NoBOOM winner":
-    scores, contributions, raw_alerts, controlled_alerts = _score_balanced_run(
-        relative_path
-    )
+with top_controls[1]:
+    workspace = st.segmented_control("Workspace", ["Compare models", "Investigate a run"], default="Compare models")
+selected_model = catalog[selected_key]
+_render_model_identity(selected_model)
+_render_model_metrics(selected_model)
+st.caption(f"Metric basis: {selected_model.cohort_label}. Evidence: {selected_model.source}.")
+if workspace == "Investigate a run":
+    _render_replay(selected_model)
 else:
-    scores, contributions, raw_alerts, controlled_alerts = _score_legacy_run(
-        model_name, relative_path
-    )
-    threshold = float(detectors[model_name]["threshold"])
-    detector = detectors[model_name]["detector"]
-alerts = controlled_alerts if alarm_view == "Controlled" else raw_alerts
-
-active_key = f"{study}|{relative_path}|{model_name}"
-if "cursor" not in st.session_state or st.session_state.get("active_run") != active_key:
-    st.session_state.cursor = 0
-    st.session_state.active_run = active_key
-
-with st.sidebar:
-    st.subheader("Replay Position")
-    navigation = st.columns(2)
-    with navigation[0]:
-        if st.button("Back 30s", width="stretch"):
-            st.session_state.cursor = max(0, st.session_state.cursor - 30)
-    with navigation[1]:
-        if st.button("Forward 30s", width="stretch"):
-            st.session_state.cursor = min(
-                len(scores) - 1, st.session_state.cursor + 30
-            )
-    cursor = st.slider(
-        "Elapsed second",
-        min_value=0,
-        max_value=len(scores) - 1,
-        key="cursor",
-    )
-
-if study == "NoBOOM winner":
-    st.title("ProcessSentinel NoBOOM Replay")
-    benchmark = balanced_report["selected"]["metrics"]
-    references = balanced_report["best_published_reference"]
-    benchmark_columns = st.columns(5)
-    benchmark_columns[0].metric(
-        "ALARM",
-        f"{benchmark['normalized_alarm']:.3f}",
-        f"{benchmark['normalized_alarm'] - references['normalized_alarm']:+.3f} vs reported",
-    )
-    benchmark_columns[1].metric(
-        "Event recall",
-        f"{benchmark['event_recall']:.3f}",
-        f"{benchmark['event_recall'] - references['event_recall']:+.3f} vs reported",
-    )
-    benchmark_columns[2].metric(
-        "AAF",
-        f"{benchmark['average_alarm_segments_per_detected_event']:.3f}",
-        f"{benchmark['average_alarm_segments_per_detected_event'] - references['average_alarm_frequency']:+.3f} vs reported",
-        delta_color="inverse",
-    )
-    benchmark_columns[3].metric(
-        "EDF",
-        f"{benchmark['early_detection_frequency']:.3f}",
-        f"{benchmark['early_detection_frequency'] - references['early_detection_frequency']:+.3f} vs reported",
-    )
-    benchmark_columns[4].metric(
-        "LDF",
-        f"{benchmark['late_detection_frequency']:.3f}",
-        f"{benchmark['late_detection_frequency'] - references['late_detection_frequency']:+.3f} vs reported",
-        delta_color="inverse",
-    )
-else:
-    st.title("ProcessSentinel Model Study")
-
-cursor = int(st.session_state.cursor)
-top = top_contributions(
-    contributions, detector.selected_feature_names, cursor, limit=5
-)
-phase = int(run.labels[cursor])
-in_warmup = cursor < warmup_steps
-metric_columns = st.columns(4)
-metric_columns[0].metric("Process state", PHASE_NAMES[phase])
-metric_columns[1].metric(
-    "Alarm",
-    "Warmup" if in_warmup else ("ACTIVE" if alerts[cursor] else "Clear"),
-)
-metric_columns[2].metric("Score / threshold", f"{scores[cursor] / threshold:.2f}")
-metric_columns[3].metric(
-    "Leading sensor", "Warmup" if in_warmup else top[0]["sensor"]
-)
-
-figure = _timeline_figure(
-    run,
-    model_name,
-    scores,
-    contributions,
-    alerts,
-    cursor,
-    threshold,
-    detector.selected_feature_names,
-    viewport,
-)
-st.pyplot(figure, width="stretch")
-plt.close(figure)
-
-detail_columns = st.columns([1.05, 1.4])
-with detail_columns[0]:
-    st.subheader("Sensor Evidence")
-    table = pd.DataFrame(top)
-    table["share"] = table["share"].map(lambda value: f"{100 * value:.1f}%")
-    st.dataframe(table, hide_index=True, width="stretch")
-with detail_columns[1]:
-    st.subheader("Fault Events")
-    events = replay_event_rows(run.labels, raw_alerts, controlled_alerts)
-    if events:
-        st.dataframe(pd.DataFrame(events), hide_index=True, width="stretch")
-    else:
-        st.caption("No labeled hard-fault event in this run.")
-
-if study == "NoBOOM winner":
-    st.caption(
-        "Five frozen-seed mean (zero sample SD) | Official NoBOOM data roles | "
-        "63 test runs | 77 hard-fault events | reported-value comparison"
-    )
-else:
-    st.caption(
-        f"Development partition only | {manifest['source_fingerprint_sha256'][:12]} | "
-        "locked test unavailable"
-    )
+    _render_comparison(catalog, selected_key)
