@@ -9,6 +9,7 @@ from pathlib import Path
 
 from process_sentinel.experiments.unified_noboom import (
     run_unified_noboom_evaluation,
+    run_unified_sequence_extension,
 )
 
 
@@ -19,8 +20,18 @@ def main() -> None:
         type=Path,
         default=Path("configs/unified_noboom_evaluation.yaml"),
     )
+    parser.add_argument(
+        "--sequence-only",
+        action="store_true",
+        help="Train LSTM/TCN additions and merge them into the existing report.",
+    )
     args = parser.parse_args()
-    result = run_unified_noboom_evaluation(args.config)
+    runner = (
+        run_unified_sequence_extension
+        if args.sequence_only
+        else run_unified_noboom_evaluation
+    )
+    result = runner(args.config)
     print(
         json.dumps(
             {

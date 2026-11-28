@@ -19,13 +19,17 @@ from process_sentinel.evaluation import positive_fraction_grid, search_alarm_thr
 from process_sentinel.models import (
     AutoencoderArchitecture,
     AutoencoderDetector,
+    MultiHorizonSequenceDetector,
     PCAReconstructionDetector,
     SensorZScoreDetector,
+    SequenceArchitecture,
+    SequenceTrainingSettings,
     TemporalArchitecture,
     TemporalTrainingSettings,
     TemporalTransformerDetector,
     TrainingSettings,
     train_denoising_autoencoder,
+    train_sequence_model,
     train_temporal_transformer,
 )
 
@@ -33,7 +37,7 @@ from .noboom_balanced import _validated_seeds
 from .noboom_threshold import _event_count, _load_source_runs, _metric_subset
 
 
-RESULT_SCHEMA = "process_sentinel_unified_noboom_evaluation/v1"
+RESULT_SCHEMA = "process_sentinel_unified_noboom_evaluation/v2"
 
 
 def _sha256(path: Path) -> str:
@@ -333,6 +337,86 @@ def _run_transformer(
     }
 
 
+def _run_sequence_predictor(
+    key: str,
+    model_config: dict[str, Any],
+    train_arrays: list[np.ndarray],
+    validation_arrays: list[np.ndarray],
+    feature_names: tuple[str, ...],
+    test_runs,
+    config: dict[str, Any],
+    seeds: list[int],
+    artifact_path: Path,
+) -> dict[str, Any]:
+    architecture_values = dict(model_config["architecture"])
+    for tuple_key in ("hidden_dims", "filters", "dilations"):
+        architecture_values[tuple_key] = tuple(
+            architecture_values.get(tuple_key, ())
+        )
+    architecture = SequenceArchitecture(**architecture_values)
+    seed_runs = []
+    for index, seed in enumerate(seeds):
+        print(
+            f"[unified] {model_config['name']} seed {index + 1}/{len(seeds)}: {seed}",
+            flush=True,
+        )
+        settings = SequenceTrainingSettings(
+            seed=seed, **dict(model_config["training"])
+        )
+        started = time.perf_counter()
+        trained = train_sequence_model(
+            train_arrays,
+            validation_arrays,
+            feature_names,
+            architecture,
+            settings,
+        )
+        detector = MultiHorizonSequenceDetector(
+            trained
+        ).fit_residual_distribution(validation_arrays)
+        training_seconds = time.perf_counter() - started
+        _, _, labels, scores = _score_test(
+            detector, test_runs, warmup_steps=detector.warmup_steps
+        )
+        threshold = _threshold_result(labels, scores, config)
+        seed_runs.append(
+            _seed_record(seed, threshold, _training_summary(trained, training_seconds))
+        )
+        print(
+            f"[unified] {model_config['name']} result: "
+            f"ALARM={threshold.metrics['normalized_alarm']:.4f}, "
+            f"recall={threshold.metrics['event_recall']:.4f}",
+            flush=True,
+        )
+        if index == 0:
+            checkpoint = {
+                "schema": "process_sentinel_sequence_predictor_model/v1",
+                "configuration": f"unified_noboom_{key}",
+                "target_label": config["target_label"],
+                "threshold": threshold.threshold,
+                "unified_protocol_seed": seed,
+                "metadata": detector.metadata(),
+                "state_dict": detector.state_dict_cpu(),
+            }
+            artifact_path.parent.mkdir(parents=True, exist_ok=True)
+            torch.save(checkpoint, artifact_path)
+        del detector, trained
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    return {
+        "key": key,
+        "name": model_config["name"],
+        "origin": "ProcessSentinel",
+        "result_basis": "independently measured five-seed mean",
+        "stochastic_training": True,
+        "architecture": asdict(architecture),
+        "seed_runs": seed_runs,
+        "metric_summary": _summarize_seed_runs(seed_runs),
+        "replay_seed": seeds[0],
+    }
+
+
 def _final_model_result(source: dict[str, Any]) -> dict[str, Any]:
     seed_runs = [
         {
@@ -344,7 +428,7 @@ def _final_model_result(source: dict[str, Any]) -> dict[str, Any]:
     ]
     return {
         "key": "balanced_ensemble",
-        "name": "Final dual-scale detector",
+        "name": "Dual-scale detector (balanced)",
         "origin": "ProcessSentinel",
         "result_basis": "independently measured five-seed mean",
         "stochastic_training": False,
@@ -356,6 +440,35 @@ def _final_model_result(source: dict[str, Any]) -> dict[str, Any]:
         },
         "seed_runs": seed_runs,
         "metric_summary": source["metric_summary"],
+    }
+
+
+def _alarm_max_model_result(
+    source: dict[str, Any], seeds: list[int]
+) -> dict[str, Any]:
+    selected = source["selected"]
+    seed_runs = [
+        {
+            "seed": seed,
+            "threshold": float(selected["threshold"]),
+            "metrics": selected["controlled_metrics"],
+        }
+        for seed in seeds
+    ]
+    return {
+        "key": "dual_scale_alarm_max",
+        "name": "Dual-scale detector (ALARM-max)",
+        "origin": "ProcessSentinel",
+        "result_basis": "deterministic five-run mean",
+        "stochastic_training": False,
+        "architecture": {
+            "level_detector": selected["level_detector"],
+            "difference_detector": selected["difference_detector"],
+            "fusion": selected["fusion"],
+            "alarm_policy": selected["policy"],
+        },
+        "seed_runs": seed_runs,
+        "metric_summary": _summarize_seed_runs(seed_runs),
     }
 
 
@@ -509,10 +622,41 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
         seeds,
         outputs["transformer_model"],
     )
+    print("[unified] Training five stacked LSTM seeds...", flush=True)
+    lstm = _run_sequence_predictor(
+        "lstm",
+        model_config["lstm"],
+        train_arrays,
+        validation_arrays,
+        feature_names,
+        test_runs,
+        config,
+        seeds,
+        outputs["lstm_model"],
+    )
+    print("[unified] Training five causal TCN seeds...", flush=True)
+    tcn = _run_sequence_predictor(
+        "tcn",
+        model_config["tcn"],
+        train_arrays,
+        validation_arrays,
+        feature_names,
+        test_runs,
+        config,
+        seeds,
+        outputs["tcn_model"],
+    )
 
     final_source_path = (repo_root / config["final_model_source"]).resolve()
     final_source = json.loads(final_source_path.read_text(encoding="utf-8"))
     final_model = _final_model_result(final_source)
+    alarm_max_source_path = (
+        repo_root / config["alarm_max_model_source"]
+    ).resolve()
+    alarm_max_source = json.loads(
+        alarm_max_source_path.read_text(encoding="utf-8")
+    )
+    alarm_max_model = _alarm_max_model_result(alarm_max_source, seeds)
     result = {
         "schema": RESULT_SCHEMA,
         "config": config_path.relative_to(repo_root).as_posix(),
@@ -530,16 +674,23 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
             "seed_count": len(seeds),
         },
         "models": {
+            "dual_scale_alarm_max": alarm_max_model,
             "balanced_ensemble": final_model,
             "zscore": zscore,
             "pca": pca,
             "autoencoder": autoencoder,
             "transformer": transformer,
+            "lstm": lstm,
+            "tcn": tcn,
         },
         "published_methods": _published_results(config["published_methods"]),
         "sources": {
             "final_model": final_source_path.relative_to(repo_root).as_posix(),
             "final_model_sha256": _sha256(final_source_path),
+            "alarm_max_model": alarm_max_source_path.relative_to(
+                repo_root
+            ).as_posix(),
+            "alarm_max_model_sha256": _sha256(alarm_max_source_path),
         },
         "environment": {
             "python": platform.python_version(),
@@ -557,3 +708,92 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
     )
     print("[unified] Unified report complete.", flush=True)
     return result
+
+
+def run_unified_sequence_extension(config_path: Path) -> dict[str, Any]:
+    """Add official-protocol LSTM/TCN results without retraining other models."""
+    config_path = config_path.resolve()
+    repo_root = config_path.parent.parent
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    seeds = _validated_seeds(config)
+    dataset_root = (repo_root / config["dataset_root"]).resolve()
+    target_label = config["target_label"]
+    nominal_runs, feature_names = _load_source_runs(
+        dataset_root, target_label, "train_normal"
+    )
+    test_runs, test_features = _load_source_runs(
+        dataset_root, target_label, "test"
+    )
+    if feature_names != test_features:
+        raise ValueError("NoBOOM training and test schemas differ")
+    _validate_dataset(config, nominal_runs, test_runs, feature_names)
+    train_arrays, validation_arrays = _chronological_split(
+        nominal_runs, float(config["validation"]["train_fraction"])
+    )
+    outputs = {
+        key: (repo_root / value).resolve()
+        for key, value in config["outputs"].items()
+    }
+    existing = json.loads(outputs["metrics"].read_text(encoding="utf-8"))
+    model_config = config["models"]
+    lstm = _run_sequence_predictor(
+        "lstm",
+        model_config["lstm"],
+        train_arrays,
+        validation_arrays,
+        feature_names,
+        test_runs,
+        config,
+        seeds,
+        outputs["lstm_model"],
+    )
+    tcn = _run_sequence_predictor(
+        "tcn",
+        model_config["tcn"],
+        train_arrays,
+        validation_arrays,
+        feature_names,
+        test_runs,
+        config,
+        seeds,
+        outputs["tcn_model"],
+    )
+    alarm_max_source_path = (
+        repo_root / config["alarm_max_model_source"]
+    ).resolve()
+    alarm_max_source = json.loads(
+        alarm_max_source_path.read_text(encoding="utf-8")
+    )
+    alarm_max_model = _alarm_max_model_result(alarm_max_source, seeds)
+    existing_models = existing["models"]
+    existing_models["balanced_ensemble"]["name"] = (
+        "Dual-scale detector (balanced)"
+    )
+    existing["schema"] = RESULT_SCHEMA
+    existing["config_sha256"] = _sha256(config_path)
+    existing["models"] = {
+        "dual_scale_alarm_max": alarm_max_model,
+        "balanced_ensemble": existing_models["balanced_ensemble"],
+        "zscore": existing_models["zscore"],
+        "pca": existing_models["pca"],
+        "autoencoder": existing_models["autoencoder"],
+        "transformer": existing_models["transformer"],
+        "lstm": lstm,
+        "tcn": tcn,
+    }
+    existing["sources"]["alarm_max_model"] = (
+        alarm_max_source_path.relative_to(repo_root).as_posix()
+    )
+    existing["sources"]["alarm_max_model_sha256"] = _sha256(
+        alarm_max_source_path
+    )
+    outputs["metrics"].write_text(
+        json.dumps(existing, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    outputs["report"].write_text(
+        _render_report(existing), encoding="utf-8", newline="\n"
+    )
+    print("[unified] Sequence extension complete.", flush=True)
+    return existing

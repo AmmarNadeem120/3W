@@ -54,8 +54,16 @@ PAPER_MODEL_KEYS = (
     "paper_lstm_ae",
     "paper_lstm_p",
 )
-COURSE_MODEL_KEYS = ("zscore", "pca", "autoencoder", "transformer")
-FOCAL_MODEL_KEYS = ("balanced_ensemble", *COURSE_MODEL_KEYS, *PAPER_MODEL_KEYS)
+COURSE_MODEL_KEYS = (
+    "zscore",
+    "pca",
+    "autoencoder",
+    "transformer",
+    "lstm",
+    "tcn",
+)
+DUAL_SCALE_MODEL_KEYS = ("dual_scale_alarm_max", "balanced_ensemble")
+FOCAL_MODEL_KEYS = (*DUAL_SCALE_MODEL_KEYS, *COURSE_MODEL_KEYS, *PAPER_MODEL_KEYS)
 
 
 @dataclass(frozen=True)
@@ -296,11 +304,18 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
     unified_path = reports / "unified_noboom_evaluation.json"
     unified = _read_json(unified_path) if unified_path.exists() else None
     project_definitions = {
+        "dual_scale_alarm_max": (
+            "Dual-scale detector (ALARM-max)",
+            "50-second level branch + 10-second rate branch, max fusion",
+            "Our primary-metric winner. It combines sustained level changes and "
+            "fast rate changes, then selects the alarm policy that maximizes ALARM.",
+            "dual_scale_alarm_max",
+        ),
         "balanced_ensemble": (
-            "Final dual-scale detector",
+            "Dual-scale detector (balanced)",
             "50-second level shift + 5-second rate-of-change detection",
-            "Runs a slow sustained-change branch and a fast rate-of-change branch, "
-            "then fuses their evidence into one causal alarm.",
+            "The early-warning profile of our flagship architecture. It trades some "
+            "ALARM for earlier detection and fewer alarm fragments.",
             "balanced",
         ),
         "zscore": (
@@ -330,9 +345,23 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
             "scores the prediction residual.",
             "transformer",
         ),
+        "lstm": (
+            "Stacked LSTM predictor",
+            "Two recurrent layers, 50-second context, three-step forecast",
+            "Processes the sensor history sequentially through 30-unit and 20-unit "
+            "LSTM layers, then predicts the next three sensor states.",
+            "lstm",
+        ),
+        "tcn": (
+            "Dilated causal TCN predictor",
+            "Five causal convolution layers with increasing dilation",
+            "Processes only past readings through dilations 1, 2, 4, 8, and 16, "
+            "then predicts the next three sensor states.",
+            "tcn",
+        ),
     }
     for key, (name, family, description, replay_kind) in project_definitions.items():
-        model = unified["models"][key] if unified is not None else None
+        model = unified["models"].get(key) if unified is not None else None
         add(
             ModelSummary(
                 key=key,
@@ -341,11 +370,23 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
                 cohort="benchmark",
                 cohort_label="Unified NoBOOM 28-train / 63-test protocol",
                 status=(
-                    "Our measured five-seed mean"
+                    (
+                        "Our ALARM-max flagship profile"
+                        if key == "dual_scale_alarm_max"
+                        else (
+                            "Our balanced flagship profile"
+                            if key == "balanced_ensemble"
+                            else "Our measured five-seed mean"
+                        )
+                    )
                     if model is not None
                     else "Unified benchmark running"
                 ),
-                status_tone="success" if key == "balanced_ensemble" else "info",
+                status_tone=(
+                    "success"
+                    if key == "dual_scale_alarm_max"
+                    else "info"
+                ),
                 description=description,
                 metrics=(
                     _metrics(_seed_mean_metrics(model))
@@ -745,16 +786,65 @@ def comparison_figure(
 ):
     keys = model_keys or tuple(catalog)
     models = [catalog[key] for key in keys if catalog[key].cohort == cohort]
+    if cohort == "benchmark":
+        models = [
+            model
+            for model in models
+            if model.metrics.get("normalized_alarm") is not None
+        ]
+        models.sort(key=lambda model: model.metrics["normalized_alarm"])
+        fig, axis = plt.subplots(figsize=(9.2, 6.2))
+        _style_axis(axis)
+        colors = [
+            COLORS["red"]
+            if model.key == selected_key
+            else (
+                COLORS["green"]
+                if model.origin == "ProcessSentinel"
+                else COLORS["blue"]
+            )
+            for model in models
+        ]
+        values = [model.metrics["normalized_alarm"] for model in models]
+        positions = np.arange(len(models))
+        axis.barh(positions, values, color=colors, height=0.66)
+        axis.set_yticks(positions, [model.name for model in models])
+        for position, value in zip(positions, values):
+            axis.text(
+                value + 0.004,
+                position,
+                f"{value:.3f}",
+                va="center",
+                fontsize=8,
+                color=COLORS["ink"],
+            )
+        paper_best = max(
+            model.metrics["normalized_alarm"]
+            for model in models
+            if model.origin == "NoBOOM paper"
+        )
+        axis.axvline(
+            paper_best,
+            color=COLORS["amber"],
+            linestyle="--",
+            linewidth=1.3,
+            label=f"NoBOOM paper best ({paper_best:.3f})",
+        )
+        axis.set_xlabel("Normalized ALARM (higher is better)")
+        axis.xaxis.set_major_formatter(
+            FuncFormatter(lambda value, _position: f"{value:.2f}")
+        )
+        axis.set_title("Which model performs best on the shared benchmark?", loc="left")
+        axis.legend(frameon=False, fontsize=8, loc="lower right")
+        axis.set_xlim(0.0, max(values) * 1.18)
+        fig.tight_layout()
+        return fig
+
     fig, axis = plt.subplots(figsize=(8.8, 4.8))
     _style_axis(axis)
-    if cohort == "benchmark":
-        x_key, y_key = "alarm_burden", "normalized_alarm"
-        x_label = "Average alarm segments per detected event (lower is better)"
-        y_label = "Normalized ALARM (higher is better)"
-    else:
-        x_key, y_key = "alarm_burden", "event_recall"
-        x_label = "Average alarm segments per detected event (lower is better)"
-        y_label = "Fault-event recall (higher is better)"
+    x_key, y_key = "alarm_burden", "event_recall"
+    x_label = "Average alarm segments per detected event (lower is better)"
+    y_label = "Fault-event recall (higher is better)"
 
     for model in models:
         x_value = model.metrics.get(x_key)

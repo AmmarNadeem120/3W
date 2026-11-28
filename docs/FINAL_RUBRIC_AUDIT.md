@@ -2,7 +2,7 @@
 
 ## Audit Result
 
-The streamlined ten-model application does not remove any rubric evidence.
+The streamlined thirteen-result application does not remove any rubric evidence.
 Model training, controlled comparisons, ablations, error analysis, artifacts,
 and the locked test remain committed independently of what is shown in the
 grading interface.
@@ -74,8 +74,8 @@ The checked non-video items total 16 raw points and therefore reach the 15-point
 cap: unified goal, meaningful real-world research problem, documented
 problem-to-evaluation progression, justified design decisions, objective-linked
 metrics, no unrelated ML components, and a modular codebase. The focused app
-now exposes only the five NoBOOM paper baselines, four course comparison models,
-and the final dual-scale detector; rejected branches remain reproducible
+now exposes the five NoBOOM paper baselines, six course comparison architectures,
+and two profiles of the dual-scale flagship; rejected branches remain reproducible
 evidence rather than primary UI clutter.
 
 ## Remaining Risks

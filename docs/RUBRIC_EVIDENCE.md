@@ -96,9 +96,10 @@ the potentially ambiguous local web-deployment claim total 81 points.
   exact counterfactual removal drops applicable scores by median 65-98%.
 - Built and browser-tested a responsive Streamlit model evidence dashboard. A
   professor-facing overview attributes NoBOOM, distinguishes its five original
-  paper models from four course comparison models plus the final dual-scale
-  detector, and explains the recorded-data replay. The primary comparison uses
-  one official 28-train / 63-test cohort for all ten rows and clearly labels
+  paper models from six course comparison architectures plus two profiles of
+  the dual-scale flagship, and explains the recorded-data replay. The primary
+  comparison uses one official 28-train / 63-test cohort for all thirteen rows
+  and clearly labels
   measured versus paper-reported five-seed means. The replay workspace provides
   plain-language status, metrics, threshold distance, fault/alarm
   timelines, event outcomes, and sensor evidence while excluding the custom
@@ -111,9 +112,10 @@ the potentially ambiguous local web-deployment claim total 81 points.
   1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 88 passing automated tests.
+- Added 89 passing automated tests.
 - Added one unified NoBOOM evaluation artifact for z-score, PCA, DAE,
-  Transformer, and the final dual-scale detector. Every model uses the same
+  Transformer, stacked LSTM, causal TCN, and the dual-scale detector. Every
+  model uses the same
   official 28 nominal training runs, 63 labeled test runs, hard-fault target,
   five frozen seeds, and five NoBOOM metrics; per-seed rows, means, and sample
   standard deviations are retained in

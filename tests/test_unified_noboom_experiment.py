@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import yaml
 
 from process_sentinel.experiments.unified_noboom import (
     _chronological_split,
@@ -78,6 +79,23 @@ def test_published_results_are_not_presented_as_local_seed_runs() -> None:
     assert "seed_runs" not in rows["threshold"]
 
 
+def test_lstm_and_tcn_configs_are_distinct_temporal_architectures() -> None:
+    config = yaml.safe_load(
+        (REPO_ROOT / "configs/unified_noboom_evaluation.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    lstm = config["models"]["lstm"]["architecture"]
+    tcn = config["models"]["tcn"]["architecture"]
+
+    assert lstm["family"] == "lstm"
+    assert lstm["hidden_dims"] == [30, 20]
+    assert tcn["family"] == "tcn"
+    assert tcn["dilations"] == [1, 2, 4, 8, 16]
+    assert lstm["context_length"] == tcn["context_length"] == 50
+    assert lstm["prediction_horizon"] == tcn["prediction_horizon"] == 3
+
+
 def test_committed_report_keeps_every_model_on_the_official_protocol() -> None:
     report = json.loads(
         (REPO_ROOT / "reports/unified_noboom_evaluation.json").read_text(
@@ -95,11 +113,14 @@ def test_committed_report_keeps_every_model_on_the_official_protocol() -> None:
     }
     assert report["protocol"]["seeds"] == SEEDS
     assert set(report["models"]) == {
+        "dual_scale_alarm_max",
         "balanced_ensemble",
         "zscore",
         "pca",
         "autoencoder",
         "transformer",
+        "lstm",
+        "tcn",
     }
     assert set(report["published_methods"]) == {
         "threshold",

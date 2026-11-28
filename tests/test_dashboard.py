@@ -10,6 +10,7 @@ import numpy as np
 
 from process_sentinel.dashboard import (
     COURSE_MODEL_KEYS,
+    DUAL_SCALE_MODEL_KEYS,
     FOCAL_MODEL_KEYS,
     PAPER_MODEL_KEYS,
     current_verdict,
@@ -29,6 +30,7 @@ def test_catalog_includes_every_completed_model_family() -> None:
     catalog = load_model_catalog(REPO_ROOT)
 
     assert set(catalog) == {
+        "dual_scale_alarm_max",
         "balanced_ensemble",
         "paper_threshold",
         "paper_kmeans",
@@ -42,6 +44,7 @@ def test_catalog_includes_every_completed_model_family() -> None:
         "pca",
         "autoencoder",
         "transformer",
+        "tcn",
         "sequence",
         "lstm",
         "project_ensemble",
@@ -57,10 +60,23 @@ def test_catalog_includes_every_completed_model_family() -> None:
     assert catalog["paper_kmeans"].origin == "NoBOOM paper"
     assert catalog["paper_kmeans"].metrics["alarm_burden"] == 1.2
     assert len(PAPER_MODEL_KEYS) == 5
-    assert COURSE_MODEL_KEYS == ("zscore", "pca", "autoencoder", "transformer")
-    assert len(FOCAL_MODEL_KEYS) == 10
+    assert COURSE_MODEL_KEYS == (
+        "zscore",
+        "pca",
+        "autoencoder",
+        "transformer",
+        "lstm",
+        "tcn",
+    )
+    assert DUAL_SCALE_MODEL_KEYS == (
+        "dual_scale_alarm_max",
+        "balanced_ensemble",
+    )
+    assert len(FOCAL_MODEL_KEYS) == 13
     assert all(catalog[key].cohort == "benchmark" for key in FOCAL_MODEL_KEYS)
-    assert catalog["balanced_ensemble"].name == "Final dual-scale detector"
+    assert catalog["dual_scale_alarm_max"].name == (
+        "Dual-scale detector (ALARM-max)"
+    )
 
 
 def test_scenario_options_replace_filenames_with_domain_labels() -> None:

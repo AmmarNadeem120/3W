@@ -14,8 +14,9 @@ tradeoff on the same official benchmark?
 ## Project Status
 
 **Unified NoBOOM comparison and supporting locked study complete.** The primary
-dashboard comparison evaluates the four course models and final dual-scale
-detector with NoBOOM's official 28/63 data roles and five-run reporting form.
+dashboard comparison evaluates six comparison architectures and two profiles
+of the dual-scale flagship with NoBOOM's official 28/63 data roles and
+five-run reporting form.
 The earlier project-specific split remains supporting evidence for held-out
 testing and is not mixed into the benchmark table.
 
@@ -40,16 +41,17 @@ The downloaded archive and extracted CSV files remain outside Git. The checksum-
 
 ## Model Families
 
-1. Rolling statistical baseline such as z-score or EWMA.
+1. Sensor z-score statistical baseline.
 2. PCA reconstruction using squared prediction error (the Q statistic).
 3. Denoising autoencoder trained on normal operating windows.
-4. Lightweight temporal convolutional network or Transformer.
-5. An ensemble only if validation evidence shows a material improvement.
+4. Causal Transformer one-step predictor.
+5. Stacked LSTM three-step predictor.
+6. Dilated causal TCN three-step predictor.
+7. Dual-scale statistical detector combining level and rate-of-change evidence.
 
-The four core families are intentional: statistical thresholding, linear
-multivariate representation, nonlinear representation learning, and temporal
-sequence learning. Additional models are out of scope unless one answers a
-specific failure revealed by these experiments.
+These families cover statistical thresholding, linear and nonlinear
+representation learning, recurrent sequence modeling, causal convolution,
+self-attention, and measured score fusion.
 
 ## Evaluation
 
@@ -71,28 +73,32 @@ sensor explanations, and exact NoBOOM ALARM scoring.
 
 `reports/unified_noboom_evaluation.json` is the dashboard's single comparison
 source. It contains per-seed rows, means, and sample standard deviations for
-ProcessSentinel z-score, PCA, denoising-autoencoder, causal-Transformer, and
-dual-scale models. The five NoBOOM rows are the five-seed means reported in
+ProcessSentinel z-score, PCA, denoising-autoencoder, causal-Transformer,
+stacked-LSTM, dilated-TCN, and dual-scale models. The five NoBOOM rows are the five-seed means reported in
 Appendix F, Table 7 because the paper does not publish its seed values or
 per-seed rows.
 
 | Model | Result source | ALARM mean | ALARM SD | Event recall | AAF | EDF | LDF |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Final dual-scale detector | Measured | 0.2278 | 0.0000 | 0.2468 | 1.11 | 0.2632 | 0.1579 |
+| Dual-scale detector (ALARM-max) | Measured | 0.3136 | 0.0000 | 0.3636 | 1.29 | 0.0714 | 0.1786 |
+| Dual-scale detector (balanced) | Measured | 0.2278 | 0.0000 | 0.2468 | 1.11 | 0.2632 | 0.1579 |
 | Sensor z-score | Measured | 0.0818 | 0.0000 | 0.0779 | 6.83 | 0.0000 | 0.5000 |
 | PCA reconstruction | Measured | 0.0823 | 0.0000 | 0.0779 | 6.33 | 0.0000 | 0.5000 |
 | Denoising autoencoder | Measured | 0.0975 | 0.0075 | 0.1065 | 6.34 | 0.0400 | 0.4171 |
 | Causal Transformer | Measured | 0.0659 | 0.0052 | 0.0675 | 1.63 | 0.0000 | 0.3867 |
+| Stacked LSTM predictor | Measured | 0.0922 | 0.0000 | 0.0909 | 4.09 | 0.0000 | 0.4286 |
+| Dilated causal TCN predictor | Measured | 0.0949 | 0.0053 | 0.0935 | 1.60 | 0.0250 | 0.4179 |
 | NoBOOM threshold | Paper-reported | 0.1500 | N/A | 0.1800 | 2.36 | 0.0700 | 0.3600 |
 | NoBOOM k-means | Paper-reported | 0.1300 | N/A | 0.1300 | 1.20 | 0.0000 | 0.4000 |
 | NoBOOM EIF | Paper-reported | 0.0300 | N/A | 0.0400 | 10.61 | 0.2200 | 0.2600 |
 | NoBOOM LSTM-AE | Paper-reported | 0.1300 | N/A | 0.1300 | 2.04 | 0.1000 | 0.3000 |
 | NoBOOM LSTM-P | Paper-reported | 0.1000 | N/A | 0.1300 | 3.44 | 0.1800 | 0.3500 |
 
-The final dual-scale detector is the only ProcessSentinel architecture that
-exceeds the paper's best normalized ALARM (`0.2278` versus `0.1500`). The four
-course models remain useful controlled comparisons, but their unified results
-do not support calling them competitive with the strongest NoBOOM baselines.
+The dual-scale detector is the only ProcessSentinel architecture that exceeds
+the paper's best normalized ALARM. Its ALARM-max profile reaches `0.3136`
+versus `0.1500`; its balanced profile reaches `0.2278` while improving the best
+reported AAF, EDF, and LDF values. The six standalone comparison architectures
+remain useful evidence but are not benchmark winners.
 
 A separate experiment uses NoBOOM's official 28 nominal training files, 63
 test files, 77 hard-fault events, and five metric definitions. It checks all
@@ -226,13 +232,14 @@ prove root cause. See the [`error-analysis report`](reports/error_analysis.md).
 The Streamlit application now opens with a professor-facing project overview:
 what ProcessSentinel does, who created the NoBOOM benchmark, the five models
 evaluated in that paper, the models and extensions built here, and a direct
-reported-value comparison. Its focused catalog contains ten results: the five
-original NoBOOM paper baselines, our four course comparison models (z-score,
-PCA, denoising autoencoder, and causal Transformer), and our final dual-scale
-benchmark detector. Intermediate and rejected experiments remain in the
+reported-value comparison. Its focused catalog contains thirteen results: the five
+original NoBOOM paper baselines, our six comparison architectures (z-score,
+PCA, denoising autoencoder, causal Transformer, stacked LSTM, and dilated
+causal TCN), plus ALARM-max and balanced profiles of our dual-scale flagship.
+Intermediate and rejected experiments remain in the
 repository but do not clutter the grading interface. **Compare results** uses
-one official 28-train / 63-test table for our four course models, the final
-dual-scale detector, and the five NoBOOM paper methods. It distinguishes our
+one official 28-train / 63-test table for all eight ProcessSentinel results and
+the five NoBOOM paper methods. It distinguishes our
 measured five-seed means from the paper-reported five-seed means rather than
 mixing custom-development metrics into the benchmark. **Replay a process run** replaces filenames
 with fault scenarios, states whether a fault is present and whether the alarm is

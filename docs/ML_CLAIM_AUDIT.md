@@ -16,15 +16,17 @@ The ML cap therefore does not depend on that interpretation.
 
 - Git history contains one author identity across all project commits.
 - The Streamlit application was opened in a live desktop and mobile browser.
-  Its project overview, focused ten-model catalog, unified official-protocol
-  comparison, and chronological replay all load. The final dual-scale, DAE,
-  and Transformer official-protocol artifacts were replayed without browser
-  errors; model switching and replay stepping work.
-- Z-score, PCA, DAE, Transformer, and the final dual-scale detector were all
-  evaluated on the same official 28-train / 63-test hard-fault task under five
+  Its project overview, focused thirteen-result catalog, unified official-protocol
+  comparison, and chronological replay all load. The dual-scale, DAE,
+  Transformer, stacked-LSTM, and causal-TCN official-protocol artifacts were
+  replayed without browser errors; model switching and replay stepping work.
+- Z-score, PCA, DAE, Transformer, stacked LSTM, causal TCN, and both profiles
+  of the dual-scale detector were all evaluated on the same official 28-train /
+  63-test hard-fault task under five
   frozen seeds. The measured mean ALARM values are 0.0818, 0.0823, 0.0975,
-  0.0659, and 0.2278, respectively. The paper's five rows remain explicitly
-  labeled as paper-reported means because their per-seed rows are unavailable.
+  0.0659, 0.0922, 0.0949, 0.3136, and 0.2278, respectively. The paper's five
+  rows remain explicitly labeled as paper-reported means because their per-seed
+  rows are unavailable.
 - The balanced detector was reconstructed from 28 raw nominal runs and
   evaluated on all 63 raw test runs under five frozen random seeds. All five
   output hashes, selected policies, and metric rows match: ALARM 0.2278010230,

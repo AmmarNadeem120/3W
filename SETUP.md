@@ -268,10 +268,12 @@ streamlit run app.py
 
 Open `http://127.0.0.1:8501`. Begin with **Project overview** for the project
 question, NoBOOM attribution, original paper baselines, work completed here,
-and reported-value comparison. Use **Compare results** to review all ten models
+and reported-value comparison. Use **Compare results** to review all thirteen results
 on the same official 28-train / 63-test task. ProcessSentinel rows show measured
 five-seed means and sample SD; NoBOOM rows show the paper-reported five-seed
-means because per-seed values were not published. Use **Replay a process run** to select a friendly fault
+means because per-seed values were not published. The selector includes our
+stacked LSTM, dilated causal TCN, and both dual-scale flagship profiles. Use
+**Replay a process run** to select a friendly fault
 scenario, inspect ground truth against the model alarm, see how far the anomaly
 score is above or below its threshold, and review event and sensor evidence.
 The earlier custom development/locked metrics are retained in reports but are

@@ -81,8 +81,57 @@ models:
       gradient_clip_norm: 1.0
       device: auto
       mixed_precision: true
+  lstm:
+    name: Stacked LSTM predictor
+    architecture:
+      family: lstm
+      context_length: 50
+      prediction_horizon: 3
+      hidden_dims: [30, 20]
+      dropout: 0.0
+      residual_prediction: false
+    training:
+      batch_size: 512
+      max_epochs: 20
+      learning_rate: 0.001
+      weight_decay: 0.0001
+      training_stride: 5
+      validation_stride: 5
+      early_stopping_patience: 5
+      early_stopping_min_delta: 0.00001
+      scheduler_patience: 2
+      scheduler_factor: 0.5
+      gradient_clip_norm: 1.0
+      device: auto
+      mixed_precision: true
+  tcn:
+    name: Dilated causal TCN predictor
+    architecture:
+      family: tcn
+      context_length: 50
+      prediction_horizon: 3
+      filters: [32, 32, 32, 32, 32]
+      kernel_size: 3
+      dilations: [1, 2, 4, 8, 16]
+      dropout: 0.0
+      residual_prediction: false
+    training:
+      batch_size: 512
+      max_epochs: 20
+      learning_rate: 0.001
+      weight_decay: 0.0001
+      training_stride: 5
+      validation_stride: 5
+      early_stopping_patience: 5
+      early_stopping_min_delta: 0.00001
+      scheduler_patience: 2
+      scheduler_factor: 0.5
+      gradient_clip_norm: 1.0
+      device: auto
+      mixed_precision: true
 
 final_model_source: reports/noboom_balanced_refinement.json
+alarm_max_model_source: reports/noboom_multiscale_ensemble.json
 
 published_methods:
   threshold:
@@ -131,3 +180,5 @@ outputs:
   report: reports/unified_noboom_evaluation.md
   autoencoder_model: models/unified_noboom_autoencoder.json
   transformer_model: models/unified_noboom_transformer.pt
+  lstm_model: models/unified_noboom_lstm.pt
+  tcn_model: models/unified_noboom_tcn.pt

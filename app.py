@@ -16,6 +16,7 @@ import streamlit as st
 
 from process_sentinel.dashboard import (
     COURSE_MODEL_KEYS,
+    DUAL_SCALE_MODEL_KEYS,
     FOCAL_MODEL_KEYS,
     PAPER_MODEL_KEYS,
     ModelSummary,
@@ -53,6 +54,7 @@ from process_sentinel.models import (
     PCAReconstructionDetector,
     SensorZScoreDetector,
     load_autoencoder_artifact,
+    load_sequence_checkpoint,
     load_temporal_checkpoint,
     parse_moving_mean_config,
 )
@@ -75,6 +77,8 @@ MODEL_PATHS = {
 UNIFIED_MODEL_PATHS = {
     "autoencoder": "models/unified_noboom_autoencoder.json",
     "transformer": "models/unified_noboom_transformer.pt",
+    "lstm": "models/unified_noboom_lstm.pt",
+    "tcn": "models/unified_noboom_tcn.pt",
 }
 
 
@@ -130,18 +134,30 @@ def _project_runs():
     return manifest, run_map, fit_runs, calibration_runs
 
 
-@st.cache_resource(show_spinner="Reconstructing the final dual-scale detector...")
-def _balanced_resources():
+@st.cache_resource(show_spinner="Reconstructing the selected dual-scale profile...")
+def _dual_scale_resources(model_key: str):
     nominal_runs, _, schema = _benchmark_runs()
-    report = _read_json("reports/noboom_balanced_refinement.json")
-    ensemble = report["ensemble"]
+    if model_key == "dual_scale_alarm_max":
+        report = _read_json("reports/noboom_multiscale_ensemble.json")
+        selected = report["selected"]
+        ensemble = {
+            "level_detector": selected["level_detector"],
+            "difference_detector": selected["difference_detector"],
+            "fusion": selected["fusion"],
+            "threshold": selected["threshold"],
+        }
+        policy_values = selected["policy"]
+    else:
+        report = _read_json("reports/noboom_balanced_refinement.json")
+        ensemble = report["ensemble"]
+        policy_values = report["selected"]["policy"]
     detector = MultiScaleNoBoomDetector(
         schema,
         parse_moving_mean_config(ensemble["level_detector"]),
         parse_moving_mean_config(ensemble["difference_detector"]),
         fusion=ensemble["fusion"],
     ).fit([run.features for run in nominal_runs])
-    policy = AlarmPolicy(**report["selected"]["policy"])
+    policy = AlarmPolicy(**policy_values)
     return detector, float(ensemble["threshold"]), policy
 
 
@@ -161,33 +177,42 @@ def _noboom_resources():
     return detector, float(report["selected"]["threshold"]), policy
 
 
-@st.cache_resource(show_spinner="Loading unified official-protocol models...")
-def _unified_model_resources():
+@st.cache_resource(show_spinner="Loading the selected official-protocol model...")
+def _unified_model_resource(model_key: str):
     nominal_runs, _, schema = _benchmark_runs()
     report = _read_json("reports/unified_noboom_evaluation.json")
     nominal_arrays = [run.features for run in nominal_runs]
-    detectors = {
-        "zscore": SensorZScoreDetector(schema).fit(nominal_arrays),
-        "pca": PCAReconstructionDetector(
+    if model_key == "zscore":
+        detector = SensorZScoreDetector(schema).fit(nominal_arrays)
+    elif model_key == "pca":
+        detector = PCAReconstructionDetector(
             schema,
             float(
                 report["models"]["pca"]["architecture"][
                     "explained_variance_target"
                 ]
             ),
-        ).fit(nominal_arrays),
-        "autoencoder": load_autoencoder_artifact(
+        ).fit(nominal_arrays)
+    elif model_key == "autoencoder":
+        detector = load_autoencoder_artifact(
             REPO_ROOT / UNIFIED_MODEL_PATHS["autoencoder"]
-        ),
-        "transformer": load_temporal_checkpoint(
+        )
+    elif model_key == "transformer":
+        detector = load_temporal_checkpoint(
             REPO_ROOT / UNIFIED_MODEL_PATHS["transformer"]
-        ),
-    }
-    thresholds = {
-        key: float(report["models"][key]["seed_runs"][0]["threshold"])
-        for key in detectors
-    }
-    return detectors, thresholds
+        )
+    elif model_key == "lstm":
+        detector = load_sequence_checkpoint(
+            REPO_ROOT / UNIFIED_MODEL_PATHS["lstm"]
+        )
+    elif model_key == "tcn":
+        detector = load_sequence_checkpoint(
+            REPO_ROOT / UNIFIED_MODEL_PATHS["tcn"]
+        )
+    else:
+        raise KeyError(f"No unified model resource for {model_key}")
+    threshold = float(report["models"][model_key]["seed_runs"][0]["threshold"])
+    return detector, threshold
 
 
 @st.cache_resource(show_spinner="Loading trained project models...")
@@ -221,8 +246,8 @@ def _project_resources():
 def _score_benchmark(model_key: str, relative_path: str) -> dict:
     _, run_map, _ = _benchmark_runs()
     run = run_map[relative_path]
-    if model_key == "balanced_ensemble":
-        detector, threshold, policy = _balanced_resources()
+    if model_key in DUAL_SCALE_MODEL_KEYS:
+        detector, threshold, policy = _dual_scale_resources(model_key)
         scores = detector.score(run.features)
         contributions = detector.feature_scores(run.features)
         raw_alerts = scores >= threshold
@@ -230,9 +255,7 @@ def _score_benchmark(model_key: str, relative_path: str) -> dict:
         warmup = detector.common_warmup
         feature_names = detector.selected_feature_names
     elif model_key in COURSE_MODEL_KEYS:
-        detectors, thresholds = _unified_model_resources()
-        detector = detectors[model_key]
-        threshold = thresholds[model_key]
+        detector, threshold = _unified_model_resource(model_key)
         scores = detector.score(run.features)
         contributions = np.maximum(detector.feature_scores(run.features), 0.0)
         raw_alerts = scores > threshold
@@ -463,7 +486,7 @@ def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> N
         _comparison_rows(catalog, "benchmark"),
         hide_index=True,
         width="stretch",
-        height=455,
+        height=585,
     )
     _render_seed_details(catalog, selected_key)
     with st.expander("Metric definitions and interpretation"):
@@ -513,6 +536,29 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
         """
     )
 
+    st.markdown("### Benchmark winner architectures")
+    noboom_architecture, our_architecture = st.columns(2)
+    with noboom_architecture:
+        st.markdown("#### NoBOOM winner: threshold detector")
+        st.markdown(
+            "For each sensor, it uses a rolling window to estimate the recent "
+            "mean and standard deviation. A reading earns anomaly evidence when "
+            "it exceeds that moving boundary. The largest sensor exceedance is "
+            "the score, and a selected score cutoff turns it into an alarm."
+        )
+    with our_architecture:
+        st.markdown("#### Our flagship: dual-scale detector")
+        st.markdown(
+            "It runs two threshold-style branches in parallel. A slow branch "
+            "detects sustained level shifts; a fast branch detects abrupt rates "
+            "of change. Their nominal rarity scores are fused, then persistence, "
+            "release, and cooldown rules produce a stable alarm."
+        )
+    st.caption(
+        "NoBOOM's winner asks one question at one time scale. Our flagship asks "
+        "two complementary questions at slow and fast time scales."
+    )
+
     st.markdown("### The five models evaluated in the NoBOOM paper")
     paper_rows = []
     for key in PAPER_MODEL_KEYS:
@@ -540,11 +586,15 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
 
     st.markdown("### What we built")
     built_rows = []
-    for key in (*COURSE_MODEL_KEYS, "balanced_ensemble"):
+    for key in (*COURSE_MODEL_KEYS, "dual_scale_alarm_max"):
         model = catalog[key]
         built_rows.append(
             {
-                "Model": model.name,
+                "Model": (
+                    "Dual-scale statistical detector"
+                    if key == "dual_scale_alarm_max"
+                    else model.name
+                ),
                 "Architecture": model.family,
                 "Training data": "28 official nominal runs",
                 "Test data": "63 official labeled runs",
@@ -553,8 +603,8 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
         )
     st.dataframe(pd.DataFrame(built_rows), hide_index=True, width="stretch")
     st.caption(
-        "The DAE and Transformer split each nominal run chronologically into "
-        "75% fitting and 25% early-stopping validation. Deterministic models "
+        "The DAE, Transformer, LSTM, and TCN split each nominal run "
+        "chronologically into 75% fitting and 25% early-stopping validation. Deterministic models "
         "use the complete nominal cohort. All models are scored on the same "
         "63-run test cohort."
     )
@@ -579,10 +629,10 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
             }
         )
     st.dataframe(
-        pd.DataFrame(benchmark_rows), hide_index=True, width="stretch", height=455
+        pd.DataFrame(benchmark_rows), hide_index=True, width="stretch", height=585
     )
     measured_models = [
-        catalog[key] for key in ("balanced_ensemble", *COURSE_MODEL_KEYS)
+        catalog[key] for key in (*DUAL_SCALE_MODEL_KEYS, *COURSE_MODEL_KEYS)
     ]
     best_measured = max(
         measured_models, key=lambda model: model.metrics["normalized_alarm"]
@@ -600,24 +650,40 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
         "its aggregate means, so its seed-level SD is unavailable."
     )
 
-    st.markdown("### How the final dual-scale detector works")
+    st.markdown("### How our dual-scale flagship works")
     architecture_steps = st.columns(4)
     architecture_steps[0].markdown(
-        "**1. Sustained change**\n\nA 50-second branch looks for sensor levels that stay above a rolling mean and variation boundary."
+        "**1. Slow evidence**\n\nA level branch asks whether a sensor has moved unusually far from its recent baseline."
     )
     architecture_steps[1].markdown(
-        "**2. Abrupt change**\n\nA 5-second branch looks at first differences to catch fast rate-of-change anomalies."
+        "**2. Fast evidence**\n\nA first-difference branch asks whether a sensor is changing unusually quickly."
     )
     architecture_steps[2].markdown(
-        "**3. Comparable evidence**\n\nEach branch becomes nominal-tail evidence: larger values mean the observation was rarer during normal training runs. The two values are averaged."
+        "**3. Fuse the branches**\n\nEach score becomes nominal rarity evidence so the two time scales can be combined fairly."
     )
     architecture_steps[3].markdown(
-        "**4. Stable alarm**\n\nTwo of three readings must support onset. Hysteresis prevents chatter, and a 900-second cooldown limits repeated alarms."
+        "**4. Stabilize the alarm**\n\nPersistence, release, minimum-duration, and cooldown logic suppress fragmented warnings."
     )
-    st.caption(
-        "The fused raw-score boundary is 3.612. Operational onset uses 75% of "
-        "that boundary (2.709) plus persistence; therefore a raw threshold crossing "
-        "and an operational alarm are related but not identical events."
+    flagship_rows = []
+    for key, purpose in (
+        ("dual_scale_alarm_max", "Maximize NoBOOM's primary ALARM metric"),
+        ("balanced_ensemble", "Earlier, less fragmented warning behavior"),
+    ):
+        model = catalog[key]
+        flagship_rows.append(
+            {
+                "Profile": model.name,
+                "Purpose": purpose,
+                "ALARM": _format_decimal(model.metrics["normalized_alarm"], 4),
+                "Events caught": _format_percent(model.metrics["event_recall"]),
+                "Alarm segments/event": _format_decimal(
+                    model.metrics["alarm_burden"], 2
+                ),
+                "Early catches": _format_percent(model.metrics["early_detection"]),
+            }
+        )
+    st.dataframe(
+        pd.DataFrame(flagship_rows), hide_index=True, width="stretch"
     )
 
     st.markdown("### How to use this application")
@@ -669,7 +735,7 @@ def _render_replay(model: ModelSummary) -> None:
             help="One scenario is one complete experimental batch. Test condition identifies the process recipe and starting setup.",
         )
     with controls[1]:
-        if model.key == "balanced_ensemble":
+        if model.key in DUAL_SCALE_MODEL_KEYS:
             alarm_view = st.segmented_control(
                 "Alarm signal",
                 ["Controlled alarm", "Raw threshold"],

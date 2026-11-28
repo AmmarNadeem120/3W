@@ -41,9 +41,9 @@ five unique seeds once and froze them in
 1934331375
 ```
 
-The denoising autoencoder and Transformer are retrained under every seed, so
-their initialization, randomized sampling, and learned weights can vary.
-Z-score, PCA, and the final dual-scale detector have no stochastic fitting
+The denoising autoencoder, Transformer, stacked LSTM, and causal TCN are
+retrained under every seed, so their initialization, randomized sampling, and
+learned weights can vary. Z-score, PCA, and both profiles of the dual-scale detector have no stochastic fitting
 operation; repeating them under the five-seed harness correctly produces the
 same metrics and a sample standard deviation of zero.
 

@@ -17,8 +17,8 @@ Configurations will become immutable evidence once referenced by a result in `do
 `unified_noboom_evaluation.yaml` is the primary comparison contract used by
 the dashboard. It fixes the official 28 nominal training runs, 63 labeled test
 runs, hard-fault target, ALARM settings, and five ProcessSentinel seeds for
-z-score, PCA, the denoising autoencoder, the causal Transformer, and the final
-dual-scale detector. Neural early stopping uses the same chronological 75/25
+z-score, PCA, the denoising autoencoder, the causal Transformer, stacked LSTM,
+dilated causal TCN, and both profiles of the dual-scale detector. Neural early stopping uses the same chronological 75/25
 split within every nominal run as the referenced TimeSeAD experiments. The
 output retains every seed row plus the mean and sample standard deviation.
 
