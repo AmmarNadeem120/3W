@@ -21,7 +21,7 @@ import yaml
 
 from process_sentinel.data import load_run, load_split_manifest, partition_paths
 from process_sentinel.evaluation import AlarmPolicy, apply_alarm_policy_runs, evaluate_runs
-from process_sentinel.experiments.score_calibration import load_completed_detectors
+from process_sentinel.experiments.common import load_completed_detectors
 
 
 RESULT_SCHEMA = "process_sentinel_controlled_comparison/v1"

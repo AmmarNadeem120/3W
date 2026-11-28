@@ -24,7 +24,7 @@ from .noboom_multiscale import (
     _combine,
     _configuration,
 )
-from .noboom_tcn import _best_comparison, _best_published_reference
+from .noboom_reference import best_published_reference, compare_with_published
 from .noboom_threshold import _load_source_runs, _metric_subset
 
 
@@ -323,7 +323,7 @@ def run_noboom_balanced_refinement(config_path: Path) -> dict[str, Any]:
         item for item in source["raw_candidates"] if item["name"] == candidate_name
     )
     dataset_root = (repo_root / config["dataset_root"]).resolve()
-    published = _best_published_reference(config["published_methods"])
+    published = best_published_reference(config["published_methods"])
     seed_results = [
         _run_seed(config, dataset_root, candidate, published, seed) for seed in seeds
     ]
@@ -386,7 +386,7 @@ def run_noboom_balanced_refinement(config_path: Path) -> dict[str, Any]:
         "reference_favorable_policies": first["reference_favorable_policies"],
         "published_methods": config["published_methods"],
         "best_published_reference": published,
-        "best_published_comparison": _best_comparison(
+        "best_published_comparison": compare_with_published(
             selected["metrics"], published
         ),
     }

@@ -73,9 +73,6 @@ class ModelSummary:
     key: str
     name: str
     family: str
-    cohort: str
-    cohort_label: str
-    status: str
     status_tone: str
     description: str
     metrics: dict[str, float | None]
@@ -101,15 +98,10 @@ def _number(value: Any) -> float | None:
     return float(value)
 
 
-def _metrics(values: Mapping[str, Any], validation_fpr: Any = None) -> dict:
+def _metrics(values: Mapping[str, Any]) -> dict:
     """Normalize report-specific names into one dashboard metric contract."""
     return {
         "normalized_alarm": _number(values.get("normalized_alarm")),
-        "alarm_score_per_event": _number(values.get("alarm_score_per_event")),
-        "auprc": _number(values.get("average_precision")),
-        "precision": _number(values.get("point_precision")),
-        "recall": _number(values.get("point_recall")),
-        "f1": _number(values.get("point_f1")),
         "event_recall": _number(values.get("event_recall")),
         "early_detection": _number(values.get("early_detection_frequency")),
         "late_detection": _number(values.get("late_detection_frequency")),
@@ -119,12 +111,6 @@ def _metrics(values: Mapping[str, Any], validation_fpr: Any = None) -> dict:
                 values.get("average_alarm_frequency"),
             )
         ),
-        "false_positive_rate": _number(
-            validation_fpr
-            if validation_fpr is not None
-            else values.get("point_false_positive_rate")
-        ),
-        "median_delay": _number(values.get("median_detection_delay_steps")),
         "normalized_alarm_sd": _number(values.get("normalized_alarm_sd")),
     }
 
@@ -140,179 +126,10 @@ def _seed_mean_metrics(model: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
-    """Load every completed model result without loading model weights."""
-    reports = repo_root / "reports"
-    comparison = _read_json(reports / "controlled_comparison.json")
-    sequence = _read_json(reports / "sequence_predictors.json")
-    ensemble = _read_json(reports / "ensemble.json")
-    supervised = _read_json(reports / "supervised_verifier.json")
-    threshold = _read_json(reports / "noboom_threshold_reproduction.json")
-    alarm_control = _read_json(reports / "noboom_alarm_control.json")
-    benchmark_tcn = _read_json(reports / "noboom_tcn_challenger.json")
-
+    """Load the one unified benchmark used by every dashboard surface."""
+    unified = _read_json(repo_root / "reports/unified_noboom_evaluation.json")
     catalog: dict[str, ModelSummary] = {}
-
-    def add(summary: ModelSummary) -> None:
-        catalog[summary.key] = summary
-
-    add(
-        ModelSummary(
-            key="noboom_threshold",
-            name="NoBOOM threshold baseline",
-            family="Moving-mean deviation threshold",
-            cohort="benchmark",
-            cohort_label="NoBOOM official test cohort",
-            status="Reproduced paper baseline",
-            status_tone="info",
-            description=(
-                "Reimplementation of the public NoBOOM moving-mean detector and "
-                "Appendix F configuration search."
-            ),
-            metrics=_metrics(threshold["selected"]["metrics"]),
-            source="reports/noboom_threshold_reproduction.json",
-            origin="ProcessSentinel reproduction",
-            replay_kind="noboom_threshold",
-        )
-    )
-    add(
-        ModelSummary(
-            key="noboom_alarm_control",
-            name="NoBOOM threshold with alarm control",
-            family="Moving-mean threshold + causal alarm policy",
-            cohort="benchmark",
-            cohort_label="NoBOOM official test cohort",
-            status="ProcessSentinel extension",
-            status_tone="info",
-            description=(
-                "Applies persistence, release, minimum-duration, and cooldown logic "
-                "to the reproduced NoBOOM threshold score."
-            ),
-            metrics=_metrics(alarm_control["selected"]["metrics"]),
-            source="reports/noboom_alarm_control.json",
-            origin="ProcessSentinel extension",
-            replay_kind="noboom_alarm_control",
-        )
-    )
-    add(
-        ModelSummary(
-            key="noboom_tcn",
-            name="NoBOOM-protocol TCN challenger",
-            family="Causal temporal convolutional network",
-            cohort="benchmark",
-            cohort_label="NoBOOM official test cohort",
-            status="Rejected benchmark challenger",
-            status_tone="warning",
-            description=(
-                "A causal TCN retrained on the official nominal runs. Calibration "
-                "iterations improved training behavior but not benchmark detection."
-            ),
-            metrics=_metrics(benchmark_tcn["controlled"]["metrics"]),
-            source="reports/noboom_tcn_challenger.json",
-            replay_note="The benchmark TCN result is retained as a negative experiment.",
-        )
-    )
-
     project_definitions = {
-        "sequence": (
-            "Causal TCN predictor",
-            "Dilated temporal convolution",
-            "Research recall leader",
-            "info",
-            "Uses a 50-second causal context and multi-horizon prediction to detect temporal faults.",
-            "sequence",
-        ),
-    }
-    for key, definition in project_definitions.items():
-        entry = comparison["models"][key]
-        name, family, status, tone, description, replay_kind = definition
-        add(
-            ModelSummary(
-                key=key,
-                name=name,
-                family=family,
-                cohort="development",
-                cohort_label="Project development cohort",
-                status=status,
-                status_tone=tone,
-                description=description,
-                metrics=_metrics(entry["controlled"], entry.get("validation_fpr")),
-                source="reports/controlled_comparison.json",
-                replay_kind=replay_kind,
-            )
-        )
-
-    lstm = sequence["candidates"]["lstm_published"]
-    add(
-        ModelSummary(
-            key="lstm",
-            name="LSTM predictor",
-            family="Stacked recurrent sequence model",
-            cohort="development",
-            cohort_label="Project development cohort",
-            status="Architecture candidate",
-            status_tone="neutral",
-            description=(
-                "Published-style stacked LSTM that predicts three future sensor "
-                "states from a causal 50-second context."
-            ),
-            metrics=_metrics(
-                lstm["development"],
-                lstm["validation_normal"].get("point_false_positive_rate"),
-            ),
-            source="reports/sequence_predictors.json",
-            replay_note="Only the validation-selected TCN checkpoint was retained.",
-        )
-    )
-    add(
-        ModelSummary(
-            key="project_ensemble",
-            name="Autoencoder + z-score ensemble",
-            family="Calibration-tail score fusion",
-            cohort="development",
-            cohort_label="Project development cohort",
-            status="Rejected ensemble",
-            status_tone="warning",
-            description=(
-                "Averages nominal-tail evidence from the denoising autoencoder and "
-                "sensor z-score models. It did not clear the promotion gates."
-            ),
-            metrics=_metrics(ensemble["cross_validated"]),
-            source="reports/ensemble.json",
-            replay_kind="project_ensemble",
-        )
-    )
-    add(
-        ModelSummary(
-            key="supervised_verifier",
-            name="Supervised causal verifier",
-            family="Gradient-boosted causal feature model",
-            cohort="development",
-            cohort_label="Project development cohort",
-            status="Rejected verifier",
-            status_tone="warning",
-            description=(
-                "Uses current sensors, past-only changes, elapsed time, and base-model "
-                "scores. Cross-validation showed weak transfer across conditions."
-            ),
-            metrics=_metrics(supervised["cross_validated"]),
-            source="reports/supervised_verifier.json",
-            replay_note="The verifier is documented as a rejected cross-validation branch.",
-        )
-    )
-
-    # The main application compares only this single official-protocol report.
-    # Earlier development results remain available as supporting experiment
-    # artifacts, but they must not overwrite or mix with the headline benchmark.
-    unified_path = reports / "unified_noboom_evaluation.json"
-    unified = _read_json(unified_path) if unified_path.exists() else None
-    project_definitions = {
-        "dual_scale_alarm_max": (
-            "Dual-scale detector (ALARM-objective ablation)",
-            "50-second level branch + 10-second rate branch, max fusion",
-            "A controlled ablation that selects only for ALARM. It is retained to "
-            "measure the effect of optimizing one metric rather than the full ideal vector.",
-            "dual_scale_alarm_max",
-        ),
         "balanced_ensemble": (
             "Dual-scale level-and-rate detector",
             "Nominal-rank level and rate branches with causal alarm control",
@@ -363,62 +180,24 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
         ),
     }
     for key, (name, family, description, replay_kind) in project_definitions.items():
-        model = unified["models"].get(key) if unified is not None else None
-        metric_values = (
-            _metrics(_seed_mean_metrics(model))
-            if model is not None
-            else _metrics({})
-        )
-        add(
-            ModelSummary(
-                key=key,
-                name=name,
-                family=family,
-                cohort="benchmark",
-                cohort_label="Unified NoBOOM 28-train / 63-test protocol",
-                status=(
-                    (
-                        "Single-metric ablation"
-                        if key == "dual_scale_alarm_max"
-                        else (
-                            "Flagship architecture"
-                            if key == "balanced_ensemble"
-                            else "Comparison architecture"
-                        )
-                    )
-                    if model is not None
-                    else "Unified benchmark running"
-                ),
-                status_tone=(
-                    "success"
-                    if key == "balanced_ensemble"
-                    else "info"
-                ),
-                description=description,
-                metrics=metric_values,
-                source="reports/unified_noboom_evaluation.json",
-                origin="ProcessSentinel",
-                role=(
-                    "Single-metric ablation"
-                    if key == "dual_scale_alarm_max"
-                    else (
-                        "Flagship architecture"
-                        if key == "balanced_ensemble"
-                        else "Comparison architecture"
-                    )
-                ),
-                result_basis=(
-                    "Measured deterministic result"
-                    if model is not None and not model["stochastic_training"]
-                    else "Measured five-seed mean"
-                ),
-                replay_kind=replay_kind if model is not None else None,
-                replay_note=(
-                    None
-                    if model is not None
-                    else "The unified benchmark and representative checkpoint are still running."
-                ),
-            )
+        model = unified["models"][key]
+        role = "Flagship architecture" if key == "balanced_ensemble" else "Comparison architecture"
+        catalog[key] = ModelSummary(
+            key=key,
+            name=name,
+            family=family,
+            status_tone="success" if key == "balanced_ensemble" else "info",
+            description=description,
+            metrics=_metrics(_seed_mean_metrics(model)),
+            source="reports/unified_noboom_evaluation.json",
+            origin="ProcessSentinel",
+            role=role,
+            result_basis=(
+                "Measured deterministic result"
+                if not model["stochastic_training"]
+                else "Measured five-seed mean"
+            ),
+            replay_kind=replay_kind,
         )
 
     paper_definitions = {
@@ -435,47 +214,23 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
         "lstm_autoencoder": "Reconstructs normal sensor windows with a recurrent network.",
         "lstm_predictor": "Predicts future sensor states with a recurrent network.",
     }
-    paper_names = {
-        "threshold": "NoBOOM threshold",
-        "kmeans": "NoBOOM k-means",
-        "eif": "NoBOOM Extended Isolation Forest",
-        "lstm_autoencoder": "NoBOOM LSTM autoencoder",
-        "lstm_predictor": "NoBOOM LSTM predictor",
-    }
-    legacy_published = None
-    if unified is None:
-        legacy_published = _read_json(
-            reports / "noboom_balanced_refinement.json"
-        )["published_methods"]
     for dashboard_key, report_key in paper_definitions.items():
-        if unified is not None:
-            method = unified["published_methods"][report_key]
-        else:
-            method = {
-                "name": paper_names[report_key],
-                "architecture": paper_names[report_key].replace("NoBOOM ", ""),
-                "metrics": legacy_published[report_key],
-            }
-        add(
-            ModelSummary(
-                key=dashboard_key,
-                name=method["name"],
-                family=method["architecture"],
-                cohort="benchmark",
-                cohort_label="Unified NoBOOM 28-train / 63-test protocol",
-                status="Published reference",
-                status_tone="neutral",
-                description=paper_descriptions[report_key],
-                metrics=_metrics(method["metrics"]),
-                source="NoBOOM paper, Appendix F, Table 7",
-                origin="NoBOOM paper",
-                role="Published reference",
-                result_basis="Paper-reported five-seed mean",
-                replay_note=(
-                    "The paper reports the five-seed aggregate but does not publish "
-                    "this fitted checkpoint or its per-seed rows."
-                ),
-            )
+        method = unified["published_methods"][report_key]
+        catalog[dashboard_key] = ModelSummary(
+            key=dashboard_key,
+            name=method["name"],
+            family=method["architecture"],
+            status_tone="neutral",
+            description=paper_descriptions[report_key],
+            metrics=_metrics(method["metrics"]),
+            source="NoBOOM paper, Appendix F, Table 7",
+            origin="NoBOOM paper",
+            role="Published reference",
+            result_basis="Paper-reported five-seed mean",
+            replay_note=(
+                "The paper reports the five-seed aggregate but does not publish "
+                "this fitted checkpoint or its per-seed rows."
+            ),
         )
     return catalog
 
@@ -799,98 +554,46 @@ def sensor_figure(
 
 def comparison_figure(
     catalog: Mapping[str, ModelSummary],
-    cohort: str,
     selected_key: str,
     model_keys: tuple[str, ...] | None = None,
 ):
     keys = model_keys or tuple(catalog)
-    models = [catalog[key] for key in keys if catalog[key].cohort == cohort]
-    if cohort == "benchmark":
-        models = [
-            model
-            for model in models
-            if model.metrics.get("normalized_alarm") is not None
-        ]
-        models.sort(key=lambda model: model.metrics["normalized_alarm"])
-        fig, axis = plt.subplots(figsize=(9.2, 6.2))
-        _style_axis(axis)
-        colors = [
-            COLORS["red"]
-            if model.key == selected_key
-            else (
-                COLORS["green"]
-                if model.origin == "ProcessSentinel"
-                else COLORS["blue"]
-            )
-            for model in models
-        ]
-        values = [model.metrics["normalized_alarm"] for model in models]
-        positions = np.arange(len(models))
-        axis.barh(positions, values, color=colors, height=0.66)
-        axis.set_yticks(positions, [model.name for model in models])
-        for position, value in zip(positions, values):
-            axis.text(
-                value + 0.004,
-                position,
-                f"{value:.3f}",
-                va="center",
-                fontsize=8,
-                color=COLORS["ink"],
-            )
-        paper_best = max(
-            model.metrics["normalized_alarm"]
-            for model in models
-            if model.origin == "NoBOOM paper"
-        )
-        axis.axvline(
-            paper_best,
-            color=COLORS["amber"],
-            linestyle="--",
-            linewidth=1.3,
-            label=f"NoBOOM paper best ({paper_best:.3f})",
-        )
-        axis.set_xlabel("Normalized ALARM (higher is better)")
-        axis.xaxis.set_major_formatter(
-            FuncFormatter(lambda value, _position: f"{value:.2f}")
-        )
-        axis.set_title("Which model performs best on the shared benchmark?", loc="left")
-        axis.legend(frameon=False, fontsize=8, loc="lower right")
-        axis.set_xlim(0.0, max(values) * 1.18)
-        fig.tight_layout()
-        return fig
-
-    fig, axis = plt.subplots(figsize=(8.8, 4.8))
+    models = [
+        catalog[key]
+        for key in keys
+        if catalog[key].metrics.get("normalized_alarm") is not None
+    ]
+    models.sort(key=lambda model: model.metrics["normalized_alarm"])
+    fig, axis = plt.subplots(figsize=(9.2, 6.2))
     _style_axis(axis)
-    x_key, y_key = "alarm_burden", "event_recall"
-    x_label = "Average alarm segments per detected event (lower is better)"
-    y_label = "Fault-event recall (higher is better)"
-
-    for model in models:
-        x_value = model.metrics.get(x_key)
-        y_value = model.metrics.get(y_key)
-        if x_value is None or y_value is None:
-            continue
-        selected = model.key == selected_key
-        axis.scatter(
-            [x_value],
-            [y_value],
-            s=95 if selected else 48,
-            color=COLORS["red"] if selected else COLORS["blue"],
-            marker="*" if selected else "o",
-            zorder=3,
-        )
-        axis.annotate(
-            model.name,
-            (x_value, y_value),
-            xytext=(5, 5),
-            textcoords="offset points",
-            fontsize=7.5,
-            color=COLORS["ink"],
-        )
-    axis.xaxis.set_major_formatter(FuncFormatter(lambda value, _position: f"{value:g}"))
-    axis.margins(x=0.12, y=0.15)
-    axis.set_xlabel(x_label, color=COLORS["muted"], fontsize=9)
-    axis.set_ylabel(y_label, color=COLORS["muted"], fontsize=9)
-    axis.set_title("Detection coverage versus alarm burden", loc="left")
+    colors = [
+        COLORS["red"]
+        if model.key == selected_key
+        else COLORS["green"] if model.origin == "ProcessSentinel" else COLORS["blue"]
+        for model in models
+    ]
+    values = [model.metrics["normalized_alarm"] for model in models]
+    positions = np.arange(len(models))
+    axis.barh(positions, values, color=colors, height=0.66)
+    axis.set_yticks(positions, [model.name for model in models])
+    for position, value in zip(positions, values):
+        axis.text(value + 0.004, position, f"{value:.3f}", va="center", fontsize=8)
+    paper_best = max(
+        model.metrics["normalized_alarm"]
+        for model in models
+        if model.origin == "NoBOOM paper"
+    )
+    axis.axvline(
+        paper_best,
+        color=COLORS["amber"],
+        linestyle="--",
+        linewidth=1.3,
+        label=f"NoBOOM paper best ({paper_best:.3f})",
+    )
+    axis.set_xlabel("Normalized ALARM (higher is better)")
+    axis.xaxis.set_major_formatter(FuncFormatter(lambda value, _position: f"{value:.2f}"))
+    axis.set_title("Which model performs best on the shared benchmark?", loc="left")
+    axis.legend(frameon=False, fontsize=8, loc="lower right")
+    axis.set_xlim(0.0, max(values) * 1.18)
     fig.tight_layout()
     return fig

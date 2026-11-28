@@ -22,11 +22,9 @@ The project compares five core detector families under one evaluator:
 5. Published-style multi-horizon LSTM-P and causal TCN predictors adapted from
    TimeSeAD.
 
-Additional controlled experiments test 384 causal alarm policies, 16
-stage/sensor residual calibrations per model, a nested supervised verifier, 52
-score ensembles, complete-run bootstrap intervals, and sensor-level
-counterfactual explanations. Unsuccessful experiments remain in the repository
-when they motivate a subsequent decision.
+Additional controlled experiments test 384 causal alarm policies, complete-run
+bootstrap intervals, sensor-level counterfactual diagnostics, and removal of
+the dual-scale detector's level, rate, and alarm-control components.
 
 ## Development Comparison
 
@@ -103,16 +101,6 @@ normalized ALARM 0.2718, event recall 0.3636, AAF 1.64, EDF 0.1071, and LDF
 0.1786. These values are compared with the corresponding reported threshold
 row but are not presented as a direct published-baseline win.
 
-The causal TCN retraining on the official 28 nominal runs is deliberately
-retained as a negative architecture branch. Validation loss falls from 0.51 to
-0.18, but the initial global Mahalanobis score reaches only 0.0931 normalized
-ALARM. Full-trajectory covariance calibration, scalar and per-sensor
-conditional conformal calibration, and operating-regime/elapsed-stage input
-normalization were tested next. The final controlled variant reaches 0.0055
-normalized ALARM, 0.0649 event recall, 1.40 AAF, 0.0000 EDF, and 0.4000 LDF.
-This sequence rules out calibration volume and simple conditioning as fixes for
-this predictor; no further TCN tuning is promoted.
-
 A multi-scale statistical extension instead combines published-family level
 and first-difference detectors after nominal-only empirical rank calibration.
 Across 96 pairs and 512 causal policies, the ALARM leader reaches 0.3136
@@ -144,6 +132,6 @@ fusion, threshold, and alarm policy. Full details are in
 Temporal models materially improve fault-event coverage, but normal batch
 regime changes create a difficult calibration problem. Under a strict
 false-alarm budget, the simple z-score policy generalizes better than the
-higher-capacity models. The main next step is conditional calibration trained
-from more nominal runs per operating regime, evaluated prospectively without
-reusing the locked result.
+higher-capacity models. The main next step is a single course-aligned
+multi-resolution causal model, evaluated prospectively without reusing the
+locked result.

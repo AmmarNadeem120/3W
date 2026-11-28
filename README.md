@@ -112,16 +112,6 @@ fixed score and selects only by NoBOOM ALARM. It reaches `0.2718` normalized
 ALARM, `0.3636` event recall, `1.64` AAF, `0.1071` EDF, and `0.1786` LDF. See the
 [`matched alarm-control comparison`](reports/noboom_alarm_control.md).
 
-The official-protocol causal TCN investigation is retained as a negative
-architecture branch. Its initial global residual model reached `0.0931`
-normalized ALARM. Full-trajectory covariance, conditional conformal residuals,
-and regime/stage input normalization were then tested; the final controlled
-variant fell to `0.0055` normalized ALARM, `0.0649` event recall, `1.40` AAF,
-`0.0000` EDF, and `0.4000` LDF. These measured failures rule out this TCN family
-as the performance lead and motivate a complementary multi-scale statistical
-ensemble instead of more temporal-model tuning. See the
-[`NoBOOM TCN challenger report`](reports/noboom_tcn_challenger.md).
-
 The multi-scale statistical challenger pairs level and first-difference
 detectors after nominal-only rank calibration. Its ALARM-selected policy reaches
 `0.3136` normalized ALARM, `0.3636` recall, `1.29` AAF, `0.0714` EDF, and
@@ -193,21 +183,6 @@ fragments from `37.68` to `2.59`. The Transformer reduces fragments from
 showing that model-score calibration across operating regimes is the next
 limiting factor. See the [`alarm-control report`](reports/alarm_control.md).
 
-A follow-up preprocessing study compares 16 combinations of batch-stage bins
-and sensor-tail aggregation per model. PCA AUPRC improves from `0.2836` to
-`0.3087` out of fold, but its validation FPR remains `0.3148`; the other model
-families do not improve AUPRC. No configuration is promoted. This rules out
-residual rescaling alone and motivates a supervised causal verifier. See the
-[`score-calibration report`](reports/score_calibration.md).
-
-The supervised causal verifier combines standardized sensors, four past-only
-change horizons, rolling base-detector scores, and elapsed time in a nested
-operating-point evaluation. It is rejected: AUPRC is `0.1762`, F1 is `0.1752`,
-and event recall is `0.4194`, despite excellent final nominal validation FPR.
-The result shows that labeled fault signatures do not transfer reliably across
-operating points in this small dataset. See the
-[`supervised verifier report`](reports/supervised_verifier.md).
-
 Published-style nominal sequence predictors are the strongest challengers so
 far. The 50-second, three-horizon LSTM-P reaches `0.3137` AUPRC, `0.3402`
 strict F1, and `0.8710` event recall. The analogous causal TCN reaches `0.3196`
@@ -220,12 +195,6 @@ Under the strict qualification gate, alarm-controlled z-score is currently the
 only qualified operational policy (`0.25%` validation FPR with `0.7097`
 cross-validated event recall). The TCN is retained as the strongest detector,
 not mislabeled as deployment-ready.
-
-A calibration-tail ensemble search evaluates every mean/max combination of two
-to five completed detectors in grouped cross-validation. The selected
-autoencoder-plus-z-score ensemble reaches `0.3130` AUPRC and `0.7419` event
-recall, but neither beats the best base AUPRC nor meets the 2% validation-FPR
-ceiling, so it is rejected. See the [`ensemble report`](reports/ensemble.md).
 
 Development error analysis localizes the remaining sequence-model misses to
 operating points 010, 011, and 018, while false alarms are concentrated at
@@ -241,9 +210,7 @@ evaluated in that paper, the models and extensions built here, and a direct
 reported-value comparison. Its focused catalog contains twelve results: the five
 original NoBOOM paper baselines, our six comparison architectures (z-score,
 PCA, denoising autoencoder, causal Transformer, stacked LSTM, and dilated
-causal TCN), plus the dual-scale level-and-rate flagship.
-Intermediate and rejected experiments remain in the
-repository but do not clutter the grading interface. **Compare results** uses
+causal TCN), plus the dual-scale level-and-rate flagship. **Compare results** uses
 one official 28-train / 63-test table for all seven ProcessSentinel results and
 the five NoBOOM paper methods. It distinguishes our
 measured results from the paper-reported five-seed means rather than

@@ -1,6 +1,6 @@
 # Experiment Configuration
 
-Every experiment configuration will record:
+Every retained experiment configuration records:
 
 - Dataset version and selected process.
 - Split-manifest identifier.
@@ -12,7 +12,7 @@ Every experiment configuration will record:
 - Hardware device.
 - Output directory.
 
-Configurations will become immutable evidence once referenced by a result in `docs/RUBRIC_EVIDENCE.md`.
+Configurations referenced by `docs/RUBRIC_EVIDENCE.md` are immutable evidence.
 
 `unified_noboom_evaluation.yaml` is the primary comparison contract used by
 the dashboard. It fixes the official 28 nominal training runs, 63 labeled test
@@ -31,10 +31,6 @@ explicit so those results are never mixed with the earlier locked study.
 `noboom_alarm_control.yaml` extends that matched score with a fully enumerated
 causal alarm-policy grid. Its only selection objective is NoBOOM ALARM; the
 remaining four paper metrics are reported independently.
-
-`noboom_tcn_challenger.yaml` retrains the causal TCN under the original NoBOOM
-run roles and compares it with the favorable best value across every published
-`batch bpw` method for each metric.
 
 `noboom_multiscale_ensemble.yaml` combines level and first-difference members
 of the published threshold family after nominal-only rank calibration. The

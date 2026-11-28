@@ -75,19 +75,10 @@ the potentially ambiguous local web-deployment claim total 80 points.
 - Added portable loaders for the committed neural checkpoints and a one-command
   dataset setup that verifies all 91 runs, 585,156 rows, source fingerprint,
   and committed partitions.
-- Compared 16 stage-aware and sensor-tail residual calibrations per model.
-  PCA AUPRC improved from 0.2836 to 0.3087, but no configuration both improved
-  cross-validated AUPRC and met the 2% validation-FPR requirement.
-- Built and nested-cross-validated a 102-feature supervised causal verifier.
-  Its AUPRC of 0.1762 was below every base detector, establishing that the
-  available labeled signatures do not generalize across operating points.
 - Adapted the published TimeSeAD LSTM-P and causal TCN sequence predictors.
   Both detect 87.1% of development events; LSTM-P reaches 0.3402 strict F1 and
   the TCN reaches 0.3196 AUPRC. Alarm control reduces TCN AAF to 1.25 while
   retaining 77.4% grouped cross-validated event recall.
-- Evaluated 52 calibrated score ensembles in grouped cross-validation. The
-  selected autoencoder-plus-z-score pair reached 0.3130 AUPRC and was rejected
-  because it did not beat the 0.3211 base result or meet the 2% FPR ceiling.
 - Localized misses and false alarms by operating point, run, phase, and batch
   stage. Sequence misses concentrate at operating points 010, 011, and 018;
   false alarms concentrate at 001 and nominal-only 032.
@@ -130,11 +121,6 @@ the potentially ambiguous local web-deployment claim total 80 points.
   policy improves all five reported NoBOOM threshold metrics: normalized ALARM
   `0.2718` vs `0.15`, event recall `0.3636` vs `0.18`, AAF `1.64` vs `2.36`,
   EDF `0.1071` vs `0.07`, and LDF `0.1786` vs `0.36`.
-- Retrained the causal TCN on all 28 official nominal runs and documented three
-  evaluation-driven calibration iterations. Global (`0.0931` normalized
-  ALARM), full-trajectory/conditional residual, and regime-stage variants all
-  fail the published comparison; the final `0.0055` result rejects this model
-  family despite steadily improving training and validation loss.
 - Searched 96 nominally rank-calibrated level/difference ensembles and refined
   21 candidates with 512 causal policies each. The ALARM leader reaches
   `0.3136`; an all-metric frontier policy reaches `0.2632` EDF while missing the

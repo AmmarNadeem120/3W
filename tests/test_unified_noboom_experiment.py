@@ -113,7 +113,6 @@ def test_committed_report_keeps_every_model_on_the_official_protocol() -> None:
     }
     assert report["protocol"]["seeds"] == SEEDS
     assert set(report["models"]) == {
-        "dual_scale_alarm_max",
         "balanced_ensemble",
         "zscore",
         "pca",

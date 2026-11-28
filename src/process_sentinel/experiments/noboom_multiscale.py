@@ -24,7 +24,7 @@ from process_sentinel.models import (
 )
 
 from .noboom_alarm_control import _policies
-from .noboom_tcn import _best_comparison, _best_published_reference
+from .noboom_reference import best_published_reference, compare_with_published
 from .noboom_threshold import _load_source_runs, _metric_subset
 
 
@@ -267,7 +267,7 @@ def run_noboom_multiscale_ensemble(config_path: Path) -> dict[str, Any]:
         reverse=True,
     )
 
-    best_published = _best_published_reference(config["published_methods"])
+    best_published = best_published_reference(config["published_methods"])
     refine_candidates = raw_candidates[: int(config["refine_top_k"])]
     refine_names = {candidate["name"] for candidate in refine_candidates}
     for candidate in raw_candidates:
@@ -353,7 +353,7 @@ def run_noboom_multiscale_ensemble(config_path: Path) -> dict[str, Any]:
         "selected": selected,
         "published_methods": config["published_methods"],
         "best_published_reference": best_published,
-        "best_published_comparison": _best_comparison(
+        "best_published_comparison": compare_with_published(
             selected["controlled_metrics"], best_published
         ),
     }

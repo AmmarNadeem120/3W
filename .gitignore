@@ -39,7 +39,6 @@ models/*
 !models/.gitkeep
 !models/*.json
 !models/*.pt
-!models/*.joblib
 runs/*
 !runs/.gitkeep
 

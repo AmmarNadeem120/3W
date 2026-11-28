@@ -132,7 +132,6 @@ models:
       mixed_precision: true
 
 final_model_source: reports/noboom_balanced_refinement.json
-alarm_max_model_source: reports/noboom_multiscale_ensemble.json
 
 published_methods:
   threshold:

@@ -77,18 +77,9 @@ OpenAI Codex generated or substantially drafted the following work:
 - Exact ALARM integration, causal alarm-control policy search, grouped
   operating-point cross-validation, portable checkpoint loading, and the
   one-command NoBOOM data verifier on November 23, 2026.
-- Batch-stage/sensor residual calibration, four aggregation rules,
-  operating-point cross-validation, diagnostic artifact, figures, and tests on
-  November 23, 2026.
-- Causal sensor-dynamics feature builder and nested grouped supervised verifier,
-  including the rejected diagnostic artifact and controlled comparison, on
-  November 23, 2026.
 - Published-style multi-horizon LSTM-P and causal TCN architectures,
   run-balanced training, covariance-aware residual scoring, controlled
   comparison, artifacts, and tests on November 24, 2026.
-- Calibration-tail normalization and grouped cross-validation across 52
-  score-level model ensembles, including the rejected ensemble artifact and
-  report, on November 24, 2026.
 - Development-only operating-point/phase error analysis, batch-stage false
   alarm analysis, sensor attribution agreement, exact counterfactual score-drop
   validation, report, and figures on November 24, 2026.

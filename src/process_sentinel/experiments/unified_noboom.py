@@ -37,7 +37,7 @@ from .noboom_balanced import _validated_seeds
 from .noboom_threshold import _event_count, _load_source_runs, _metric_subset
 
 
-RESULT_SCHEMA = "process_sentinel_unified_noboom_evaluation/v3"
+RESULT_SCHEMA = "process_sentinel_unified_noboom_evaluation/v4"
 
 
 def _sha256(path: Path) -> str:
@@ -451,32 +451,6 @@ def _final_model_result(source: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _alarm_objective_ablation_result(source: dict[str, Any]) -> dict[str, Any]:
-    selected = source["selected"]
-    seed_runs = [
-        {
-            "run": "deterministic",
-            "threshold": float(selected["threshold"]),
-            "metrics": selected["controlled_metrics"],
-        }
-    ]
-    return {
-        "key": "dual_scale_alarm_max",
-        "name": "Dual-scale detector (ALARM-objective ablation)",
-        "origin": "ProcessSentinel",
-        "result_basis": "deterministic evaluation; random seeds not applicable",
-        "stochastic_training": False,
-        "architecture": {
-            "level_detector": selected["level_detector"],
-            "difference_detector": selected["difference_detector"],
-            "fusion": selected["fusion"],
-            "alarm_policy": selected["policy"],
-        },
-        "seed_runs": seed_runs,
-        "metric_summary": _summarize_seed_runs(seed_runs),
-    }
-
-
 def _published_results(methods: dict[str, Any]) -> dict[str, Any]:
     rows = {}
     for key, values in methods.items():
@@ -658,13 +632,6 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
     final_source_path = (repo_root / config["final_model_source"]).resolve()
     final_source = json.loads(final_source_path.read_text(encoding="utf-8"))
     final_model = _final_model_result(final_source)
-    alarm_max_source_path = (
-        repo_root / config["alarm_max_model_source"]
-    ).resolve()
-    alarm_max_source = json.loads(
-        alarm_max_source_path.read_text(encoding="utf-8")
-    )
-    alarm_max_model = _alarm_objective_ablation_result(alarm_max_source)
     result = {
         "schema": RESULT_SCHEMA,
         "config": config_path.relative_to(repo_root).as_posix(),
@@ -682,7 +649,6 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
             "seed_count": len(seeds),
         },
         "models": {
-            "dual_scale_alarm_max": alarm_max_model,
             "balanced_ensemble": final_model,
             "zscore": zscore,
             "pca": pca,
@@ -695,10 +661,6 @@ def run_unified_noboom_evaluation(config_path: Path) -> dict[str, Any]:
         "sources": {
             "final_model": final_source_path.relative_to(repo_root).as_posix(),
             "final_model_sha256": _sha256(final_source_path),
-            "alarm_max_model": alarm_max_source_path.relative_to(
-                repo_root
-            ).as_posix(),
-            "alarm_max_model_sha256": _sha256(alarm_max_source_path),
         },
         "environment": {
             "python": platform.python_version(),
@@ -766,13 +728,6 @@ def run_unified_sequence_extension(config_path: Path) -> dict[str, Any]:
         seeds,
         outputs["tcn_model"],
     )
-    alarm_max_source_path = (
-        repo_root / config["alarm_max_model_source"]
-    ).resolve()
-    alarm_max_source = json.loads(
-        alarm_max_source_path.read_text(encoding="utf-8")
-    )
-    alarm_max_model = _alarm_objective_ablation_result(alarm_max_source)
     existing_models = existing["models"]
     existing_models["balanced_ensemble"]["name"] = (
         "Dual-scale level-and-rate detector"
@@ -780,7 +735,6 @@ def run_unified_sequence_extension(config_path: Path) -> dict[str, Any]:
     existing["schema"] = RESULT_SCHEMA
     existing["config_sha256"] = _sha256(config_path)
     existing["models"] = {
-        "dual_scale_alarm_max": alarm_max_model,
         "balanced_ensemble": existing_models["balanced_ensemble"],
         "zscore": existing_models["zscore"],
         "pca": existing_models["pca"],
@@ -789,12 +743,6 @@ def run_unified_sequence_extension(config_path: Path) -> dict[str, Any]:
         "lstm": lstm,
         "tcn": tcn,
     }
-    existing["sources"]["alarm_max_model"] = (
-        alarm_max_source_path.relative_to(repo_root).as_posix()
-    )
-    existing["sources"]["alarm_max_model_sha256"] = _sha256(
-        alarm_max_source_path
-    )
     outputs["metrics"].write_text(
         json.dumps(existing, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",

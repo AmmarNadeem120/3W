@@ -73,9 +73,7 @@ cap: unified goal, meaningful real-world research problem, documented
 problem-to-evaluation progression, justified design decisions, objective-linked
 metrics, no unrelated ML components, and a modular codebase. The focused app
 now exposes the five NoBOOM paper baselines, six course comparison architectures,
-and one dual-scale level-and-rate flagship; rejected branches and the
-single-metric selection ablation remain reproducible
-evidence rather than primary UI clutter.
+and one dual-scale level-and-rate flagship without unused experimental branches.
 
 ## Remaining Risks
 

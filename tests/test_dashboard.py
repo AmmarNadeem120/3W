@@ -30,33 +30,21 @@ def test_catalog_includes_every_completed_model_family() -> None:
     catalog = load_model_catalog(REPO_ROOT)
 
     assert set(catalog) == {
-        "dual_scale_alarm_max",
         "balanced_ensemble",
         "paper_threshold",
         "paper_kmeans",
         "paper_eif",
         "paper_lstm_ae",
         "paper_lstm_p",
-        "noboom_threshold",
-        "noboom_alarm_control",
-        "noboom_tcn",
         "zscore",
         "pca",
         "autoencoder",
         "transformer",
         "tcn",
-        "sequence",
         "lstm",
-        "project_ensemble",
-        "supervised_verifier",
     }
-    assert catalog["zscore"].status == "Comparison architecture"
     assert catalog["zscore"].role == "Comparison architecture"
     assert catalog["zscore"].result_basis == "Measured deterministic result"
-    assert catalog["zscore"].cohort == "benchmark"
-    assert catalog["zscore"].cohort_label == (
-        "Unified NoBOOM 28-train / 63-test protocol"
-    )
     assert catalog["balanced_ensemble"].replay_available
     assert catalog["paper_kmeans"].replay_available is False
     assert catalog["paper_kmeans"].origin == "NoBOOM paper"
@@ -74,7 +62,6 @@ def test_catalog_includes_every_completed_model_family() -> None:
         "balanced_ensemble",
     )
     assert len(FOCAL_MODEL_KEYS) == 12
-    assert all(catalog[key].cohort == "benchmark" for key in FOCAL_MODEL_KEYS)
     assert catalog["balanced_ensemble"].name == (
         "Dual-scale level-and-rate detector"
     )

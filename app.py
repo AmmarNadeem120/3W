@@ -36,20 +36,14 @@ from process_sentinel.dashboard import (
 from process_sentinel.data import (
     discover_experiment_files,
     load_run,
-    load_split_manifest,
-    partition_paths,
 )
 from process_sentinel.data.runs import split_name
 from process_sentinel.evaluation import (
     AlarmPolicy,
-    EmpiricalTailNormalizer,
     apply_alarm_policy,
     contiguous_segments,
 )
-from process_sentinel.experiments.score_calibration import load_completed_detectors
 from process_sentinel.models import (
-    MovingMeanDifferenceConfig,
-    MovingMeanDifferenceDetector,
     MultiScaleNoBoomDetector,
     PCAReconstructionDetector,
     SensorZScoreDetector,
@@ -66,14 +60,6 @@ DATASET_ROOT = (
     REPO_ROOT
     / "data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water"
 )
-MANIFEST_PATH = REPO_ROOT / "configs/splits/bpw_v1.json"
-MODEL_PATHS = {
-    "zscore": "models/zscore_baseline.json",
-    "pca": "models/pca_baseline.json",
-    "autoencoder": "models/denoising_autoencoder.json",
-    "transformer": "models/causal_transformer.pt",
-    "sequence": "models/sequence_predictor.pt",
-}
 UNIFIED_MODEL_PATHS = {
     "autoencoder": "models/unified_noboom_autoencoder.json",
     "transformer": "models/unified_noboom_transformer.pt",
@@ -112,45 +98,12 @@ def _benchmark_runs():
     return nominal_runs, run_map, schema
 
 
-@st.cache_resource(show_spinner="Loading project development runs...")
-def _project_runs():
-    manifest = load_split_manifest(MANIFEST_PATH)
-    target_label = manifest["target_label"]
-    paths = partition_paths(DATASET_ROOT, manifest, "development_test")
-    development_runs = [load_run(path, target_label) for path in paths]
-    schema = development_runs[0].feature_names
-    fit_runs = [
-        load_run(path, target_label, schema)
-        for path in partition_paths(DATASET_ROOT, manifest, "fit_normal")
-    ]
-    calibration_runs = [
-        load_run(path, target_label, schema)
-        for path in partition_paths(DATASET_ROOT, manifest, "calibration_normal")
-    ]
-    run_map = {
-        run.path.relative_to(DATASET_ROOT).as_posix(): run
-        for run in development_runs
-    }
-    return manifest, run_map, fit_runs, calibration_runs
-
-
 @st.cache_resource(show_spinner="Reconstructing the selected dual-scale profile...")
-def _dual_scale_resources(model_key: str):
+def _dual_scale_resources():
     nominal_runs, _, schema = _benchmark_runs()
-    if model_key == "dual_scale_alarm_max":
-        report = _read_json("reports/noboom_multiscale_ensemble.json")
-        selected = report["selected"]
-        ensemble = {
-            "level_detector": selected["level_detector"],
-            "difference_detector": selected["difference_detector"],
-            "fusion": selected["fusion"],
-            "threshold": selected["threshold"],
-        }
-        policy_values = selected["policy"]
-    else:
-        report = _read_json("reports/noboom_balanced_refinement.json")
-        ensemble = report["ensemble"]
-        policy_values = report["selected"]["policy"]
+    report = _read_json("reports/noboom_balanced_refinement.json")
+    ensemble = report["ensemble"]
+    policy_values = report["selected"]["policy"]
     detector = MultiScaleNoBoomDetector(
         schema,
         parse_moving_mean_config(ensemble["level_detector"]),
@@ -159,22 +112,6 @@ def _dual_scale_resources(model_key: str):
     ).fit([run.features for run in nominal_runs])
     policy = AlarmPolicy(**policy_values)
     return detector, float(ensemble["threshold"]), policy
-
-
-@st.cache_resource(show_spinner="Loading the reproduced NoBOOM baseline...")
-def _noboom_resources():
-    report = _read_json("reports/noboom_threshold_reproduction.json")
-    config = MovingMeanDifferenceConfig(
-        **{
-            key: value
-            for key, value in report["selected"]["configuration"].items()
-            if key != "name"
-        }
-    )
-    detector = MovingMeanDifferenceDetector(config)
-    alarm_report = _read_json("reports/noboom_alarm_control.json")
-    policy = AlarmPolicy(**alarm_report["selected"]["policy"])
-    return detector, float(report["selected"]["threshold"]), policy
 
 
 @st.cache_resource(show_spinner="Loading the selected official-protocol model...")
@@ -215,39 +152,12 @@ def _unified_model_resource(model_key: str):
     return detector, threshold
 
 
-@st.cache_resource(show_spinner="Loading trained project models...")
-def _project_resources():
-    manifest, _, fit_runs, calibration_runs = _project_runs()
-    detectors = load_completed_detectors(
-        REPO_ROOT,
-        {"models": MODEL_PATHS},
-        manifest,
-        manifest["target_label"],
-        fit_runs[0].feature_names,
-        fit_runs,
-    )
-    alarm_report = _read_json("reports/alarm_control.json")
-    policies = {
-        name: AlarmPolicy(**alarm_report["models"][name]["final_policy"])
-        for name in ("zscore", "pca", "autoencoder", "transformer", "sequence")
-    }
-    ensemble = _read_json("reports/ensemble.json")
-    ensemble_members = tuple(ensemble["selected_members"])
-    normalizers = {
-        name: EmpiricalTailNormalizer().fit(
-            [detectors[name]["detector"].score(run.features) for run in calibration_runs]
-        )
-        for name in ensemble_members
-    }
-    return detectors, policies, ensemble, normalizers
-
-
 @st.cache_resource(show_spinner="Scoring the selected benchmark scenario...")
 def _score_benchmark(model_key: str, relative_path: str) -> dict:
     _, run_map, _ = _benchmark_runs()
     run = run_map[relative_path]
     if model_key in DUAL_SCALE_MODEL_KEYS:
-        detector, threshold, policy = _dual_scale_resources(model_key)
+        detector, threshold, policy = _dual_scale_resources()
         scores = detector.score(run.features)
         contributions = detector.feature_scores(run.features)
         raw_alerts = scores >= threshold
@@ -264,78 +174,8 @@ def _score_benchmark(model_key: str, relative_path: str) -> dict:
         if model_key == "transformer":
             warmup = int(detector.trained.architecture.context_length)
         feature_names = detector.selected_feature_names
-    elif model_key in {"noboom_threshold", "noboom_alarm_control"}:
-        detector, threshold, policy = _noboom_resources()
-        aligned_scores = detector.score(run.features)
-        aligned_contributions = np.maximum(detector.feature_scores(run.features), 0.0)
-        warmup = detector.config.warmup_steps
-        scores = np.pad(aligned_scores, (warmup, 0), constant_values=0.0)
-        contributions = np.pad(
-            aligned_contributions,
-            ((warmup, 0), (0, 0)),
-            constant_values=0.0,
-        )
-        raw_alerts = scores >= threshold
-        if model_key == "noboom_alarm_control":
-            aligned_alerts = apply_alarm_policy(aligned_scores, threshold, policy)
-            alerts = np.pad(aligned_alerts, (warmup, 0), constant_values=False)
-        else:
-            alerts = raw_alerts
-        feature_names = run.feature_names
     else:
         raise KeyError(f"No benchmark replay for {model_key}")
-    return {
-        "run": run,
-        "scores": scores,
-        "contributions": contributions,
-        "raw_alerts": raw_alerts,
-        "alerts": alerts,
-        "threshold": threshold,
-        "warmup": warmup,
-        "feature_names": feature_names,
-    }
-
-
-@st.cache_resource(show_spinner="Scoring the selected development scenario...")
-def _score_project(model_key: str, relative_path: str) -> dict:
-    _, run_map, _, _ = _project_runs()
-    run = run_map[relative_path]
-    detectors, policies, ensemble, normalizers = _project_resources()
-    if model_key == "project_ensemble":
-        members = tuple(ensemble["selected_members"])
-        score_rows = []
-        contribution_rows = []
-        feature_names = None
-        for member in members:
-            detector = detectors[member]["detector"]
-            member_names = detector.selected_feature_names
-            if feature_names is None:
-                feature_names = member_names
-            elif feature_names != member_names:
-                raise ValueError("Ensemble members use different sensor schemas")
-            score_rows.append(normalizers[member].transform(detector.score(run.features)))
-            evidence = np.maximum(detector.feature_scores(run.features), 0.0)
-            totals = np.sum(evidence, axis=1, keepdims=True)
-            contribution_rows.append(
-                np.divide(evidence, totals, out=np.zeros_like(evidence), where=totals > 0)
-            )
-        scores = np.mean(np.column_stack(score_rows), axis=1)
-        contributions = np.mean(np.stack(contribution_rows), axis=0)
-        threshold = float(ensemble["threshold"])
-        raw_alerts = scores >= threshold
-        alerts = raw_alerts
-        warmup = 0
-    else:
-        detector_key = "sequence" if model_key == "sequence" else model_key
-        values = detectors[detector_key]
-        detector = values["detector"]
-        scores = detector.score(run.features)
-        contributions = np.maximum(detector.feature_scores(run.features), 0.0)
-        threshold = float(values["threshold"])
-        raw_alerts = scores >= threshold
-        alerts = apply_alarm_policy(scores, threshold, policies[detector_key])
-        warmup = int(getattr(detector, "warmup_steps", 0))
-        feature_names = detector.selected_feature_names
     return {
         "run": run,
         "scores": scores,
@@ -358,24 +198,14 @@ def _format_decimal(value: float | None, digits: int = 3) -> str:
 
 def _render_model_metrics(model: ModelSummary) -> None:
     metrics = model.metrics
-    if model.cohort == "benchmark":
-        values = [
-            ("Normalized ALARM", _format_decimal(metrics["normalized_alarm"]), "NoBOOM's combined event-detection and alarm-quality score. Higher is better."),
-            ("ALARM SD", _format_decimal(metrics["normalized_alarm_sd"]), "Sample standard deviation across independent stochastic training runs. Deterministic models and paper aggregates show N/A."),
-            ("Fault events caught", _format_percent(metrics["event_recall"]), "Share of labeled fault events detected at least once. Higher is better."),
-            ("AAF (ideal 1)", _format_decimal(metrics["alarm_burden"], 2), "Average Alarm Frequency: separate alarm bursts per detected event. Exactly one is ideal."),
-            ("EDF (higher)", _format_percent(metrics["early_detection"]), "Early Detection Frequency: share first flagged during phase 1."),
-            ("LDF (lower)", _format_percent(metrics["late_detection"]), "Late Detection Frequency: share first flagged only during phase 3."),
-        ]
-    else:
-        values = [
-            ("AUPRC", _format_decimal(metrics["auprc"]), "Precision-recall quality across all score thresholds. Higher is better."),
-            ("Fault events caught", _format_percent(metrics["event_recall"]), "Share of labeled fault events detected at least once. Higher is better."),
-            ("Alert precision", _format_percent(metrics["precision"]), "Share of alerted seconds truly within a fault. Higher is better."),
-            ("Point F1", _format_decimal(metrics["f1"]), "Balance of per-second precision and recall. Higher is better."),
-            ("Alarm segments / event", _format_decimal(metrics["alarm_burden"], 2), "Separate alarm bursts per detected event. Lower is better."),
-            ("False-positive rate", _format_percent(metrics["false_positive_rate"]), "Share of normal seconds incorrectly flagged. Lower is better."),
-        ]
+    values = [
+        ("Normalized ALARM", _format_decimal(metrics["normalized_alarm"]), "NoBOOM's combined event-detection and alarm-quality score. Higher is better."),
+        ("ALARM SD", _format_decimal(metrics["normalized_alarm_sd"]), "Sample standard deviation across independent stochastic training runs. Deterministic models and paper aggregates show N/A."),
+        ("Fault events caught", _format_percent(metrics["event_recall"]), "Share of labeled fault events detected at least once. Higher is better."),
+        ("AAF (ideal 1)", _format_decimal(metrics["alarm_burden"], 2), "Average Alarm Frequency: separate alarm bursts per detected event. Exactly one is ideal."),
+        ("EDF (higher)", _format_percent(metrics["early_detection"]), "Early Detection Frequency: share first flagged during phase 1."),
+        ("LDF (lower)", _format_percent(metrics["late_detection"]), "Late Detection Frequency: share first flagged only during phase 3."),
+    ]
     columns = [*st.columns(3), *st.columns(3)]
     for column, (label, value, help_text) in zip(columns, values):
         column.metric(label, value, help=help_text)
@@ -403,38 +233,23 @@ def _render_model_identity(model: ModelSummary) -> None:
     )
 
 
-def _comparison_rows(catalog: dict[str, ModelSummary], cohort: str) -> pd.DataFrame:
+def _comparison_rows(catalog: dict[str, ModelSummary]) -> pd.DataFrame:
     rows = []
     for key in FOCAL_MODEL_KEYS:
         model = catalog[key]
-        if model.cohort != cohort:
-            continue
         metrics = model.metrics
-        if cohort == "benchmark":
-            rows.append({
-                "Detector": model.name,
-                "Origin": model.origin,
-                "Role": model.role,
-                "Result basis": model.result_basis,
-                "ALARM (higher)": _format_decimal(metrics["normalized_alarm"]),
-                "ALARM SD": _format_decimal(metrics["normalized_alarm_sd"]),
-                "Events caught": _format_percent(metrics["event_recall"]),
-                "AAF (ideal 1)": _format_decimal(metrics["alarm_burden"], 2),
-                "EDF (higher)": _format_percent(metrics["early_detection"]),
-                "LDF (lower)": _format_percent(metrics["late_detection"]),
-            })
-        else:
-            rows.append({
-                "Detector": model.name,
-                "Status": model.status,
-                "AUPRC": _format_decimal(metrics["auprc"]),
-                "Events caught": _format_percent(metrics["event_recall"]),
-                "Precision": _format_percent(metrics["precision"]),
-                "Point F1": _format_decimal(metrics["f1"]),
-                "Alarm segments/event (lower)": _format_decimal(metrics["alarm_burden"], 2),
-                "False-positive rate": _format_percent(metrics["false_positive_rate"]),
-                "Median delay": format_duration(metrics["median_delay"]),
-            })
+        rows.append({
+            "Detector": model.name,
+            "Origin": model.origin,
+            "Role": model.role,
+            "Result basis": model.result_basis,
+            "ALARM (higher)": _format_decimal(metrics["normalized_alarm"]),
+            "ALARM SD": _format_decimal(metrics["normalized_alarm_sd"]),
+            "Events caught": _format_percent(metrics["event_recall"]),
+            "AAF (ideal 1)": _format_decimal(metrics["alarm_burden"], 2),
+            "EDF (higher)": _format_percent(metrics["early_detection"]),
+            "LDF (lower)": _format_percent(metrics["late_detection"]),
+        })
     return pd.DataFrame(rows)
 
 
@@ -521,11 +336,11 @@ def _render_comparison(catalog: dict[str, ModelSummary], selected_key: str) -> N
         "means; deterministic rows are one evaluation; NoBOOM rows are the "
         "paper's five-seed means."
     )
-    figure = comparison_figure(catalog, "benchmark", selected_key, FOCAL_MODEL_KEYS)
+    figure = comparison_figure(catalog, selected_key, FOCAL_MODEL_KEYS)
     st.pyplot(figure, width="stretch")
     plt.close(figure)
     st.dataframe(
-        _comparison_rows(catalog, "benchmark"),
+        _comparison_rows(catalog),
         hide_index=True,
         width="stretch",
         height=585,
@@ -738,7 +553,7 @@ def _render_overview(catalog: dict[str, ModelSummary]) -> None:
     st.dataframe(pd.DataFrame(paper_rows), hide_index=True, width="stretch")
 
     if not all(
-        catalog[key].cohort == "benchmark" and catalog[key].metrics["normalized_alarm"] is not None
+        catalog[key].metrics["normalized_alarm"] is not None
         for key in FOCAL_MODEL_KEYS
     ):
         st.info(
@@ -888,10 +703,7 @@ def _render_replay(model: ModelSummary) -> None:
         st.warning(f"Interactive replay is not available for this result. {model.replay_note or 'No retained checkpoint is available.'}")
         st.caption(f"Evidence source: {model.source}")
         return
-    if model.cohort == "benchmark":
-        _, run_map, _ = _benchmark_runs()
-    else:
-        _, run_map, _, _ = _project_runs()
+    _, run_map, _ = _benchmark_runs()
     scenarios = scenario_options(run_map)
     labels_by_path = {item["path"]: item["label"] for item in scenarios}
     controls = st.columns([1.4, 1.0])
@@ -913,7 +725,7 @@ def _render_replay(model: ModelSummary) -> None:
         else:
             alarm_view = "Raw threshold"
             st.caption("This model uses its selected score threshold directly.")
-    result = _score_benchmark(model.key, relative_path) if model.cohort == "benchmark" else _score_project(model.key, relative_path)
+    result = _score_benchmark(model.key, relative_path)
     run = result["run"]
     alerts = result["alerts"] if alarm_view == "Controlled alarm" else result["raw_alerts"]
     if model.key in DUAL_SCALE_MODEL_KEYS:
@@ -1101,7 +913,7 @@ else:
     _render_model_identity(selected_model)
     _render_model_metrics(selected_model)
     st.caption(
-        f"Metric basis: {selected_model.cohort_label}. Evidence: {selected_model.source}."
+        f"Metric basis: unified NoBOOM 28-train / 63-test protocol. Evidence: {selected_model.source}."
     )
     if workspace == "Replay a process run":
         _render_replay(selected_model)

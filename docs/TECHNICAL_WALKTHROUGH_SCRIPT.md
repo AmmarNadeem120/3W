@@ -14,12 +14,12 @@ priority order and include the code paths to show.
 
 ## Model Progression
 
-- `models/baselines.py`: maximum sensor z-score.
-- `models/pca.py`: standardized PCA reconstruction residual.
-- `models/autoencoder.py`: custom denoising architecture, corruption,
+- `src/process_sentinel/models/baselines.py`: maximum sensor z-score.
+- `src/process_sentinel/models/pca.py`: standardized PCA reconstruction residual.
+- `src/process_sentinel/models/autoencoder.py`: custom denoising architecture, corruption,
   run-balanced DataLoader, regularization, scheduler, and clipping.
-- `models/temporal.py`: causal 30-second Transformer and residual prediction.
-- `models/sequence.py`: published-style LSTM-P and dilated TCN, multiple future
+- `src/process_sentinel/models/temporal.py`: causal 30-second Transformer and residual prediction.
+- `src/process_sentinel/models/sequence.py`: published-style LSTM-P and dilated TCN, multiple future
   predictions, and covariance-aware residual scoring.
 
 Explain causality explicitly: every prediction at time `t` uses observations at
@@ -32,8 +32,8 @@ or before `t`; no window crosses a process-run boundary.
 - `evaluation/alarm_policy.py`: persistence, hysteresis, minimum duration, and
   cooldown state machine.
 - `reports/alarm_control.md`: 384-configuration grouped-CV hyperparameter search.
-- Briefly show rejected stage calibration, supervised verifier, and ensemble
-  reports. Explain how each negative result motivated the next experiment.
+- Show the dual-scale component-ablation table and explain what changes when
+  either evidence branch or the causal controller is removed.
 
 ## Error Analysis and Explanations
 
@@ -60,6 +60,6 @@ Explain why z-score won operationally while TCN remained the research leader.
   sensor evidence.
 - `scripts/setup_noboom_data.py`: archive checksum, source fingerprint, and
   split verification on a fresh clone.
-- `tests/`: 83 automated tests.
+- `tests/`: 75 focused automated tests.
 - `ATTRIBUTION.md`: generated, adapted, and debugged components plus external
   licenses.

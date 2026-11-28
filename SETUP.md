@@ -120,18 +120,6 @@ hysteresis, duration, cooldown, and onset-threshold policies, and selects only
 by the paper's ALARM metric. It does not use the earlier project's FPR or recall
 gates.
 
-Train the first causal TCN challenger on the original NoBOOM protocol:
-
-```powershell
-python scripts/run_noboom_tcn_challenger.py --config configs/noboom_tcn_challenger.yaml
-```
-
-The experiment splits every one of the 28 nominal runs chronologically, trains
-without test labels, then performs the same NoBOOM threshold and causal-policy
-search on all 63 test runs. It records full-trajectory covariance,
-conditional-conformal sensor residuals, and regime/stage input normalization as
-a measured negative architecture branch.
-
 Search nominally calibrated level/difference threshold ensembles:
 
 ```powershell
@@ -209,28 +197,6 @@ This performs inference only; it does not retrain the neural models. It tests
 384 policy configurations per model, holds out complete operating points in
 five folds, writes `reports/alarm_control.*`, and never loads the locked test.
 
-Run the stage-aware, sensor-residual preprocessing comparison:
-
-```powershell
-python scripts/run_score_calibration.py --config configs/score_calibration.yaml
-```
-
-This compares 16 batch-stage and sensor-tail aggregation configurations per
-model with operating-point grouped cross-validation. The resulting report
-explicitly marks configurations that fail either the performance-improvement
-or 2% validation-FPR requirement as unqualified.
-
-Run the nested operating-point evaluation for the supervised causal verifier:
-
-```powershell
-python scripts/run_supervised_verifier.py --config configs/supervised_verifier.yaml
-```
-
-The verifier retains every labeled fault observation, deterministically
-subsamples nominal observations, and uses nested grouped cross-validation for
-candidate selection and reporting. Its artifact is retained even when rejected
-so the negative comparison remains reproducible.
-
 Train the published-style multi-horizon LSTM-P and causal TCN challengers:
 
 ```powershell
@@ -241,17 +207,6 @@ The published LSTM configuration uses 50 historical seconds, hidden widths 30
 and 20, and predicts three future vectors. The experiment also evaluates a
 longer LSTM and two dilated TCNs, then fits covariance-aware residual scoring
 from nominal calibration runs.
-
-Evaluate all calibrated mean/max score ensembles without retraining the base
-models:
-
-```powershell
-python scripts/run_ensemble.py --config configs/ensemble.yaml
-```
-
-This searches every two-to-five-model subset in five grouped folds. The
-ensemble is retained only when out-of-fold AUPRC exceeds every base model and
-the selected validation FPR is at most 2%.
 
 Generate development-only error analysis and sensor-explanation validation:
 
