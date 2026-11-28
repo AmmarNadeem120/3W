@@ -1,4 +1,8 @@
-"""ProcessSentinel model comparison and industrial fault replay dashboard."""
+"""ProcessSentinel model comparison and industrial fault replay dashboard.
+
+AI assistance: OpenAI Codex substantially generated and revised this Streamlit
+application on November 24-28, 2026.
+"""
 
 from __future__ import annotations
 

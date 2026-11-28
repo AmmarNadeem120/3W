@@ -1,4 +1,8 @@
-"""Presentation models and figures for the ProcessSentinel dashboard."""
+"""Presentation models and figures for the ProcessSentinel dashboard.
+
+AI assistance: OpenAI Codex generated this dashboard support module on November
+27-28, 2026.
+"""
 
 from __future__ import annotations
 

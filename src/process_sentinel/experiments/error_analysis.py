@@ -494,6 +494,12 @@ def _render_report(result: dict[str, Any]) -> str:
             "",
             "High top-three coverage means residual attribution is useful for directing attention, but imperfect top-one agreement shows that a single sensor should not be presented as a definitive root cause. Counterfactual drops are exact for max/sum/mean residual scores and are intentionally omitted for covariance-coupled sequence scores.",
             "",
+            "## Why the Models Fail",
+            "",
+            "The failures are structured rather than random. Misses concentrate at operating points 010, 011, and 018, while false alarms concentrate at 001 and the nominal-only point 032. This operating-point concentration, together with the rejected stage-aware residual calibration and supervised verifier experiments, indicates that normal batch regime and stage changes shift score distributions in ways that do not transfer cleanly across operating conditions.",
+            "",
+            "The sequence detector has high phase-1 recall but a high nominal validation false-positive rate, so it reacts quickly to both faults and ordinary temporal transitions. PCA shows the opposite failure mode after alarm control: very high point precision but low event recall, consistent with a conservative linear reconstruction detector that misses faults outside its strongest retained correlation structure. The operational z-score model accepts lower coverage in exchange for the only policy that clears both predeclared validation gates.",
+            "",
             "The locked test partition was not loaded or scored.",
             "",
         ]

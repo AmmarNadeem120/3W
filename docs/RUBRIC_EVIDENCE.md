@@ -43,13 +43,13 @@ completed items and will stay within the 15-item limit.
 | Defined and trained a custom neural-network architecture | 5 | Custom denoising autoencoder | Complete |
 | Feature selection or dimensionality reduction | 5 | Filter constant channels and fit PCA retained-variance configurations | Complete; four PCA configurations and scree plot |
 | Proper train/validation/test split | 3 | Preserve complete runs and keep a locked audit set | Complete; one-time locked audit documented |
-| Modular code design | 3 | Separate data, model, evaluation, experiment, replay, and CLI responsibilities into reusable modules | Complete; importable package and thin scripts |
+| Interpretability or explainability analysis | 7 | Validate first-alert sensor evidence and counterfactual score removal | Complete; top-1/top-3 agreement, evidence shares, and score drops generated |
 | At least three appropriate evaluation metrics | 3 | Report AUPRC, event recall, early detection, delay, and false alarms | Complete; development and locked reports generated |
-| Measured inference time or computational efficiency | 3 | Time scoring and normalize latency per observation for learned models | Complete; committed JSON reports contain timings |
+| Ensemble method combining predictions from at least two distinct models | 7 | Fuse level-shift and rate-of-change detectors and quantify impact | Complete; single-branch, ALARM-leading, and balanced comparisons generated |
 
 The completed self-assessment selects 15 distinct Machine Learning items worth
-83 raw points, capped at 73 by the rubric. The 14 source-strong claims excluding
-the potentially ambiguous local web-deployment claim total exactly 73 points.
+91 raw points, capped at 73 by the rubric. The 14 source-strong claims excluding
+the potentially ambiguous local web-deployment claim total 81 points.
 
 ## Work Completed So Far
 
@@ -109,7 +109,7 @@ the potentially ambiguous local web-deployment claim total exactly 73 points.
   1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 75 passing automated tests.
+- Added 83 passing automated tests.
 - Reimplemented the NoBOOM Appendix F threshold family on the original 28/63
   train/test protocol. The 128-configuration search reaches normalized ALARM
   `0.2344` versus the published `0.15`; direct comparison also records higher

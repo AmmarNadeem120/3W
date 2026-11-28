@@ -1,4 +1,7 @@
-"""Tests for dashboard-facing model and replay semantics."""
+"""Tests for dashboard-facing model and replay semantics.
+
+AI assistance: OpenAI Codex generated these tests on November 27-28, 2026.
+"""
 
 from pathlib import Path
 from types import SimpleNamespace

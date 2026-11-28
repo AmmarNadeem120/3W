@@ -102,6 +102,14 @@ OpenAI Codex generated or substantially drafted the following work:
   final comparison figure, and locked report on November 24, 2026.
 - Completed rubric self-assessment, final report, and modular demo and technical
   walkthrough recording scripts on November 24, 2026.
+- NoBOOM threshold-family reproduction, causal alarm-control extension,
+  official-protocol TCN investigation, dual-scale level/rate-of-change search,
+  five-seed reporting, and protocol-comparability documentation on November
+  26-27, 2026.
+- Professor-facing Streamlit model evidence dashboard, focused ten-model
+  catalog, explicit NoBOOM/ProcessSentinel ownership labels, plain-language
+  threshold interpretation, responsive browser verification, and dashboard
+  tests on November 27, 2026.
 
 Codex also diagnosed and revised several incorrect or incomplete initial
 assumptions:
@@ -120,8 +128,7 @@ assumptions:
   suite runs reproducibly in the project workspace.
 
 AI-assisted source files carry file-level comments at the granularity required
-by the course policy. This account will be updated with later model development,
-debugging, and student modifications before submission.
+by the course policy.
 
 ## Third-Party Libraries and Models
 

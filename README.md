@@ -256,6 +256,8 @@ reports/figures/      Curated figures suitable for the final report
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Rubric evidence](docs/RUBRIC_EVIDENCE.md)
 - [Direct ML claim audit](docs/ML_CLAIM_AUDIT.md)
+- [Final rubric audit](docs/FINAL_RUBRIC_AUDIT.md)
+- [Complete-run split protocol](docs/SPLIT_PROTOCOL.md)
 - [NoBOOM protocol comparability](docs/NOBOOM_PROTOCOL_COMPARABILITY.md)
 - [Final report](docs/FINAL_REPORT.md)
 - [Completed self-assessment](deliverables/self_assessment.docx)
