@@ -16,9 +16,15 @@ The ML cap therefore does not depend on that interpretation.
 
 - Git history contains one author identity across all project commits.
 - The Streamlit application was opened in a live desktop and mobile browser.
-  Its project overview, focused ten-model catalog, separate evaluation cohorts,
-  and chronological replay all load; model switching, alarm-mode switching,
-  and replay stepping work without browser errors.
+  Its project overview, focused ten-model catalog, unified official-protocol
+  comparison, and chronological replay all load. The final dual-scale, DAE,
+  and Transformer official-protocol artifacts were replayed without browser
+  errors; model switching and replay stepping work.
+- Z-score, PCA, DAE, Transformer, and the final dual-scale detector were all
+  evaluated on the same official 28-train / 63-test hard-fault task under five
+  frozen seeds. The measured mean ALARM values are 0.0818, 0.0823, 0.0975,
+  0.0659, and 0.2278, respectively. The paper's five rows remain explicitly
+  labeled as paper-reported means because their per-seed rows are unavailable.
 - The balanced detector was reconstructed from 28 raw nominal runs and
   evaluated on all 63 raw test runs under five frozen random seeds. All five
   output hashes, selected policies, and metric rows match: ALARM 0.2278010230,
@@ -30,7 +36,7 @@ The ML cap therefore does not depend on that interpretation.
 | # | Claim | Pts | Verdict | Direct source finding |
 |---:|---|---:|---|---|
 | 1 | Solo project | 10 | Strong | `git shortlog` shows one author identity across the project history. |
-| 2 | Functional deployed web application | 10 | Supportable, wording risk | `app.py` and `dashboard.py` implement a runnable Streamlit interface around committed reports and model artifacts. Overview, comparison, and replay workspaces were browser-verified. The rubric does not explicitly require public hosting, but a grader could interpret “deployed” more narrowly than a locally runnable app. |
+| 2 | Functional deployed web application | 10 | Supportable, wording risk | `app.py` and `dashboard.py` implement a runnable Streamlit interface around committed reports and model artifacts. The unified overview/comparison and official-protocol model replays were browser-verified. The rubric does not explicitly require public hosting, but a grader could interpret “deployed” more narrowly than a locally runnable app. |
 | 3 | Applied ML to time-series anomaly detection | 7 | Strong | `models/temporal.py` implements a causal past-window predictor and `experiments/temporal.py` trains and evaluates it on phased industrial sensor sequences. This evidence is separate from the LSTM/TCN claim. |
 | 4 | Distinct time-series architecture | 7 | Strong | `models/sequence.py` contains a stacked LSTM predictor and a left-padded dilated causal TCN with multi-horizon future targets. The window dataset never places target samples in the input context. |
 | 5 | Properly normalized or standardized input features/data | 3 | Strong | `AutoencoderPreprocessor.fit` removes constant channels and fits `StandardScaler` only on supplied nominal training runs; `transform` reuses those stored parameters for every later partition. The same train-only pattern appears in the z-score, PCA, Transformer, and causal-feature preprocessors. |

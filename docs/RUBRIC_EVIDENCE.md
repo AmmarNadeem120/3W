@@ -97,8 +97,10 @@ the potentially ambiguous local web-deployment claim total 81 points.
 - Built and browser-tested a responsive Streamlit model evidence dashboard. A
   professor-facing overview attributes NoBOOM, distinguishes its five original
   paper models from four course comparison models plus the final dual-scale
-  detector, and explains the recorded-data replay. The comparison and replay workspaces separate evaluation cohorts and
-  provide plain-language status, metrics, threshold distance, fault/alarm
+  detector, and explains the recorded-data replay. The primary comparison uses
+  one official 28-train / 63-test cohort for all ten rows and clearly labels
+  measured versus paper-reported five-seed means. The replay workspace provides
+  plain-language status, metrics, threshold distance, fault/alarm
   timelines, event outcomes, and sensor evidence while excluding the custom
   locked set.
 - Computed 300 complete-run bootstrap samples per model and froze the final
@@ -109,7 +111,13 @@ the potentially ambiguous local web-deployment claim total 81 points.
   1.90, with complete-run bootstrap intervals and no post-test tuning.
 - Generated a portable fitted model, focused results, a score-distribution
   figure, and a representative run replay plot.
-- Added 83 passing automated tests.
+- Added 88 passing automated tests.
+- Added one unified NoBOOM evaluation artifact for z-score, PCA, DAE,
+  Transformer, and the final dual-scale detector. Every model uses the same
+  official 28 nominal training runs, 63 labeled test runs, hard-fault target,
+  five frozen seeds, and five NoBOOM metrics; per-seed rows, means, and sample
+  standard deviations are retained in
+  `reports/unified_noboom_evaluation.json`.
 - Reimplemented the NoBOOM Appendix F threshold family on the original 28/63
   train/test protocol. The 128-configuration search reaches normalized ALARM
   `0.2344` versus the published `0.15`; direct comparison also records higher

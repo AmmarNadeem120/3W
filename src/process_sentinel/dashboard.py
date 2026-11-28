@@ -115,7 +115,18 @@ def _metrics(values: Mapping[str, Any], validation_fpr: Any = None) -> dict:
             else values.get("point_false_positive_rate")
         ),
         "median_delay": _number(values.get("median_detection_delay_steps")),
+        "normalized_alarm_sd": _number(values.get("normalized_alarm_sd")),
     }
+
+
+def _seed_mean_metrics(model: Mapping[str, Any]) -> dict[str, Any]:
+    """Flatten a five-seed metric summary for dashboard presentation."""
+    summary = model["metric_summary"]
+    values = {key: item["mean"] for key, item in summary.items()}
+    values["normalized_alarm_sd"] = summary["normalized_alarm"][
+        "sample_standard_deviation"
+    ]
+    return values
 
 
 def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
@@ -125,7 +136,6 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
     sequence = _read_json(reports / "sequence_predictors.json")
     ensemble = _read_json(reports / "ensemble.json")
     supervised = _read_json(reports / "supervised_verifier.json")
-    balanced = _read_json(reports / "noboom_balanced_refinement.json")
     threshold = _read_json(reports / "noboom_threshold_reproduction.json")
     alarm_control = _read_json(reports / "noboom_alarm_control.json")
     benchmark_tcn = _read_json(reports / "noboom_tcn_challenger.json")
@@ -135,77 +145,6 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
     def add(summary: ModelSummary) -> None:
         catalog[summary.key] = summary
 
-    add(
-        ModelSummary(
-            key="balanced_ensemble",
-            name="Final dual-scale detector",
-            family="50-second level shift + 5-second rate-of-change detection",
-            cohort="benchmark",
-            cohort_label="NoBOOM official test cohort",
-            status="Final benchmark architecture",
-            status_tone="success",
-            description=(
-                "Runs two statistical branches in parallel: one catches sustained "
-                "sensor level changes over 50 seconds and one catches abrupt changes "
-                "over 5 seconds. It converts both scores to comparable nominal-tail "
-                "evidence, averages them, and stabilizes the warning with persistence, "
-                "release, and cooldown logic."
-            ),
-            metrics=_metrics(balanced["selected"]["metrics"]),
-            source="reports/noboom_balanced_refinement.json",
-            origin="ProcessSentinel final model",
-            replay_kind="balanced",
-        )
-    )
-    paper_methods = {
-        "paper_threshold": (
-            "NoBOOM paper: threshold detector",
-            "Moving-window statistical rule",
-            "Compares each sensor with a rolling mean and standard-deviation boundary.",
-            "threshold",
-        ),
-        "paper_kmeans": (
-            "NoBOOM paper: k-means",
-            "Shallow clustering baseline",
-            "Learns clusters of normal windows and scores observations far from them.",
-            "kmeans",
-        ),
-        "paper_eif": (
-            "NoBOOM paper: Extended Isolation Forest",
-            "Randomized isolation-tree baseline",
-            "Scores observations that are easy for randomized trees to isolate.",
-            "eif",
-        ),
-        "paper_lstm_ae": (
-            "NoBOOM paper: LSTM autoencoder",
-            "Recurrent reconstruction network",
-            "Reconstructs normal sensor windows and treats large reconstruction errors as anomalies.",
-            "lstm_autoencoder",
-        ),
-        "paper_lstm_p": (
-            "NoBOOM paper: LSTM predictor",
-            "Recurrent future-state predictor",
-            "Predicts future sensor values and treats large prediction errors as anomalies.",
-            "lstm_predictor",
-        ),
-    }
-    for key, (name, family, description, report_key) in paper_methods.items():
-        add(
-            ModelSummary(
-                key=key,
-                name=name,
-                family=family,
-                cohort="benchmark",
-                cohort_label="NoBOOM official test cohort",
-                status="Original paper result",
-                status_tone="neutral",
-                description=description,
-                metrics=_metrics(balanced["published_methods"][report_key]),
-                source="NoBOOM paper, Appendix F, Table 7",
-                origin="NoBOOM paper",
-                replay_note="The paper reports aggregate metrics but does not provide this fitted checkpoint.",
-            )
-        )
     add(
         ModelSummary(
             key="noboom_threshold",
@@ -264,38 +203,6 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
     )
 
     project_definitions = {
-        "zscore": (
-            "Sensor z-score",
-            "Statistical threshold baseline",
-            "Operational selection",
-            "success",
-            "Flags the largest absolute train-standardized sensor deviation.",
-            "zscore",
-        ),
-        "pca": (
-            "PCA reconstruction",
-            "Linear multivariate reconstruction",
-            "Baseline",
-            "neutral",
-            "Flags readings that cannot be reconstructed from dominant linear sensor relationships.",
-            "pca",
-        ),
-        "autoencoder": (
-            "Denoising autoencoder",
-            "Nonlinear reconstruction network",
-            "Research candidate",
-            "info",
-            "Learns to reconstruct clean nominal sensor states from corrupted inputs.",
-            "autoencoder",
-        ),
-        "transformer": (
-            "Causal Transformer",
-            "Past-window next-state prediction",
-            "Research candidate",
-            "info",
-            "Predicts the next sensor state from the previous 30 seconds and scores the residual.",
-            "transformer",
-        ),
         "sequence": (
             "Causal TCN predictor",
             "Dilated temporal convolution",
@@ -382,6 +289,134 @@ def load_model_catalog(repo_root: Path) -> dict[str, ModelSummary]:
             replay_note="The verifier is documented as a rejected cross-validation branch.",
         )
     )
+
+    # The main application compares only this single official-protocol report.
+    # Earlier development results remain available as supporting experiment
+    # artifacts, but they must not overwrite or mix with the headline benchmark.
+    unified_path = reports / "unified_noboom_evaluation.json"
+    unified = _read_json(unified_path) if unified_path.exists() else None
+    project_definitions = {
+        "balanced_ensemble": (
+            "Final dual-scale detector",
+            "50-second level shift + 5-second rate-of-change detection",
+            "Runs a slow sustained-change branch and a fast rate-of-change branch, "
+            "then fuses their evidence into one causal alarm.",
+            "balanced",
+        ),
+        "zscore": (
+            "Sensor z-score",
+            "Statistical threshold baseline",
+            "Flags the largest absolute deviation from nominal sensor statistics.",
+            "zscore",
+        ),
+        "pca": (
+            "PCA reconstruction",
+            "Linear multivariate reconstruction",
+            "Flags sensor readings that the nominal principal-component subspace "
+            "cannot reconstruct.",
+            "pca",
+        ),
+        "autoencoder": (
+            "Denoising autoencoder",
+            "Nonlinear reconstruction network",
+            "Reconstructs clean nominal sensor states from corrupted inputs and "
+            "scores the reconstruction residual.",
+            "autoencoder",
+        ),
+        "transformer": (
+            "Causal Transformer",
+            "Past-window next-state prediction",
+            "Predicts the next sensor state from the previous 30 seconds and "
+            "scores the prediction residual.",
+            "transformer",
+        ),
+    }
+    for key, (name, family, description, replay_kind) in project_definitions.items():
+        model = unified["models"][key] if unified is not None else None
+        add(
+            ModelSummary(
+                key=key,
+                name=name,
+                family=family,
+                cohort="benchmark",
+                cohort_label="Unified NoBOOM 28-train / 63-test protocol",
+                status=(
+                    "Our measured five-seed mean"
+                    if model is not None
+                    else "Unified benchmark running"
+                ),
+                status_tone="success" if key == "balanced_ensemble" else "info",
+                description=description,
+                metrics=(
+                    _metrics(_seed_mean_metrics(model))
+                    if model is not None
+                    else _metrics({})
+                ),
+                source="reports/unified_noboom_evaluation.json",
+                origin="ProcessSentinel",
+                replay_kind=replay_kind if model is not None else None,
+                replay_note=(
+                    None
+                    if model is not None
+                    else "The unified benchmark and representative checkpoint are still running."
+                ),
+            )
+        )
+
+    paper_definitions = {
+        "paper_threshold": "threshold",
+        "paper_kmeans": "kmeans",
+        "paper_eif": "eif",
+        "paper_lstm_ae": "lstm_autoencoder",
+        "paper_lstm_p": "lstm_predictor",
+    }
+    paper_descriptions = {
+        "threshold": "Compares each sensor with a moving mean and variation boundary.",
+        "kmeans": "Scores normal-process windows by distance from learned clusters.",
+        "eif": "Scores windows that randomized isolation trees separate quickly.",
+        "lstm_autoencoder": "Reconstructs normal sensor windows with a recurrent network.",
+        "lstm_predictor": "Predicts future sensor states with a recurrent network.",
+    }
+    paper_names = {
+        "threshold": "NoBOOM threshold",
+        "kmeans": "NoBOOM k-means",
+        "eif": "NoBOOM Extended Isolation Forest",
+        "lstm_autoencoder": "NoBOOM LSTM autoencoder",
+        "lstm_predictor": "NoBOOM LSTM predictor",
+    }
+    legacy_published = None
+    if unified is None:
+        legacy_published = _read_json(
+            reports / "noboom_balanced_refinement.json"
+        )["published_methods"]
+    for dashboard_key, report_key in paper_definitions.items():
+        if unified is not None:
+            method = unified["published_methods"][report_key]
+        else:
+            method = {
+                "name": paper_names[report_key],
+                "architecture": paper_names[report_key].replace("NoBOOM ", ""),
+                "metrics": legacy_published[report_key],
+            }
+        add(
+            ModelSummary(
+                key=dashboard_key,
+                name=method["name"],
+                family=method["architecture"],
+                cohort="benchmark",
+                cohort_label="Unified NoBOOM 28-train / 63-test protocol",
+                status="Paper-reported five-seed mean",
+                status_tone="neutral",
+                description=paper_descriptions[report_key],
+                metrics=_metrics(method["metrics"]),
+                source="NoBOOM paper, Appendix F, Table 7",
+                origin="NoBOOM paper",
+                replay_note=(
+                    "The paper reports the five-seed aggregate but does not publish "
+                    "this fitted checkpoint or its per-seed rows."
+                ),
+            )
+        )
     return catalog
 
 

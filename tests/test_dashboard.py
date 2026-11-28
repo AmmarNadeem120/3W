@@ -47,7 +47,11 @@ def test_catalog_includes_every_completed_model_family() -> None:
         "project_ensemble",
         "supervised_verifier",
     }
-    assert catalog["zscore"].status == "Operational selection"
+    assert catalog["zscore"].status == "Our measured five-seed mean"
+    assert catalog["zscore"].cohort == "benchmark"
+    assert catalog["zscore"].cohort_label == (
+        "Unified NoBOOM 28-train / 63-test protocol"
+    )
     assert catalog["balanced_ensemble"].replay_available
     assert catalog["paper_kmeans"].replay_available is False
     assert catalog["paper_kmeans"].origin == "NoBOOM paper"
@@ -55,6 +59,7 @@ def test_catalog_includes_every_completed_model_family() -> None:
     assert len(PAPER_MODEL_KEYS) == 5
     assert COURSE_MODEL_KEYS == ("zscore", "pca", "autoencoder", "transformer")
     assert len(FOCAL_MODEL_KEYS) == 10
+    assert all(catalog[key].cohort == "benchmark" for key in FOCAL_MODEL_KEYS)
     assert catalog["balanced_ensemble"].name == "Final dual-scale detector"
 
 

@@ -6,15 +6,18 @@ ProcessSentinel is an applied machine learning project for early anomaly detecti
 
 ## Research Question
 
-Can a temporal anomaly detector identify industrial process faults earlier than PCA and autoencoder baselines while staying within a fixed false-alarm budget?
+Can statistical, reconstruction, and causal temporal models detect hard faults
+in a real batch-distillation process, and can a multi-scale detector improve
+NoBOOM's ALARM, event coverage, early detection, and alarm-fragmentation
+tradeoff on the same official benchmark?
 
 ## Project Status
 
-**Original locked study complete; published comparison active.** Five detector
-families, controlled ablations, error analysis, explanations, the replay
-application, and the one-time locked audit are complete. A separate experiment
-now evaluates new models against the NoBOOM paper's original train/test and
-metric protocol without altering the frozen study.
+**Unified NoBOOM comparison and supporting locked study complete.** The primary
+dashboard comparison evaluates the four course models and final dual-scale
+detector with NoBOOM's official 28/63 data roles and five-run reporting form.
+The earlier project-specific split remains supporting evidence for held-out
+testing and is not mixed into the benchmark table.
 
 ## Quick Start
 
@@ -28,6 +31,7 @@ python scripts/audit_dataset.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_buta
 python scripts/build_splits.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --output configs/splits/bpw_v1.json
 python scripts/run_zscore_baseline.py --config configs/zscore_baseline.yaml
 python scripts/run_alarm_control.py --config configs/alarm_control.yaml
+python scripts/run_unified_noboom_evaluation.py
 python -m pytest
 streamlit run app.py
 ```
@@ -49,9 +53,13 @@ specific failure revealed by these experiments.
 
 ## Evaluation
 
-All measurements from one physical run stay in the same split. Normalization,
-model fitting, and threshold calibration use training or validation data only.
-The locked test split is opened after model selection.
+The primary paper comparison fixes NoBOOM's 28 nominal training runs and 63
+labeled test runs for every model. Neural early stopping uses a chronological
+75/25 split inside each nominal run; classical models use the complete nominal
+cohort. Following NoBOOM's reported convention, score thresholds are selected
+by ALARM on the labeled benchmark cohort. The separate course-style study keeps
+whole physical runs in fit, validation, calibration, development, and locked
+test roles.
 
 Primary metrics are area under the precision-recall curve, event recall,
 early-detection frequency, point F1, false-alarm burden, and detection delay.
@@ -59,7 +67,32 @@ Evaluation includes operating-point and phase breakdowns, controlled
 ablations, complete-run confidence intervals, representative failure cases,
 sensor explanations, and exact NoBOOM ALARM scoring.
 
-### NoBOOM Reported-Value Comparison
+### Unified NoBOOM Comparison
+
+`reports/unified_noboom_evaluation.json` is the dashboard's single comparison
+source. It contains per-seed rows, means, and sample standard deviations for
+ProcessSentinel z-score, PCA, denoising-autoencoder, causal-Transformer, and
+dual-scale models. The five NoBOOM rows are the five-seed means reported in
+Appendix F, Table 7 because the paper does not publish its seed values or
+per-seed rows.
+
+| Model | Result source | ALARM mean | ALARM SD | Event recall | AAF | EDF | LDF |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Final dual-scale detector | Measured | 0.2278 | 0.0000 | 0.2468 | 1.11 | 0.2632 | 0.1579 |
+| Sensor z-score | Measured | 0.0818 | 0.0000 | 0.0779 | 6.83 | 0.0000 | 0.5000 |
+| PCA reconstruction | Measured | 0.0823 | 0.0000 | 0.0779 | 6.33 | 0.0000 | 0.5000 |
+| Denoising autoencoder | Measured | 0.0975 | 0.0075 | 0.1065 | 6.34 | 0.0400 | 0.4171 |
+| Causal Transformer | Measured | 0.0659 | 0.0052 | 0.0675 | 1.63 | 0.0000 | 0.3867 |
+| NoBOOM threshold | Paper-reported | 0.1500 | N/A | 0.1800 | 2.36 | 0.0700 | 0.3600 |
+| NoBOOM k-means | Paper-reported | 0.1300 | N/A | 0.1300 | 1.20 | 0.0000 | 0.4000 |
+| NoBOOM EIF | Paper-reported | 0.0300 | N/A | 0.0400 | 10.61 | 0.2200 | 0.2600 |
+| NoBOOM LSTM-AE | Paper-reported | 0.1300 | N/A | 0.1300 | 2.04 | 0.1000 | 0.3000 |
+| NoBOOM LSTM-P | Paper-reported | 0.1000 | N/A | 0.1300 | 3.44 | 0.1800 | 0.3500 |
+
+The final dual-scale detector is the only ProcessSentinel architecture that
+exceeds the paper's best normalized ALARM (`0.2278` versus `0.1500`). The four
+course models remain useful controlled comparisons, but their unified results
+do not support calling them competitive with the strongest NoBOOM baselines.
 
 A separate experiment uses NoBOOM's official 28 nominal training files, 63
 test files, 77 hard-fault events, and five metric definitions. It checks all
@@ -197,8 +230,11 @@ reported-value comparison. Its focused catalog contains ten results: the five
 original NoBOOM paper baselines, our four course comparison models (z-score,
 PCA, denoising autoencoder, and causal Transformer), and our final dual-scale
 benchmark detector. Intermediate and rejected experiments remain in the
-repository but do not clutter the grading interface. **Compare results** keeps the development and
-official NoBOOM cohorts separate. **Replay a process run** replaces filenames
+repository but do not clutter the grading interface. **Compare results** uses
+one official 28-train / 63-test table for our four course models, the final
+dual-scale detector, and the five NoBOOM paper methods. It distinguishes our
+measured five-seed means from the paper-reported five-seed means rather than
+mixing custom-development metrics into the benchmark. **Replay a process run** replaces filenames
 with fault scenarios, states whether a fault is present and whether the alarm is
 active, expresses the score as a percentage above or below its alert threshold,
 and reports event outcomes and sensor evidence in plain language. Replayable

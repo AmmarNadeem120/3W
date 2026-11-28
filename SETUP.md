@@ -268,13 +268,15 @@ streamlit run app.py
 
 Open `http://127.0.0.1:8501`. Begin with **Project overview** for the project
 question, NoBOOM attribution, original paper baselines, work completed here,
-and reported-value comparison. Use **Compare results** to review models within
-their documented cohort. Use **Replay a process run** to select a friendly fault
+and reported-value comparison. Use **Compare results** to review all ten models
+on the same official 28-train / 63-test task. ProcessSentinel rows show measured
+five-seed means and sample SD; NoBOOM rows show the paper-reported five-seed
+means because per-seed values were not published. Use **Replay a process run** to select a friendly fault
 scenario, inspect ground truth against the model alarm, see how far the anomaly
 score is above or below its threshold, and review event and sensor evidence.
-Models from the development and NoBOOM benchmark cohorts are displayed
-separately because their metrics are not directly interchangeable. The custom
-locked partition is not offered by the interface.
+The earlier custom development/locked metrics are retained in reports but are
+not mixed into the primary application table. The custom locked partition is
+not offered by the interface.
 
 Freeze the controlled development comparison and final selection artifact:
 

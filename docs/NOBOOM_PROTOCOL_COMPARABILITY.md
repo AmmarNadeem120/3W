@@ -1,59 +1,60 @@
-# NoBOOM Protocol Comparability
+# Unified NoBOOM Protocol
 
-## Conclusion
+## Primary Comparison
 
-ProcessSentinel uses the same public `batch bpw` train/test file roles and the
-same five metric definitions as NoBOOM, but it does not reproduce the authors'
-complete experiment exactly. Its values should be described as a reported-value
-comparison under a documented reimplementation, not as proof that it beat the
-NoBOOM team.
+The dashboard's primary table uses one task for every model: NoBOOM v1.0.0
+`batch bpw`, the 28 official `train_normal` runs, the 63 official `test` runs,
+all 18 source sensors, and the advanced hard-fault label. Every result uses the
+same ALARM, event-recall, AAF, EDF, and LDF implementations.
+
+The earlier project-specific development/locked split remains supporting course
+evidence. Its metrics are not mixed into the primary NoBOOM comparison.
 
 ## Protocol Matrix
 
-| Aspect | NoBOOM paper | ProcessSentinel balanced result | Match status |
-|---|---|---|---|
-| Dataset | NoBOOM `batch bpw` | NoBOOM v1.0.0 `batch bpw` | Same public dataset |
-| Sensor features | 18 | 18 | Same |
-| Training role | 28 fault-free runs, 189,444 observations | Same 28 `train_normal` files used for empirical rank calibration | Same files and role |
-| Test role | 63 runs, 395,712 observations | Same 63 `test` files | Same files and role |
-| Hard-fault events | 77 | 77 | Same |
-| Target | Advanced hard-fault phases, nonzero collapsed for binary detection | Same phased label and binary event definition | Same |
-| False-alarm tolerance | 2 | 2 | Same |
-| Metrics | Normalized ALARM, event recall, AAF, EDF, LDF | Same five formulas | Same public definitions |
-| Validation set | No separate validation role is specified for the reported table; parameter configurations and line-search predictions are evaluated per dataset | No separate validation set; the 63 labeled test runs select pair, fusion, score threshold, and alarm policy | Similar disclosed test-label selection, not independently held out |
-| Seeds | ALARM averaged over five seeds for each method | Complete reconstruction and 720-policy search repeated under five frozen random seeds; mean and sample SD reported | Same run count and aggregation form; different stochastic role |
-| Seed values | Not reported | `1107337247`, `960131660`, `946822242`, `1630823562`, `1934331375` | Cannot match exact seeds |
-| Model family | Threshold, k-means, EIF, LSTM-AE, LSTM-P | New rank-calibrated level/difference ensemble with causal alarm control | Different |
-| Exact runner | Not released | Repository implementation is fully released | Cannot match |
-| Sequence ordering and boundaries | Exact runner behavior not released | Sorted complete files, concatenated for the paper-level metric; alarm state resets per run | Not proven identical |
-| Threshold search | Paper says line search over anomaly scores in each dataset | Documented coarse-to-fine quantile search, then focused policy grid | Same idea, different unpublished resolution |
+| Aspect | NoBOOM paper | ProcessSentinel unified evaluation |
+|---|---|---|
+| Dataset | `batch bpw` | Same NoBOOM v1.0.0 dataset |
+| Training cohort | 28 fault-free runs, 189,444 observations | Same 28 files |
+| Test cohort | 63 runs, 395,712 observations | Same 63 files |
+| Sensor inputs | 18 source channels | Same 18 channels before train-only constant removal |
+| Target | Advanced hard-fault phases | Same phased target; nonzero means fault |
+| Hard-fault events | 77 | 77 |
+| False-alarm tolerance | 2 | 2 |
+| Metrics | ALARM, recall, AAF, EDF, LDF | Same five definitions |
+| Neural validation | TimeSeAD uses a chronological 75/25 split | Same 75/25 split inside each nominal run |
+| Classical fitting | Complete nominal training data | Complete nominal training data |
+| Threshold/configuration selection | ALARM line search on each labeled dataset | Same test-cohort ALARM selection convention |
+| Repetitions | Mean over five seeds | Mean and sample SD over five frozen seeds |
 
-## Seed Interpretation
+## Five Seeds
 
-The balanced winner has no stochastic model fitting. Empirical rank
-normalization, score fusion, threshold search, and policy enumeration are all
-deterministic. The complete experiment is nevertheless executed under five
-randomly generated seeds frozen in the configuration. All five output hashes,
-selected policies, and metrics are identical, so the reported sample standard
-deviation is zero. This matches NoBOOM's five-run reporting form but does not
-establish equivalence with randomness in the authors' unreleased runner.
+NoBOOM does not publish its seed values. ProcessSentinel therefore generated
+five unique seeds once and froze them in
+`configs/unified_noboom_evaluation.yaml`:
 
-The earlier neural experiments use project seed `387`, but those experiments
-are not the balanced benchmark result and should not be described as sharing a
-NoBOOM seed.
+```text
+1107337247
+960131660
+946822242
+1630823562
+1934331375
+```
 
-## Defensible Language
+The denoising autoencoder and Transformer are retrained under every seed, so
+their initialization, randomized sampling, and learned weights can vary.
+Z-score, PCA, and the final dual-scale detector have no stochastic fitting
+operation; repeating them under the five-seed harness correctly produces the
+same metrics and a sample standard deviation of zero.
 
-Use:
+## Result Sources
 
-> Under our documented reimplementation using the same public 28/63 file roles
-> and five metric definitions, the balanced configuration produced values on
-> the favorable side of the values reported in NoBOOM's table.
+- **ProcessSentinel rows:** independently measured per-seed rows, mean, and
+  sample standard deviation from `reports/unified_noboom_evaluation.json`.
+- **NoBOOM rows:** five-seed means transcribed from Appendix F, Table 7. The
+  paper does not publish per-seed rows, seed values, or standard deviations.
 
-Do not use:
-
-> We beat NoBOOM.
-
-> We exactly reproduced NoBOOM's experiment.
-
-> We used the same seed as NoBOOM.
+The shared public data roles and metrics make the values directly useful for a
+reported-result comparison. Exact numerical reproduction is still limited by
+the paper's unpublished seed values, runner details, ordering, and threshold
+line-search resolution.
