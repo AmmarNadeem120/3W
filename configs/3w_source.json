@@ -1,0 +1,28 @@
+{
+  "repository": "https://github.com/ricardovvargas/3w_dataset.git",
+  "commit": "507442cd550cd5dfcb42948c693b20bd4bac116b",
+  "paper_doi": "10.1016/j.petrol.2019.106223",
+  "notebook": {
+    "path": "demo_2_benchmark_anomaly_detection.ipynb",
+    "sha256": "a30a062c00c94f865c588446feb7536b8afcfe7f51150b87f570cf2bb908254a",
+    "python_version": "3.6.8"
+  },
+  "archive_volumes": [
+    {
+      "path": "data/data.7z.001",
+      "sha256": "2fa8f51c3c14cc73feeedc26398191a7cc8e82577859853cc552e431448d01bd"
+    },
+    {
+      "path": "data/data.7z.002",
+      "sha256": "2de1f3ccc7822e61dff748cf56bc67327327be0ccec0169d58353124f378a6bf"
+    },
+    {
+      "path": "data/data.7z.003",
+      "sha256": "c72558733a14dfc72e59a9cc233beab5f045768ab7eb6bfa91650b9c6135e9a4"
+    },
+    {
+      "path": "data/data.7z.004",
+      "sha256": "1558e4592581686d4c746eca312eaa66a134ef8a953c75c102c096cbbb192df7"
+    }
+  ]
+}

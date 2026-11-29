@@ -17,6 +17,7 @@ venv/
 .env
 .env.*
 !.env.example
+external/
 
 # Editors and operating systems
 .idea/
@@ -42,6 +43,4 @@ models/*
 runs/*
 !runs/.gitkeep
 
-# Local application output
-.streamlit/secrets.toml
 output/

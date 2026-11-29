@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "process-sentinel"
-version = "0.1.0"
-description = "Leak-resistant early anomaly detection for industrial process data"
+version = "0.2.0"
+description = "Reproducible anomaly detection on the 3W oil-well dataset"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 

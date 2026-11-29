@@ -1,7 +1,3 @@
-"""ProcessSentinel package.
+"""ProcessSentinel's reproducible 3W anomaly-detection study."""
 
-AI assistance: OpenAI Codex generated the initial package scaffold on
-November 22, 2026.
-"""
-
-__version__ = "0.1.0"
+__version__ = "0.2.0"

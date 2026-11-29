@@ -1,260 +1,70 @@
-# ProcessSentinel Setup
+# Setup
 
-## Prerequisites
+## Requirements
 
-- Windows 10 or later, Linux, or macOS
-- Python 3.14
+- Windows PowerShell or an equivalent shell
 - Git
-- At least 8 GB of free disk space for the initial dataset audit
-
-A CUDA-capable GPU is optional. Every baseline and the first neural model must remain runnable on CPU, although training will be slower.
+- Python 3.14
+- Enough free space for the 314 MB source archive and 122 MB selective extract
 
 ## Install
 
-From the repository root:
-
 ```powershell
+git clone <process-sentinel-repository-url>
+cd process-sentinel
+git switch 3w-benchmark
 py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-On Linux or macOS, activate the environment with:
+## Download the Frozen 3W Source
 
-```bash
-source .venv/bin/activate
-```
-
-## Verify the Environment
+Clone outside this repository's tracked files:
 
 ```powershell
-python --version
-python -m pytest
+git clone --depth 1 https://github.com/ricardovvargas/3w_dataset.git external/3w_dataset
+git -C external/3w_dataset checkout 507442cd550cd5dfcb42948c693b20bd4bac116b
 ```
 
-The smoke test should pass before dataset or experiment work begins.
+Verify the commit and archive hashes against `configs/3w_source.json`.
 
-## Dataset Setup
+## Extract Benchmark 2
 
-Download, extract, and verify the exact NoBOOM subset and committed split in
-one command:
+The setup command reads the multipart `data.7z.001` through `.004` archive and
+extracts only the 52 real instances used by Benchmark 2:
 
 ```powershell
-python scripts/setup_noboom_data.py
+python scripts/setup_3w_data.py external/3w_dataset/data/data.7z
 ```
 
-The command reuses a valid local archive or dataset. On a fresh clone it
-downloads NoBOOM v1.0.0 from the public Kaggle API, verifies the release
-checksum, extracts only the selected subset, recomputes its source fingerprint,
-and checks that every split matches `configs/splits/bpw_v1.json`.
-
-The equivalent manual download command is:
-
-```powershell
-curl.exe -L --fail --output data/raw/noboom-v1.0.0.zip "https://www.kaggle.com/api/v1/datasets/download/faebs94/noboom-anomaly-detection-in-chemical-processes?datasetVersionNumber=1"
-```
-
-Then extract only the selected batch-distillation subset:
-
-```powershell
-python scripts/extract_noboom_subset.py
-```
-
-Reproduce the Phase 0 audit:
-
-```powershell
-python scripts/audit_dataset.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --json-out reports/data_audit_bpw.json --markdown-out reports/data_audit_bpw.md
-```
-
-Expected release SHA-256:
+It is safe to resume the command after an interruption. A successful run prints:
 
 ```text
-812153A4EF49CF84CC27581D904CC85AD7FCAD1ECB222E16CE91B605E143B40F
+candidate_instances=52
+eligible_instances=36
 ```
 
-Downloaded data lives beneath `data/raw/` and must not be committed. Deterministic processed data will live beneath `data/processed/` and must be reproducible from scripts and configuration checked into Git.
+Raw data are ignored by Git.
 
-## GPU Notes
-
-The dependency file installs the standard PyTorch package. CUDA-specific installation instructions will be added only after the training environment is tested. Experiment metadata must record whether each run used CPU or CUDA.
-
-## Reproducing the Baselines
-
-Build the deterministic complete-run split manifest:
+## Verify
 
 ```powershell
-python scripts/build_splits.py data/raw/noboom-v1.0.0/batch_dist_ternary_1_butanol_2_propanol_water --output configs/splits/bpw_v1.json
+python -m pytest -q
+python scripts/audit_3w_data.py data/raw/3w-benchmark2/data
 ```
 
-Run only the current sensor z-score milestone:
+## Run the Published Protocol
 
 ```powershell
-python scripts/run_zscore_baseline.py --config configs/zscore_baseline.yaml
+python scripts/run_3w_benchmark2.py data/raw/3w-benchmark2/data `
+  --json-out reports/3w_benchmark2.json `
+  --csv-out reports/3w_benchmark2_rows.csv `
+  --classifier-jobs 1 `
+  --validate-reference
 ```
 
-This writes a portable model artifact to `models/zscore_baseline.json`, focused
-metrics and methodology under `reports/zscore_baseline.*`, and two diagnostic
-figures under `reports/figures/`.
-
-Reproduce the NoBOOM paper's complete `batch bpw` threshold experiment:
-
-```powershell
-python scripts/run_noboom_threshold_reproduction.py --config configs/noboom_threshold_reproduction.yaml
-```
-
-This experiment is independent of the project's earlier development/locked
-split. It loads the original 28 `train_normal` and 63 `test` runs, checks all
-128 moving-mean deviation configurations from Appendix F, selects the score
-threshold by ALARM line search, and compares normalized ALARM, event recall,
-AAF, EDF, and LDF directly with the published threshold row.
-
-Optimize causal alarm control against the same five NoBOOM metrics:
-
-```powershell
-python scripts/run_noboom_alarm_control.py --config configs/noboom_alarm_control.yaml
-```
-
-This loads the immutable threshold result, evaluates 512 persistence,
-hysteresis, duration, cooldown, and onset-threshold policies, and selects only
-by the paper's ALARM metric. It does not use the earlier project's FPR or recall
-gates.
-
-Search nominally calibrated level/difference threshold ensembles:
-
-```powershell
-python scripts/run_noboom_multiscale_ensemble.py --config configs/noboom_multiscale_ensemble.yaml
-```
-
-This maps six level and eight first-difference detectors to comparable nominal
-tail evidence, evaluates 96 max/mean pairs, and applies the 512-policy causal
-controller to the ALARM leaders and every candidate already on the favorable
-side of four reported reference metrics.
-
-Reproduce the focused all-five-metric refinement:
-
-```powershell
-python scripts/run_noboom_balanced_refinement.py --config configs/noboom_balanced_refinement.yaml
-```
-
-This consumes the committed multi-scale report and repeats the complete raw
-reconstruction plus 720-policy search. The ensemble has no stochastic fitting
-operation; the historical seed-labeled duplicate rows are not treated as
-independent evidence. This is a reported-value comparison, not proof that
-the unpublished NoBOOM seeds or runner were reproduced; see
-`docs/NOBOOM_PROTOCOL_COMPARABILITY.md`.
-
-Run the controlled component ablation:
-
-```powershell
-python scripts/run_noboom_component_ablation.py
-```
-
-This holds the official BPW cohort, score threshold, and controller fixed while
-removing the level branch, rate branch, or causal alarm-control stage.
-
-Run the PCA reconstruction milestone:
-
-```powershell
-python scripts/run_pca_baseline.py --config configs/pca_baseline.yaml
-```
-
-This evaluates four retained-variance configurations, writes the fitted
-development-leading artifact to `models/pca_baseline.json`, and produces a
-focused report plus explained-variance, score-distribution, and replay figures.
-
-Train and evaluate the three denoising-autoencoder configurations:
-
-```powershell
-python scripts/run_denoising_autoencoder.py --config configs/denoising_autoencoder.yaml
-```
-
-This CPU experiment uses all nominal fit observations, run-balanced shuffled
-mini-batches, validation-only architecture selection, and early stopping. It
-writes a portable JSON model, candidate metrics, training curves, score
-distributions, and an explained replay example.
-
-Train the causal temporal Transformer architecture search:
-
-```powershell
-python scripts/run_causal_transformer.py --config configs/causal_transformer.yaml
-```
-
-Each candidate predicts the next sensor vector from the previous 30 one-second
-vectors. `device: auto` uses CUDA when available and CPU otherwise;
-`mixed_precision: true` activates automatic mixed precision only on CUDA. The
-command writes a `.pt` checkpoint, JSON metadata and metrics, training curves,
-score distributions, and an explained replay example.
-
-Evaluate exact NoBOOM ALARM and cross-validate causal alarm-control policies
-against all completed detector artifacts:
-
-```powershell
-python scripts/run_alarm_control.py --config configs/alarm_control.yaml
-```
-
-This performs inference only; it does not retrain the neural models. It tests
-384 policy configurations per model, holds out complete operating points in
-five folds, writes `reports/alarm_control.*`, and never loads the locked test.
-
-Train the published-style multi-horizon LSTM-P and causal TCN challengers:
-
-```powershell
-python scripts/run_sequence_predictors.py --config configs/sequence_predictors.yaml
-```
-
-The published LSTM configuration uses 50 historical seconds, hidden widths 30
-and 20, and predicts three future vectors. The experiment also evaluates a
-longer LSTM and two dilated TCNs, then fits covariance-aware residual scoring
-from nominal calibration runs.
-
-Generate development-only error analysis and sensor-explanation validation:
-
-```powershell
-python scripts/run_error_analysis.py --config configs/error_analysis.yaml
-```
-
-This produces operating-point and phase breakdowns, batch-stage false-alarm
-counts, event-level miss/late-detection rows, residual sensor rankings, and
-counterfactual score-drop evidence. It does not load the locked test.
-
-Every development command refuses a configuration that enables the locked
-test.
-
-## Run Replay Application
-
-Start the local application from the repository root:
-
-```powershell
-streamlit run app.py
-```
-
-Open `http://127.0.0.1:8501`. Begin with **Project overview** for the project
-question, NoBOOM attribution, original paper baselines, work completed here,
-and reported-value comparison. Use **Compare results** to review all twelve results
-on the same official 28-train / 63-test task. ProcessSentinel rows distinguish
-deterministic results from actual five-seed neural means; NoBOOM rows show the
-paper-reported means because per-seed values were not published. The selector
-includes our stacked LSTM, dilated causal TCN, and dual-scale level-and-rate
-flagship. Use
-**Replay a process run** to select a friendly fault
-scenario, inspect ground truth against the model alarm, see how far the anomaly
-score is above or below its threshold, and review event and sensor evidence.
-The earlier custom development/locked metrics are retained in reports but are
-not mixed into the primary application table. The custom locked partition is
-not offered by the interface.
-
-Freeze the controlled development comparison and final selection artifact:
-
-```powershell
-python scripts/run_controlled_comparison.py --config configs/controlled_comparison.yaml
-```
-
-This computes 300 complete-run bootstrap samples per model and writes
-`models/final_selection.json`. It refuses locked-test configurations.
-
-## Locked Evaluation Status
-
-The one-time locked evaluation has already been completed and is committed at
-`reports/locked_test.*`. Do not delete that evidence or rerun the command. The
-runner refuses to overwrite the existing metrics file.
+The result files are written before reference validation. At this checkpoint,
+validation intentionally reports the documented modern-versus-legacy numerical
+gap. Do not describe the run as an exact reproduction until validation passes.
