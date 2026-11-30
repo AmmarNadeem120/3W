@@ -1,0 +1,87 @@
+{
+  "total_errors": 55,
+  "by_event": [
+    {
+      "event": "1",
+      "faults": 18,
+      "normal": 18,
+      "misses": 4,
+      "false_alarms": 0
+    },
+    {
+      "event": "2",
+      "faults": 96,
+      "normal": 96,
+      "misses": 11,
+      "false_alarms": 3
+    },
+    {
+      "event": "5",
+      "faults": 48,
+      "normal": 48,
+      "misses": 11,
+      "false_alarms": 4
+    },
+    {
+      "event": "6",
+      "faults": 24,
+      "normal": 24,
+      "misses": 7,
+      "false_alarms": 7
+    },
+    {
+      "event": "7",
+      "faults": 18,
+      "normal": 18,
+      "misses": 4,
+      "false_alarms": 0
+    },
+    {
+      "event": "8",
+      "faults": 12,
+      "normal": 12,
+      "misses": 0,
+      "false_alarms": 4
+    }
+  ],
+  "misses_by_period": {
+    "transition": 34,
+    "in_regime": 3
+  },
+  "errors_by_decision_path": {
+    "Base score below cutoff": 37,
+    "Base score above screening band": 18
+  },
+  "examples": [
+    {
+      "example": "Strong false alarm",
+      "instance_path": "8/WELL-00019_20170301182317.csv",
+      "sample": 5,
+      "seconds_after_fault_onset": -85.0,
+      "base_ratio": 67492.31351156477,
+      "auxiliary_ratio": 1932.5557337952473,
+      "period": "normal_test",
+      "decision_path": "Base score above screening band"
+    },
+    {
+      "example": "Miss at fault onset",
+      "instance_path": "5/WELL-00017_20140319141450.csv",
+      "sample": 6,
+      "seconds_after_fault_onset": 0.0,
+      "base_ratio": 3.03959549838307,
+      "auxiliary_ratio": 0.9771337328771261,
+      "period": "transition",
+      "decision_path": "Base score below cutoff"
+    },
+    {
+      "example": "Borderline alarm cleared",
+      "instance_path": "5/WELL-00017_20140319141450.csv",
+      "sample": 5,
+      "seconds_after_fault_onset": -191.0,
+      "base_ratio": 3.25043101194697,
+      "auxiliary_ratio": 0.8717784400969254,
+      "period": "normal_test",
+      "decision_path": "Shift below screening requirement"
+    }
+  ]
+}

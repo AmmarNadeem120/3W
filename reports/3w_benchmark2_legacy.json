@@ -1,0 +1,111 @@
+{
+  "source_commit": "507442cd550cd5dfcb42948c693b20bd4bac116b",
+  "notebook_sha256": "a30a062c00c94f865c588446feb7536b8afcfe7f51150b87f570cf2bb908254a",
+  "dataset_sha256": "d004951f822e71d7360e3b3c13bd316e12ec91583effcfb9bc93d539788cb235",
+  "stac_sha256": "2307c6541b63347d61c1e842a63e5c2c9b0a995e6e40499f7058211123111dff",
+  "environment": {
+    "platform": "Windows AMD64",
+    "python": "3.6.8",
+    "numpy": "1.17.0",
+    "pandas": "0.23.4",
+    "scipy": "1.3.0",
+    "scikit_learn": "0.20.2",
+    "tsfresh": "0.12.0"
+  },
+  "used_instances": 36,
+  "ignored_instances": 16,
+  "feature_calculators": [
+    "median",
+    "mean",
+    "standard_deviation",
+    "variance",
+    "maximum",
+    "minimum"
+  ],
+  "matches_notebook_feature_calculators": true,
+  "models": {
+    "Dummy": {
+      "scored_instances": 36,
+      "f1_mean": 0.5,
+      "f1_sample_sd": 0.0,
+      "expected_f1_mean": 0.5,
+      "expected_f1_sample_sd": 0.0,
+      "matches_to_six_decimals": true,
+      "mismatched_window_predictions": 0
+    },
+    "Isolation Forest": {
+      "scored_instances": 36,
+      "f1_mean": 0.7268518518518519,
+      "f1_sample_sd": 0.1821510701195,
+      "expected_f1_mean": 0.726852,
+      "expected_f1_sample_sd": 0.182151,
+      "matches_to_six_decimals": true,
+      "mismatched_window_predictions": 0
+    },
+    "One Class SVM - LINEAR": {
+      "scored_instances": 36,
+      "f1_mean": 0.41435185185185186,
+      "f1_sample_sd": 0.19465691339631533,
+      "expected_f1_mean": 0.414352,
+      "expected_f1_sample_sd": 0.194657,
+      "matches_to_six_decimals": true,
+      "mismatched_window_predictions": 0
+    },
+    "One Class SVM - POLY": {
+      "scored_instances": 36,
+      "f1_mean": 0.4722222222222221,
+      "f1_sample_sd": 0.18792940248258208,
+      "expected_f1_mean": 0.472222,
+      "expected_f1_sample_sd": 0.187929,
+      "matches_to_six_decimals": true,
+      "mismatched_window_predictions": 0
+    },
+    "One Class SVM - RBF": {
+      "scored_instances": 36,
+      "f1_mean": 0.5324074074074074,
+      "f1_sample_sd": 0.07527140780171114,
+      "expected_f1_mean": 0.532407,
+      "expected_f1_sample_sd": 0.075271,
+      "matches_to_six_decimals": true,
+      "mismatched_window_predictions": 0
+    },
+    "One Class SVM - SIGMOID": {
+      "scored_instances": 36,
+      "f1_mean": 0.46990740740740733,
+      "f1_sample_sd": 0.20133756872099964,
+      "expected_f1_mean": 0.469907,
+      "expected_f1_sample_sd": 0.201338,
+      "matches_to_six_decimals": true,
+      "mismatched_window_predictions": 0
+    }
+  },
+  "matches_notebook_f1_summaries": true,
+  "matches_notebook_window_labels": true,
+  "window_prediction_count": 2592,
+  "mismatched_window_predictions": 0,
+  "friedman_p_value": 1.4454692998100427e-09,
+  "expected_friedman_p_value": 1.4454692998100427e-09,
+  "holm_test": {
+    "Dummy vs Isolation Forest": {
+      "raw_p_value": 3.215955563207196e-05,
+      "adjusted_p_value": 0.00016079777816035978
+    },
+    "Dummy vs One Class SVM - LINEAR": {
+      "raw_p_value": 0.040627895878897036,
+      "adjusted_p_value": 0.16251158351558814
+    },
+    "Dummy vs One Class SVM - SIGMOID": {
+      "raw_p_value": 0.5287333251214301,
+      "adjusted_p_value": 1.0
+    },
+    "Dummy vs One Class SVM - RBF": {
+      "raw_p_value": 0.5495438817461777,
+      "adjusted_p_value": 1.0
+    },
+    "Dummy vs One Class SVM - POLY": {
+      "raw_p_value": 0.5707503880581737,
+      "adjusted_p_value": 1.0
+    }
+  },
+  "matches_notebook_statistical_tests": true
+}

@@ -1,0 +1,102 @@
+{
+  "models": {
+    "Additional corroboration for borderline alarms": {
+      "median_ms": 3.3798999793361872,
+      "mean_ms": 3.3695416609084026,
+      "p95_ms": 4.291424993425608
+    },
+    "Causal Transformer": {
+      "median_ms": 6.557650020113215,
+      "mean_ms": 6.424544443790284,
+      "p95_ms": 8.509999970556237
+    },
+    "Denoising autoencoder": {
+      "median_ms": 0.3317499649710953,
+      "mean_ms": 0.3579638853100025,
+      "p95_ms": 0.5090249760542065
+    },
+    "Four-model ensemble": {
+      "median_ms": 9.128000005148351,
+      "mean_ms": 8.8942250020207,
+      "p95_ms": 11.589250032557175
+    },
+    "Learned fusion, Adam": {
+      "median_ms": 3.981250018114224,
+      "mean_ms": 3.9210111151785694,
+      "p95_ms": 4.680999991251156
+    },
+    "Learned fusion, AdamW": {
+      "median_ms": 4.001499997684732,
+      "mean_ms": 4.010263891864775,
+      "p95_ms": 5.390874997829087
+    },
+    "Learned fusion, SGD with momentum": {
+      "median_ms": 3.985199989983812,
+      "mean_ms": 3.969950001596266,
+      "p95_ms": 4.8678499879315495
+    },
+    "Main cross-sensor screened detector": {
+      "median_ms": 3.4019500017166138,
+      "mean_ms": 3.329513890397114,
+      "p95_ms": 4.0024250047281384
+    },
+    "PCA reconstruction": {
+      "median_ms": 0.16545000835321844,
+      "mean_ms": 0.16803611328618395,
+      "p95_ms": 0.24557500728406012
+    },
+    "Recover missed alarms with two change signals": {
+      "median_ms": 3.4396499977447093,
+      "mean_ms": 3.4103166641822704,
+      "p95_ms": 4.231100014294498
+    },
+    "Sensor dynamics, fixed blend": {
+      "median_ms": 2.3016000050120056,
+      "mean_ms": 2.3383166634529413,
+      "p95_ms": 3.015874986886047
+    },
+    "Sensor dynamics, logistic blend": {
+      "median_ms": 1.88159997924231,
+      "mean_ms": 1.8926638844681696,
+      "p95_ms": 2.3701499885646626
+    },
+    "Short window with PCA": {
+      "median_ms": 2.3858500353526324,
+      "mean_ms": 2.3571472281926416,
+      "p95_ms": 2.7679000195348635
+    },
+    "Short window with cross-sensor ridge": {
+      "median_ms": 2.577199978986755,
+      "mean_ms": 2.4261888853895166,
+      "p95_ms": 2.927249966887757
+    },
+    "Stacked LSTM": {
+      "median_ms": 1.2373499921523035,
+      "mean_ms": 1.2768500083540049,
+      "p95_ms": 1.5278250211849809
+    },
+    "Weighted LSTM and Transformer": {
+      "median_ms": 8.051500015426427,
+      "mean_ms": 7.8741805595604495,
+      "p95_ms": 9.453124977881089
+    }
+  },
+  "legacy_exact_classifier_scoring_ms": {
+    "Dummy": 0.0987582736545139,
+    "Isolation Forest": 17.296420203314884,
+    "One Class SVM - LINEAR": 0.2708037694295247,
+    "One Class SVM - POLY": 0.3424353069729275,
+    "One Class SVM - RBF": 0.4823870129055447,
+    "One Class SVM - SIGMOID": 0.2425180541144477
+  },
+  "protocol": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0+cpu",
+    "sklearn": "1.9.1",
+    "recordings": 36,
+    "windows_in_each_batch": 12,
+    "repeats": 5,
+    "threads": 1,
+    "window_preprocessing_outside_timer": true
+  }
+}

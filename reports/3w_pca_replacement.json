@@ -1,0 +1,376 @@
+{
+  "calibration": {
+    "eligible_instances": 426,
+    "eligible_by_event_code": {
+      "1": 114,
+      "2": 16,
+      "6": 215,
+      "8": 81
+    },
+    "eligible_data_sha256": "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376ad559",
+    "original_calibration_sha256": "bbaa1cf323029797ff7ba2ecc52aca4b18ef23da02c60e0e6880c39bcceff5ea",
+    "false_positive_rate_budget": 0.0880281690140845,
+    "selected": {
+      "weight": 0.05,
+      "mean_micro_f1": 0.9215571205007824,
+      "false_positive_rate": 0.07785602503912363
+    },
+    "grid": [
+      {
+        "weight": 0.05,
+        "mean_micro_f1": 0.9215571205007824,
+        "false_positive_rate": 0.07785602503912363
+      },
+      {
+        "weight": 0.15,
+        "mean_micro_f1": 0.9215571205007824,
+        "false_positive_rate": 0.07785602503912363
+      },
+      {
+        "weight": 0.3,
+        "mean_micro_f1": 0.9215571205007824,
+        "false_positive_rate": 0.07785602503912363
+      }
+    ]
+  },
+  "evaluation": {
+    "calibration_sha256": "76948e4160de335872dcb9e39e1a93d4b39f6e999362dd9a3e0efb7e953a839a",
+    "frozen_ridge_weight": 0.05,
+    "models": {
+      "Published Isolation Forest": {
+        "paper_mean": {
+          "paper_precision": 0.7268518518518519,
+          "paper_recall": 0.7268518518518519,
+          "paper_f1": 0.7268518518518519
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.1821510701195,
+          "paper_recall": 0.1821510701195,
+          "paper_f1": 0.1821510701195
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.7333333333333333,
+          "fault_recall": 0.7129629629629629,
+          "fault_f1": 0.7230046948356808,
+          "false_positive_rate": 0.25925925925925924,
+          "confusion": {
+            "true_positive": 154,
+            "false_positive": 56,
+            "false_negative": 62,
+            "true_negative": 160
+          }
+        },
+        "instances": 36,
+        "events_detected": 33,
+        "events_detected_at_first_sampled_fault_window": 18,
+        "events_with_false_alarm": 23,
+        "median_first_detected_window_delay_seconds": 0.0
+      },
+      "Short-window detector with PCA": {
+        "paper_mean": {
+          "paper_precision": 0.8703703703703706,
+          "paper_recall": 0.8703703703703706,
+          "paper_f1": 0.8703703703703706
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.12351409604736859,
+          "paper_recall": 0.12351409604736859,
+          "paper_f1": 0.12351409604736859
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.9040404040404041,
+          "fault_recall": 0.8287037037037037,
+          "fault_f1": 0.8647342995169083,
+          "false_positive_rate": 0.08796296296296297,
+          "confusion": {
+            "true_positive": 179,
+            "false_positive": 19,
+            "false_negative": 37,
+            "true_negative": 197
+          }
+        },
+        "instances": 36,
+        "events_detected": 35,
+        "events_detected_at_first_sampled_fault_window": 16,
+        "events_with_false_alarm": 7,
+        "median_first_detected_window_delay_seconds": 122.0
+      },
+      "Short-window detector with cross-sensor ridge, matched weight": {
+        "paper_mean": {
+          "paper_precision": 0.8703703703703706,
+          "paper_recall": 0.8703703703703706,
+          "paper_f1": 0.8703703703703706
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.12351409604736859,
+          "paper_recall": 0.12351409604736859,
+          "paper_f1": 0.12351409604736859
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.9040404040404041,
+          "fault_recall": 0.8287037037037037,
+          "fault_f1": 0.8647342995169083,
+          "false_positive_rate": 0.08796296296296297,
+          "confusion": {
+            "true_positive": 179,
+            "false_positive": 19,
+            "false_negative": 37,
+            "true_negative": 197
+          }
+        },
+        "instances": 36,
+        "events_detected": 35,
+        "events_detected_at_first_sampled_fault_window": 16,
+        "events_with_false_alarm": 7,
+        "median_first_detected_window_delay_seconds": 122.0
+      },
+      "Short-window detector with cross-sensor ridge, simulation-selected weight": {
+        "paper_mean": {
+          "paper_precision": 0.8703703703703706,
+          "paper_recall": 0.8703703703703706,
+          "paper_f1": 0.8703703703703706
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.12351409604736859,
+          "paper_recall": 0.12351409604736859,
+          "paper_f1": 0.12351409604736859
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.9040404040404041,
+          "fault_recall": 0.8287037037037037,
+          "fault_f1": 0.8647342995169083,
+          "false_positive_rate": 0.08796296296296297,
+          "confusion": {
+            "true_positive": 179,
+            "false_positive": 19,
+            "false_negative": 37,
+            "true_negative": 197
+          }
+        },
+        "instances": 36,
+        "events_detected": 35,
+        "events_detected_at_first_sampled_fault_window": 16,
+        "events_with_false_alarm": 7,
+        "median_first_detected_window_delay_seconds": 122.0
+      },
+      "Short-window detector with no relationship branch": {
+        "paper_mean": {
+          "paper_precision": 0.8680555555555557,
+          "paper_recall": 0.8680555555555557,
+          "paper_f1": 0.8680555555555557
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.12178402689330486,
+          "paper_recall": 0.12178402689330486,
+          "paper_f1": 0.12178402689330486
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.8994974874371859,
+          "fault_recall": 0.8287037037037037,
+          "fault_f1": 0.8626506024096385,
+          "false_positive_rate": 0.09259259259259259,
+          "confusion": {
+            "true_positive": 179,
+            "false_positive": 20,
+            "false_negative": 37,
+            "true_negative": 196
+          }
+        },
+        "instances": 36,
+        "events_detected": 35,
+        "events_detected_at_first_sampled_fault_window": 16,
+        "events_with_false_alarm": 8,
+        "median_first_detected_window_delay_seconds": 122.0
+      }
+    },
+    "paired_against_pca": {
+      "Published Isolation Forest": {
+        "paper_f1": {
+          "difference": -0.14351851851851852,
+          "paired_well_95_percent_interval": [
+            -0.20062079124579124,
+            -0.09523809523809522
+          ]
+        },
+        "false_positive_rate": {
+          "difference": 0.1712962962962963,
+          "paired_well_95_percent_interval": [
+            0.016653225806451608,
+            0.32812500000000006
+          ]
+        },
+        "fault_f1": {
+          "difference": -0.16945989740107387,
+          "paired_well_95_percent_interval": [
+            -0.25685464657891127,
+            -0.11148703524955098
+          ]
+        }
+      },
+      "Short-window detector with cross-sensor ridge, matched weight": {
+        "paper_f1": {
+          "difference": 0.0,
+          "paired_well_95_percent_interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_positive_rate": {
+          "difference": 0.0,
+          "paired_well_95_percent_interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "fault_f1": {
+          "difference": 0.0,
+          "paired_well_95_percent_interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "Short-window detector with cross-sensor ridge, simulation-selected weight": {
+        "paper_f1": {
+          "difference": 0.0,
+          "paired_well_95_percent_interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_positive_rate": {
+          "difference": 0.0,
+          "paired_well_95_percent_interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "fault_f1": {
+          "difference": 0.0,
+          "paired_well_95_percent_interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "Short-window detector with no relationship branch": {
+        "paper_f1": {
+          "difference": -0.002314814814814816,
+          "paired_well_95_percent_interval": [
+            -0.00961538461538462,
+            0.0
+          ]
+        },
+        "false_positive_rate": {
+          "difference": 0.004629629629629629,
+          "paired_well_95_percent_interval": [
+            0.0,
+            0.019230769230769232
+          ]
+        },
+        "fault_f1": {
+          "difference": -0.0021367521367521383,
+          "paired_well_95_percent_interval": [
+            -0.008875739644970421,
+            0.0
+          ]
+        }
+      }
+    },
+    "paired_against_isolation_forest": {
+      "Short-window detector with PCA": {
+        "paper_f1": {
+          "difference": 0.14351851851851852,
+          "paired_well_95_percent_interval": [
+            0.09523809523809522,
+            0.20062079124579119
+          ]
+        },
+        "false_positive_rate": {
+          "difference": -0.1712962962962963,
+          "paired_well_95_percent_interval": [
+            -0.32812500000000006,
+            -0.01665322580645179
+          ]
+        },
+        "fault_f1": {
+          "difference": 0.16945989740107387,
+          "paired_well_95_percent_interval": [
+            0.11148703524955092,
+            0.25685464657891127
+          ]
+        }
+      },
+      "Short-window detector with cross-sensor ridge, matched weight": {
+        "paper_f1": {
+          "difference": 0.14351851851851852,
+          "paired_well_95_percent_interval": [
+            0.09523809523809522,
+            0.20062079124579119
+          ]
+        },
+        "false_positive_rate": {
+          "difference": -0.1712962962962963,
+          "paired_well_95_percent_interval": [
+            -0.32812500000000006,
+            -0.01665322580645179
+          ]
+        },
+        "fault_f1": {
+          "difference": 0.16945989740107387,
+          "paired_well_95_percent_interval": [
+            0.11148703524955092,
+            0.25685464657891127
+          ]
+        }
+      },
+      "Short-window detector with cross-sensor ridge, simulation-selected weight": {
+        "paper_f1": {
+          "difference": 0.14351851851851852,
+          "paired_well_95_percent_interval": [
+            0.09523809523809522,
+            0.20062079124579119
+          ]
+        },
+        "false_positive_rate": {
+          "difference": -0.1712962962962963,
+          "paired_well_95_percent_interval": [
+            -0.32812500000000006,
+            -0.01665322580645179
+          ]
+        },
+        "fault_f1": {
+          "difference": 0.16945989740107387,
+          "paired_well_95_percent_interval": [
+            0.11148703524955092,
+            0.25685464657891127
+          ]
+        }
+      },
+      "Short-window detector with no relationship branch": {
+        "paper_f1": {
+          "difference": 0.1412037037037037,
+          "paired_well_95_percent_interval": [
+            0.09338738368910782,
+            0.19623655913978497
+          ]
+        },
+        "false_positive_rate": {
+          "difference": -0.16666666666666666,
+          "paired_well_95_percent_interval": [
+            -0.3201838731443995,
+            -0.012808641975308798
+          ]
+        },
+        "fault_f1": {
+          "difference": 0.1673231452643217,
+          "paired_well_95_percent_interval": [
+            0.10933844318475754,
+            0.2527871356939452
+          ]
+        }
+      }
+    }
+  },
+  "decision_differences_ridge_vs_pca": 0
+}

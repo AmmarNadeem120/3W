@@ -1,0 +1,26 @@
+{
+  "dataset_sha256": "d004951f822e71d7360e3b3c13bd316e12ec91583effcfb9bc93d539788cb235",
+  "wells_by_partition": {
+    "development": [
+      "WELL-00001",
+      "WELL-00003",
+      "WELL-00009",
+      "WELL-00010",
+      "WELL-00011",
+      "WELL-00012",
+      "WELL-00017"
+    ],
+    "validation": [
+      "WELL-00002",
+      "WELL-00015",
+      "WELL-00019"
+    ],
+    "test": [
+      "WELL-00004",
+      "WELL-00006",
+      "WELL-00013",
+      "WELL-00016",
+      "WELL-00021"
+    ]
+  }
+}

@@ -1,0 +1,1051 @@
+{
+  "models": {
+    "Frozen main model": {
+      "paper_mean": {
+        "paper_precision": 0.8726851851851852,
+        "paper_recall": 0.8726851851851852,
+        "paper_f1": 0.8726851851851852
+      },
+      "paper_sample_sd": {
+        "paper_precision": 0.12358101113817196,
+        "paper_recall": 0.12358101113817196,
+        "paper_f1": 0.12358101113817196
+      },
+      "pooled_fault_metrics": {
+        "fault_precision": 0.9086294416243654,
+        "fault_recall": 0.8287037037037037,
+        "fault_f1": 0.8668280871670702,
+        "false_positive_rate": 0.08333333333333333,
+        "confusion": {
+          "true_positive": 179,
+          "false_positive": 18,
+          "false_negative": 37,
+          "true_negative": 198
+        }
+      },
+      "instances": 36,
+      "events_detected": 35,
+      "events_detected_at_first_sampled_fault_window": 16,
+      "events_with_false_alarm": 6,
+      "median_first_detected_window_delay_seconds": 122.0
+    },
+    "Learned fusion, Adam": {
+      "paper_mean": {
+        "paper_precision": 0.8680555555555557,
+        "paper_recall": 0.8680555555555557,
+        "paper_f1": 0.8680555555555557
+      },
+      "paper_sample_sd": {
+        "paper_precision": 0.1265773494620005,
+        "paper_recall": 0.1265773494620005,
+        "paper_f1": 0.1265773494620005
+      },
+      "pooled_fault_metrics": {
+        "fault_precision": 0.9076923076923077,
+        "fault_recall": 0.8194444444444444,
+        "fault_f1": 0.8613138686131386,
+        "false_positive_rate": 0.08333333333333333,
+        "confusion": {
+          "true_positive": 177,
+          "false_positive": 18,
+          "false_negative": 39,
+          "true_negative": 198
+        }
+      },
+      "instances": 36,
+      "events_detected": 35,
+      "events_detected_at_first_sampled_fault_window": 15,
+      "events_with_false_alarm": 6,
+      "median_first_detected_window_delay_seconds": 138.0
+    },
+    "Learned fusion, AdamW": {
+      "paper_mean": {
+        "paper_precision": 0.8680555555555557,
+        "paper_recall": 0.8680555555555557,
+        "paper_f1": 0.8680555555555557
+      },
+      "paper_sample_sd": {
+        "paper_precision": 0.1265773494620005,
+        "paper_recall": 0.1265773494620005,
+        "paper_f1": 0.1265773494620005
+      },
+      "pooled_fault_metrics": {
+        "fault_precision": 0.9076923076923077,
+        "fault_recall": 0.8194444444444444,
+        "fault_f1": 0.8613138686131386,
+        "false_positive_rate": 0.08333333333333333,
+        "confusion": {
+          "true_positive": 177,
+          "false_positive": 18,
+          "false_negative": 39,
+          "true_negative": 198
+        }
+      },
+      "instances": 36,
+      "events_detected": 35,
+      "events_detected_at_first_sampled_fault_window": 15,
+      "events_with_false_alarm": 6,
+      "median_first_detected_window_delay_seconds": 138.0
+    },
+    "Learned fusion, SGD with momentum": {
+      "paper_mean": {
+        "paper_precision": 0.8680555555555557,
+        "paper_recall": 0.8680555555555557,
+        "paper_f1": 0.8680555555555557
+      },
+      "paper_sample_sd": {
+        "paper_precision": 0.1265773494620005,
+        "paper_recall": 0.1265773494620005,
+        "paper_f1": 0.1265773494620005
+      },
+      "pooled_fault_metrics": {
+        "fault_precision": 0.9076923076923077,
+        "fault_recall": 0.8194444444444444,
+        "fault_f1": 0.8613138686131386,
+        "false_positive_rate": 0.08333333333333333,
+        "confusion": {
+          "true_positive": 177,
+          "false_positive": 18,
+          "false_negative": 39,
+          "true_negative": 198
+        }
+      },
+      "instances": 36,
+      "events_detected": 35,
+      "events_detected_at_first_sampled_fault_window": 15,
+      "events_with_false_alarm": 6,
+      "median_first_detected_window_delay_seconds": 138.0
+    },
+    "Published Isolation Forest": {
+      "paper_mean": {
+        "paper_precision": 0.7268518518518519,
+        "paper_recall": 0.7268518518518519,
+        "paper_f1": 0.7268518518518519
+      },
+      "paper_sample_sd": {
+        "paper_precision": 0.1821510701195,
+        "paper_recall": 0.1821510701195,
+        "paper_f1": 0.1821510701195
+      },
+      "pooled_fault_metrics": {
+        "fault_precision": 0.7333333333333333,
+        "fault_recall": 0.7129629629629629,
+        "fault_f1": 0.7230046948356808,
+        "false_positive_rate": 0.25925925925925924,
+        "confusion": {
+          "true_positive": 154,
+          "false_positive": 56,
+          "false_negative": 62,
+          "true_negative": 160
+        }
+      },
+      "instances": 36,
+      "events_detected": 33,
+      "events_detected_at_first_sampled_fault_window": 18,
+      "events_with_false_alarm": 23,
+      "median_first_detected_window_delay_seconds": 0.0
+    },
+    "Validation-selected screen": {
+      "paper_mean": {
+        "paper_precision": 0.8726851851851852,
+        "paper_recall": 0.8726851851851852,
+        "paper_f1": 0.8726851851851852
+      },
+      "paper_sample_sd": {
+        "paper_precision": 0.12358101113817196,
+        "paper_recall": 0.12358101113817196,
+        "paper_f1": 0.12358101113817196
+      },
+      "pooled_fault_metrics": {
+        "fault_precision": 0.9086294416243654,
+        "fault_recall": 0.8287037037037037,
+        "fault_f1": 0.8668280871670702,
+        "false_positive_rate": 0.08333333333333333,
+        "confusion": {
+          "true_positive": 179,
+          "false_positive": 18,
+          "false_negative": 37,
+          "true_negative": 198
+        }
+      },
+      "instances": 36,
+      "events_detected": 35,
+      "events_detected_at_first_sampled_fault_window": 16,
+      "events_with_false_alarm": 6,
+      "median_first_detected_window_delay_seconds": 122.0
+    }
+  },
+  "paired_against_main": {
+    "Learned fusion, Adam": {
+      "paper_f1": {
+        "difference": -0.004629629629629632,
+        "paired_well_95_percent_interval": [
+          -0.010752688172043015,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "difference": 0.0,
+        "paired_well_95_percent_interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fault_f1": {
+        "difference": -0.007407407407407412,
+        "paired_well_95_percent_interval": [
+          -0.017204301075268828,
+          0.0
+        ]
+      }
+    },
+    "Learned fusion, AdamW": {
+      "paper_f1": {
+        "difference": -0.004629629629629632,
+        "paired_well_95_percent_interval": [
+          -0.010752688172043015,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "difference": 0.0,
+        "paired_well_95_percent_interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fault_f1": {
+        "difference": -0.007407407407407412,
+        "paired_well_95_percent_interval": [
+          -0.017204301075268828,
+          0.0
+        ]
+      }
+    },
+    "Learned fusion, SGD with momentum": {
+      "paper_f1": {
+        "difference": -0.004629629629629632,
+        "paired_well_95_percent_interval": [
+          -0.010752688172043015,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "difference": 0.0,
+        "paired_well_95_percent_interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fault_f1": {
+        "difference": -0.007407407407407412,
+        "paired_well_95_percent_interval": [
+          -0.017204301075268828,
+          0.0
+        ]
+      }
+    },
+    "Published Isolation Forest": {
+      "paper_f1": {
+        "difference": -0.14583333333333334,
+        "paired_well_95_percent_interval": [
+          -0.20495495495495494,
+          -0.09574076971214021
+        ]
+      },
+      "false_positive_rate": {
+        "difference": 0.17592592592592593,
+        "paired_well_95_percent_interval": [
+          0.016666666666666663,
+          0.3387240783410136
+        ]
+      },
+      "fault_f1": {
+        "difference": -0.17156427450545098,
+        "paired_well_95_percent_interval": [
+          -0.2583879636090567,
+          -0.11350901549430965
+        ]
+      }
+    },
+    "Validation-selected screen": {
+      "paper_f1": {
+        "difference": 0.0,
+        "paired_well_95_percent_interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "difference": 0.0,
+        "paired_well_95_percent_interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fault_f1": {
+        "difference": 0.0,
+        "paired_well_95_percent_interval": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "paired_against_isolation_forest": {
+    "Frozen main model": {
+      "paper_f1": {
+        "difference": 0.14583333333333334,
+        "paired_well_95_percent_interval": [
+          0.09574076971214017,
+          0.20495495495495494
+        ]
+      },
+      "false_positive_rate": {
+        "difference": -0.17592592592592593,
+        "paired_well_95_percent_interval": [
+          -0.3387240783410138,
+          -0.016666666666666663
+        ]
+      },
+      "fault_f1": {
+        "difference": 0.17156427450545098,
+        "paired_well_95_percent_interval": [
+          0.11350901549430964,
+          0.25838796360905664
+        ]
+      }
+    },
+    "Learned fusion, Adam": {
+      "paper_f1": {
+        "difference": 0.1412037037037037,
+        "paired_well_95_percent_interval": [
+          0.09343325496342736,
+          0.2
+        ]
+      },
+      "false_positive_rate": {
+        "difference": -0.17592592592592593,
+        "paired_well_95_percent_interval": [
+          -0.3387240783410138,
+          -0.016666666666666663
+        ]
+      },
+      "fault_f1": {
+        "difference": 0.16415686709804359,
+        "paired_well_95_percent_interval": [
+          0.10943673872853439,
+          0.25120925197796856
+        ]
+      }
+    },
+    "Learned fusion, AdamW": {
+      "paper_f1": {
+        "difference": 0.1412037037037037,
+        "paired_well_95_percent_interval": [
+          0.09343325496342736,
+          0.2
+        ]
+      },
+      "false_positive_rate": {
+        "difference": -0.17592592592592593,
+        "paired_well_95_percent_interval": [
+          -0.3387240783410138,
+          -0.016666666666666663
+        ]
+      },
+      "fault_f1": {
+        "difference": 0.16415686709804359,
+        "paired_well_95_percent_interval": [
+          0.10943673872853439,
+          0.25120925197796856
+        ]
+      }
+    },
+    "Learned fusion, SGD with momentum": {
+      "paper_f1": {
+        "difference": 0.1412037037037037,
+        "paired_well_95_percent_interval": [
+          0.09343325496342736,
+          0.2
+        ]
+      },
+      "false_positive_rate": {
+        "difference": -0.17592592592592593,
+        "paired_well_95_percent_interval": [
+          -0.3387240783410138,
+          -0.016666666666666663
+        ]
+      },
+      "fault_f1": {
+        "difference": 0.16415686709804359,
+        "paired_well_95_percent_interval": [
+          0.10943673872853439,
+          0.25120925197796856
+        ]
+      }
+    },
+    "Validation-selected screen": {
+      "paper_f1": {
+        "difference": 0.14583333333333334,
+        "paired_well_95_percent_interval": [
+          0.09574076971214017,
+          0.20495495495495494
+        ]
+      },
+      "false_positive_rate": {
+        "difference": -0.17592592592592593,
+        "paired_well_95_percent_interval": [
+          -0.3387240783410138,
+          -0.016666666666666663
+        ]
+      },
+      "fault_f1": {
+        "difference": 0.17156427450545098,
+        "paired_well_95_percent_interval": [
+          0.11350901549430964,
+          0.25838796360905664
+        ]
+      }
+    }
+  },
+  "calibration_sha256": "25f5c24284471aa56b3023f6955aa53fb651269913c6cea4979e123d0197e477",
+  "validation": {
+    "training_recipe": {
+      "epochs": 30,
+      "batch_size": 128,
+      "learning_rate": 0.01,
+      "weight_decay": 0.0001,
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "sgd_momentum": 0.9
+    },
+    "validation_main": {
+      "correct": 1182,
+      "faults": 589,
+      "false_alarms": 49,
+      "windows": 1284,
+      "mean_micro_f1": 0.9205607476635514,
+      "fault_precision": 0.9231974921630094,
+      "fault_recall": 0.9174454828660437,
+      "false_positive_rate": 0.0763239875389408
+    },
+    "screen_sweep": [
+      {
+        "band_log": 0.025,
+        "shift_ratio": 1.25,
+        "correct": 1182,
+        "faults": 589,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9205607476635514,
+        "fault_precision": 0.9231974921630094,
+        "fault_recall": 0.9174454828660437,
+        "false_positive_rate": 0.0763239875389408
+      },
+      {
+        "band_log": 0.025,
+        "shift_ratio": 1.5,
+        "correct": 1182,
+        "faults": 589,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9205607476635514,
+        "fault_precision": 0.9231974921630094,
+        "fault_recall": 0.9174454828660437,
+        "false_positive_rate": 0.0763239875389408
+      },
+      {
+        "band_log": 0.025,
+        "shift_ratio": 2.0,
+        "correct": 1182,
+        "faults": 589,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9205607476635514,
+        "fault_precision": 0.9231974921630094,
+        "fault_recall": 0.9174454828660437,
+        "false_positive_rate": 0.0763239875389408
+      },
+      {
+        "band_log": 0.15,
+        "shift_ratio": 1.25,
+        "correct": 1181,
+        "faults": 588,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9197819314641744,
+        "fault_precision": 0.9230769230769231,
+        "fault_recall": 0.9158878504672897,
+        "false_positive_rate": 0.0763239875389408
+      },
+      {
+        "band_log": 0.15,
+        "shift_ratio": 1.5,
+        "correct": 1181,
+        "faults": 588,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9197819314641744,
+        "fault_precision": 0.9230769230769231,
+        "fault_recall": 0.9158878504672897,
+        "false_positive_rate": 0.0763239875389408
+      },
+      {
+        "band_log": 0.15,
+        "shift_ratio": 2.0,
+        "correct": 1181,
+        "faults": 588,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9197819314641744,
+        "fault_precision": 0.9230769230769231,
+        "fault_recall": 0.9158878504672897,
+        "false_positive_rate": 0.0763239875389408
+      },
+      {
+        "band_log": 0.3,
+        "shift_ratio": 1.25,
+        "correct": 1179,
+        "faults": 585,
+        "false_alarms": 48,
+        "windows": 1284,
+        "mean_micro_f1": 0.9182242990654206,
+        "fault_precision": 0.9241706161137441,
+        "fault_recall": 0.9112149532710281,
+        "false_positive_rate": 0.07476635514018691
+      },
+      {
+        "band_log": 0.3,
+        "shift_ratio": 1.5,
+        "correct": 1179,
+        "faults": 585,
+        "false_alarms": 48,
+        "windows": 1284,
+        "mean_micro_f1": 0.9182242990654206,
+        "fault_precision": 0.9241706161137441,
+        "fault_recall": 0.9112149532710281,
+        "false_positive_rate": 0.07476635514018691
+      },
+      {
+        "band_log": 0.3,
+        "shift_ratio": 2.0,
+        "correct": 1179,
+        "faults": 585,
+        "false_alarms": 48,
+        "windows": 1284,
+        "mean_micro_f1": 0.9182242990654206,
+        "fault_precision": 0.9241706161137441,
+        "fault_recall": 0.9112149532710281,
+        "false_positive_rate": 0.07476635514018691
+      }
+    ],
+    "selected_screen": {
+      "band_log": 0.025,
+      "shift_ratio": 1.25,
+      "correct": 1182,
+      "faults": 589,
+      "false_alarms": 49,
+      "windows": 1284,
+      "mean_micro_f1": 0.9205607476635514,
+      "fault_precision": 0.9231974921630094,
+      "fault_recall": 0.9174454828660437,
+      "false_positive_rate": 0.0763239875389408
+    },
+    "train_recordings": 319,
+    "validation_recordings": 107,
+    "optimizers": {
+      "SGD with momentum": {
+        "cutoff": -0.44999999999999973,
+        "correct": 1182,
+        "faults": 589,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9205607476635514,
+        "fault_precision": 0.9231974921630094,
+        "fault_recall": 0.9174454828660437,
+        "false_positive_rate": 0.0763239875389408
+      },
+      "Adam": {
+        "cutoff": -0.44999999999999973,
+        "correct": 1182,
+        "faults": 589,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9205607476635514,
+        "fault_precision": 0.9231974921630094,
+        "fault_recall": 0.9174454828660437,
+        "false_positive_rate": 0.0763239875389408
+      },
+      "AdamW": {
+        "cutoff": -0.44999999999999973,
+        "correct": 1182,
+        "faults": 589,
+        "false_alarms": 49,
+        "windows": 1284,
+        "mean_micro_f1": 0.9205607476635514,
+        "fault_precision": 0.9231974921630094,
+        "fault_recall": 0.9174454828660437,
+        "false_positive_rate": 0.0763239875389408
+      }
+    },
+    "top_optimizers": [
+      "SGD with momentum",
+      "Adam",
+      "AdamW"
+    ],
+    "optimizer_training_loss_by_seed": {
+      "SGD with momentum": [
+        0.413447767496109,
+        0.41339489817619324,
+        0.41354095935821533
+      ],
+      "Adam": [
+        0.4113615155220032,
+        0.41135382652282715,
+        0.41133859753608704
+      ],
+      "AdamW": [
+        0.411268025636673,
+        0.4112611413002014,
+        0.4112494885921478
+      ]
+    },
+    "split": {
+      "simulation_data_sha256": "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376ad559",
+      "train_recording_ids": [
+        "1/SIMULATED_00046.csv",
+        "1/SIMULATED_00105.csv",
+        "6/SIMULATED_00015.csv",
+        "6/SIMULATED_00163.csv",
+        "1/SIMULATED_00036.csv",
+        "6/SIMULATED_00133.csv",
+        "8/SIMULATED_00013.csv",
+        "6/SIMULATED_00103.csv",
+        "1/SIMULATED_00044.csv",
+        "6/SIMULATED_00101.csv",
+        "8/SIMULATED_00044.csv",
+        "1/SIMULATED_00048.csv",
+        "6/SIMULATED_00214.csv",
+        "1/SIMULATED_00081.csv",
+        "6/SIMULATED_00063.csv",
+        "8/SIMULATED_00081.csv",
+        "6/SIMULATED_00004.csv",
+        "6/SIMULATED_00047.csv",
+        "6/SIMULATED_00001.csv",
+        "1/SIMULATED_00084.csv",
+        "1/SIMULATED_00053.csv",
+        "8/SIMULATED_00032.csv",
+        "8/SIMULATED_00069.csv",
+        "6/SIMULATED_00080.csv",
+        "8/SIMULATED_00050.csv",
+        "6/SIMULATED_00151.csv",
+        "6/SIMULATED_00162.csv",
+        "8/SIMULATED_00057.csv",
+        "6/SIMULATED_00189.csv",
+        "6/SIMULATED_00159.csv",
+        "1/SIMULATED_00055.csv",
+        "1/SIMULATED_00022.csv",
+        "8/SIMULATED_00053.csv",
+        "6/SIMULATED_00009.csv",
+        "6/SIMULATED_00109.csv",
+        "1/SIMULATED_00020.csv",
+        "8/SIMULATED_00068.csv",
+        "6/SIMULATED_00031.csv",
+        "8/SIMULATED_00045.csv",
+        "1/SIMULATED_00008.csv",
+        "6/SIMULATED_00105.csv",
+        "6/SIMULATED_00035.csv",
+        "6/SIMULATED_00036.csv",
+        "8/SIMULATED_00060.csv",
+        "1/SIMULATED_00005.csv",
+        "1/SIMULATED_00075.csv",
+        "6/SIMULATED_00089.csv",
+        "1/SIMULATED_00097.csv",
+        "1/SIMULATED_00062.csv",
+        "6/SIMULATED_00113.csv",
+        "1/SIMULATED_00016.csv",
+        "6/SIMULATED_00128.csv",
+        "6/SIMULATED_00213.csv",
+        "6/SIMULATED_00028.csv",
+        "6/SIMULATED_00069.csv",
+        "6/SIMULATED_00056.csv",
+        "1/SIMULATED_00043.csv",
+        "1/SIMULATED_00063.csv",
+        "1/SIMULATED_00057.csv",
+        "6/SIMULATED_00020.csv",
+        "6/SIMULATED_00045.csv",
+        "6/SIMULATED_00127.csv",
+        "6/SIMULATED_00206.csv",
+        "8/SIMULATED_00046.csv",
+        "6/SIMULATED_00077.csv",
+        "6/SIMULATED_00071.csv",
+        "6/SIMULATED_00132.csv",
+        "6/SIMULATED_00111.csv",
+        "1/SIMULATED_00025.csv",
+        "1/SIMULATED_00102.csv",
+        "6/SIMULATED_00170.csv",
+        "6/SIMULATED_00012.csv",
+        "6/SIMULATED_00043.csv",
+        "1/SIMULATED_00042.csv",
+        "8/SIMULATED_00076.csv",
+        "6/SIMULATED_00106.csv",
+        "6/SIMULATED_00110.csv",
+        "6/SIMULATED_00175.csv",
+        "8/SIMULATED_00064.csv",
+        "8/SIMULATED_00073.csv",
+        "1/SIMULATED_00109.csv",
+        "8/SIMULATED_00030.csv",
+        "6/SIMULATED_00197.csv",
+        "6/SIMULATED_00125.csv",
+        "2/SIMULATED_00009.csv",
+        "1/SIMULATED_00040.csv",
+        "1/SIMULATED_00101.csv",
+        "1/SIMULATED_00092.csv",
+        "6/SIMULATED_00064.csv",
+        "1/SIMULATED_00111.csv",
+        "6/SIMULATED_00046.csv",
+        "1/SIMULATED_00094.csv",
+        "6/SIMULATED_00033.csv",
+        "6/SIMULATED_00188.csv",
+        "1/SIMULATED_00086.csv",
+        "1/SIMULATED_00060.csv",
+        "6/SIMULATED_00034.csv",
+        "1/SIMULATED_00071.csv",
+        "6/SIMULATED_00154.csv",
+        "6/SIMULATED_00086.csv",
+        "8/SIMULATED_00027.csv",
+        "1/SIMULATED_00009.csv",
+        "6/SIMULATED_00092.csv",
+        "6/SIMULATED_00058.csv",
+        "6/SIMULATED_00084.csv",
+        "6/SIMULATED_00149.csv",
+        "8/SIMULATED_00006.csv",
+        "1/SIMULATED_00110.csv",
+        "6/SIMULATED_00179.csv",
+        "6/SIMULATED_00042.csv",
+        "2/SIMULATED_00006.csv",
+        "8/SIMULATED_00025.csv",
+        "1/SIMULATED_00103.csv",
+        "1/SIMULATED_00045.csv",
+        "6/SIMULATED_00048.csv",
+        "6/SIMULATED_00157.csv",
+        "1/SIMULATED_00034.csv",
+        "6/SIMULATED_00050.csv",
+        "6/SIMULATED_00096.csv",
+        "6/SIMULATED_00211.csv",
+        "2/SIMULATED_00015.csv",
+        "6/SIMULATED_00091.csv",
+        "6/SIMULATED_00014.csv",
+        "6/SIMULATED_00039.csv",
+        "8/SIMULATED_00040.csv",
+        "6/SIMULATED_00030.csv",
+        "1/SIMULATED_00035.csv",
+        "8/SIMULATED_00011.csv",
+        "6/SIMULATED_00165.csv",
+        "6/SIMULATED_00037.csv",
+        "1/SIMULATED_00052.csv",
+        "6/SIMULATED_00158.csv",
+        "8/SIMULATED_00043.csv",
+        "6/SIMULATED_00114.csv",
+        "1/SIMULATED_00090.csv",
+        "2/SIMULATED_00013.csv",
+        "1/SIMULATED_00050.csv",
+        "1/SIMULATED_00061.csv",
+        "6/SIMULATED_00040.csv",
+        "6/SIMULATED_00123.csv",
+        "6/SIMULATED_00118.csv",
+        "6/SIMULATED_00002.csv",
+        "8/SIMULATED_00004.csv",
+        "2/SIMULATED_00012.csv",
+        "1/SIMULATED_00033.csv",
+        "6/SIMULATED_00210.csv",
+        "6/SIMULATED_00005.csv",
+        "6/SIMULATED_00060.csv",
+        "1/SIMULATED_00068.csv",
+        "1/SIMULATED_00113.csv",
+        "6/SIMULATED_00003.csv",
+        "1/SIMULATED_00064.csv",
+        "6/SIMULATED_00198.csv",
+        "6/SIMULATED_00178.csv",
+        "6/SIMULATED_00192.csv",
+        "6/SIMULATED_00093.csv",
+        "1/SIMULATED_00098.csv",
+        "8/SIMULATED_00007.csv",
+        "6/SIMULATED_00027.csv",
+        "8/SIMULATED_00072.csv",
+        "6/SIMULATED_00008.csv",
+        "6/SIMULATED_00094.csv",
+        "1/SIMULATED_00041.csv",
+        "6/SIMULATED_00139.csv",
+        "6/SIMULATED_00076.csv",
+        "2/SIMULATED_00016.csv",
+        "1/SIMULATED_00095.csv",
+        "2/SIMULATED_00011.csv",
+        "1/SIMULATED_00004.csv",
+        "1/SIMULATED_00058.csv",
+        "6/SIMULATED_00066.csv",
+        "1/SIMULATED_00096.csv",
+        "8/SIMULATED_00039.csv",
+        "6/SIMULATED_00176.csv",
+        "1/SIMULATED_00054.csv",
+        "8/SIMULATED_00035.csv",
+        "6/SIMULATED_00184.csv",
+        "6/SIMULATED_00074.csv",
+        "1/SIMULATED_00024.csv",
+        "1/SIMULATED_00056.csv",
+        "8/SIMULATED_00048.csv",
+        "6/SIMULATED_00065.csv",
+        "1/SIMULATED_00093.csv",
+        "6/SIMULATED_00208.csv",
+        "8/SIMULATED_00008.csv",
+        "1/SIMULATED_00079.csv",
+        "6/SIMULATED_00059.csv",
+        "6/SIMULATED_00140.csv",
+        "6/SIMULATED_00137.csv",
+        "6/SIMULATED_00088.csv",
+        "2/SIMULATED_00003.csv",
+        "6/SIMULATED_00078.csv",
+        "6/SIMULATED_00152.csv",
+        "6/SIMULATED_00129.csv",
+        "8/SIMULATED_00001.csv",
+        "6/SIMULATED_00067.csv",
+        "8/SIMULATED_00022.csv",
+        "1/SIMULATED_00027.csv",
+        "6/SIMULATED_00156.csv",
+        "1/SIMULATED_00074.csv",
+        "6/SIMULATED_00120.csv",
+        "8/SIMULATED_00029.csv",
+        "6/SIMULATED_00215.csv",
+        "2/SIMULATED_00002.csv",
+        "1/SIMULATED_00031.csv",
+        "8/SIMULATED_00034.csv",
+        "8/SIMULATED_00019.csv",
+        "6/SIMULATED_00155.csv",
+        "6/SIMULATED_00205.csv",
+        "8/SIMULATED_00055.csv",
+        "2/SIMULATED_00007.csv",
+        "6/SIMULATED_00202.csv",
+        "6/SIMULATED_00018.csv",
+        "1/SIMULATED_00091.csv",
+        "6/SIMULATED_00049.csv",
+        "8/SIMULATED_00005.csv",
+        "8/SIMULATED_00021.csv",
+        "8/SIMULATED_00009.csv",
+        "6/SIMULATED_00174.csv",
+        "8/SIMULATED_00033.csv",
+        "6/SIMULATED_00019.csv",
+        "1/SIMULATED_00112.csv",
+        "1/SIMULATED_00082.csv",
+        "6/SIMULATED_00010.csv",
+        "6/SIMULATED_00164.csv",
+        "8/SIMULATED_00003.csv",
+        "8/SIMULATED_00065.csv",
+        "6/SIMULATED_00068.csv",
+        "6/SIMULATED_00082.csv",
+        "6/SIMULATED_00145.csv",
+        "6/SIMULATED_00136.csv",
+        "6/SIMULATED_00160.csv",
+        "6/SIMULATED_00075.csv",
+        "8/SIMULATED_00056.csv",
+        "6/SIMULATED_00122.csv",
+        "8/SIMULATED_00026.csv",
+        "1/SIMULATED_00023.csv",
+        "6/SIMULATED_00051.csv",
+        "6/SIMULATED_00130.csv",
+        "6/SIMULATED_00124.csv",
+        "1/SIMULATED_00078.csv",
+        "6/SIMULATED_00212.csv",
+        "1/SIMULATED_00083.csv",
+        "8/SIMULATED_00002.csv",
+        "1/SIMULATED_00039.csv",
+        "6/SIMULATED_00187.csv",
+        "6/SIMULATED_00090.csv",
+        "8/SIMULATED_00061.csv",
+        "1/SIMULATED_00001.csv",
+        "6/SIMULATED_00079.csv",
+        "1/SIMULATED_00049.csv",
+        "8/SIMULATED_00016.csv",
+        "8/SIMULATED_00052.csv",
+        "6/SIMULATED_00191.csv",
+        "1/SIMULATED_00114.csv",
+        "6/SIMULATED_00166.csv",
+        "8/SIMULATED_00047.csv",
+        "1/SIMULATED_00106.csv",
+        "6/SIMULATED_00126.csv",
+        "6/SIMULATED_00190.csv",
+        "6/SIMULATED_00173.csv",
+        "8/SIMULATED_00015.csv",
+        "6/SIMULATED_00007.csv",
+        "6/SIMULATED_00148.csv",
+        "1/SIMULATED_00028.csv",
+        "6/SIMULATED_00108.csv",
+        "8/SIMULATED_00051.csv",
+        "8/SIMULATED_00066.csv",
+        "6/SIMULATED_00017.csv",
+        "1/SIMULATED_00107.csv",
+        "6/SIMULATED_00147.csv",
+        "1/SIMULATED_00037.csv",
+        "1/SIMULATED_00070.csv",
+        "1/SIMULATED_00011.csv",
+        "1/SIMULATED_00018.csv",
+        "6/SIMULATED_00081.csv",
+        "6/SIMULATED_00029.csv",
+        "6/SIMULATED_00032.csv",
+        "2/SIMULATED_00001.csv",
+        "6/SIMULATED_00112.csv",
+        "8/SIMULATED_00038.csv",
+        "8/SIMULATED_00063.csv",
+        "6/SIMULATED_00204.csv",
+        "1/SIMULATED_00003.csv",
+        "6/SIMULATED_00167.csv",
+        "6/SIMULATED_00185.csv",
+        "6/SIMULATED_00181.csv",
+        "8/SIMULATED_00059.csv",
+        "8/SIMULATED_00074.csv",
+        "6/SIMULATED_00024.csv",
+        "8/SIMULATED_00075.csv",
+        "6/SIMULATED_00193.csv",
+        "6/SIMULATED_00087.csv",
+        "1/SIMULATED_00104.csv",
+        "2/SIMULATED_00004.csv",
+        "1/SIMULATED_00067.csv",
+        "6/SIMULATED_00013.csv",
+        "1/SIMULATED_00047.csv",
+        "1/SIMULATED_00066.csv",
+        "6/SIMULATED_00172.csv",
+        "6/SIMULATED_00121.csv",
+        "6/SIMULATED_00073.csv",
+        "8/SIMULATED_00028.csv",
+        "6/SIMULATED_00006.csv",
+        "6/SIMULATED_00107.csv",
+        "6/SIMULATED_00200.csv",
+        "6/SIMULATED_00169.csv",
+        "6/SIMULATED_00038.csv",
+        "1/SIMULATED_00032.csv",
+        "8/SIMULATED_00020.csv",
+        "6/SIMULATED_00052.csv",
+        "6/SIMULATED_00100.csv",
+        "8/SIMULATED_00080.csv",
+        "1/SIMULATED_00059.csv",
+        "8/SIMULATED_00041.csv",
+        "8/SIMULATED_00078.csv",
+        "6/SIMULATED_00168.csv",
+        "6/SIMULATED_00053.csv",
+        "1/SIMULATED_00100.csv"
+      ],
+      "validation_recording_ids": [
+        "1/SIMULATED_00089.csv",
+        "6/SIMULATED_00026.csv",
+        "6/SIMULATED_00104.csv",
+        "8/SIMULATED_00042.csv",
+        "1/SIMULATED_00006.csv",
+        "6/SIMULATED_00201.csv",
+        "6/SIMULATED_00177.csv",
+        "8/SIMULATED_00031.csv",
+        "1/SIMULATED_00076.csv",
+        "1/SIMULATED_00029.csv",
+        "1/SIMULATED_00085.csv",
+        "1/SIMULATED_00019.csv",
+        "1/SIMULATED_00088.csv",
+        "1/SIMULATED_00072.csv",
+        "1/SIMULATED_00015.csv",
+        "6/SIMULATED_00097.csv",
+        "8/SIMULATED_00036.csv",
+        "1/SIMULATED_00108.csv",
+        "6/SIMULATED_00116.csv",
+        "1/SIMULATED_00038.csv",
+        "1/SIMULATED_00014.csv",
+        "8/SIMULATED_00077.csv",
+        "6/SIMULATED_00182.csv",
+        "6/SIMULATED_00146.csv",
+        "1/SIMULATED_00069.csv",
+        "1/SIMULATED_00012.csv",
+        "8/SIMULATED_00024.csv",
+        "8/SIMULATED_00023.csv",
+        "6/SIMULATED_00072.csv",
+        "6/SIMULATED_00055.csv",
+        "2/SIMULATED_00010.csv",
+        "8/SIMULATED_00018.csv",
+        "2/SIMULATED_00014.csv",
+        "6/SIMULATED_00102.csv",
+        "1/SIMULATED_00077.csv",
+        "6/SIMULATED_00153.csv",
+        "8/SIMULATED_00054.csv",
+        "8/SIMULATED_00037.csv",
+        "6/SIMULATED_00143.csv",
+        "1/SIMULATED_00099.csv",
+        "6/SIMULATED_00115.csv",
+        "8/SIMULATED_00014.csv",
+        "6/SIMULATED_00098.csv",
+        "2/SIMULATED_00005.csv",
+        "8/SIMULATED_00071.csv",
+        "6/SIMULATED_00183.csv",
+        "6/SIMULATED_00209.csv",
+        "8/SIMULATED_00058.csv",
+        "8/SIMULATED_00067.csv",
+        "6/SIMULATED_00195.csv",
+        "6/SIMULATED_00054.csv",
+        "6/SIMULATED_00095.csv",
+        "6/SIMULATED_00022.csv",
+        "8/SIMULATED_00049.csv",
+        "6/SIMULATED_00083.csv",
+        "8/SIMULATED_00017.csv",
+        "6/SIMULATED_00186.csv",
+        "1/SIMULATED_00010.csv",
+        "6/SIMULATED_00196.csv",
+        "1/SIMULATED_00051.csv",
+        "1/SIMULATED_00002.csv",
+        "6/SIMULATED_00150.csv",
+        "8/SIMULATED_00070.csv",
+        "6/SIMULATED_00023.csv",
+        "6/SIMULATED_00011.csv",
+        "8/SIMULATED_00079.csv",
+        "1/SIMULATED_00080.csv",
+        "6/SIMULATED_00180.csv",
+        "6/SIMULATED_00044.csv",
+        "6/SIMULATED_00194.csv",
+        "1/SIMULATED_00017.csv",
+        "6/SIMULATED_00099.csv",
+        "6/SIMULATED_00142.csv",
+        "6/SIMULATED_00016.csv",
+        "6/SIMULATED_00138.csv",
+        "6/SIMULATED_00203.csv",
+        "1/SIMULATED_00065.csv",
+        "8/SIMULATED_00062.csv",
+        "6/SIMULATED_00062.csv",
+        "6/SIMULATED_00057.csv",
+        "6/SIMULATED_00199.csv",
+        "6/SIMULATED_00119.csv",
+        "6/SIMULATED_00144.csv",
+        "1/SIMULATED_00007.csv",
+        "6/SIMULATED_00134.csv",
+        "6/SIMULATED_00161.csv",
+        "6/SIMULATED_00207.csv",
+        "6/SIMULATED_00135.csv",
+        "1/SIMULATED_00087.csv",
+        "1/SIMULATED_00073.csv",
+        "8/SIMULATED_00012.csv",
+        "6/SIMULATED_00061.csv",
+        "1/SIMULATED_00013.csv",
+        "6/SIMULATED_00085.csv",
+        "1/SIMULATED_00021.csv",
+        "6/SIMULATED_00070.csv",
+        "6/SIMULATED_00141.csv",
+        "6/SIMULATED_00021.csv",
+        "6/SIMULATED_00117.csv",
+        "6/SIMULATED_00131.csv",
+        "1/SIMULATED_00026.csv",
+        "6/SIMULATED_00171.csv",
+        "6/SIMULATED_00041.csv",
+        "1/SIMULATED_00030.csv",
+        "8/SIMULATED_00010.csv",
+        "2/SIMULATED_00008.csv",
+        "6/SIMULATED_00025.csv"
+      ]
+    }
+  }
+}

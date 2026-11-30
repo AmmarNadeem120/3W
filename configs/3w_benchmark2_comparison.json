@@ -1,0 +1,13 @@
+{
+  "seed": 1,
+  "training_epochs": 20,
+  "learning_rate": 0.003,
+  "weight_decay": 0.0001,
+  "hidden_width": 16,
+  "denoising_noise_std": 0.1,
+  "denoising_batch_size": 128,
+  "forecast_batch_size": 3,
+  "forecast_dropout": 0.1,
+  "transformer_heads": 2,
+  "lstm_layers": 2
+}

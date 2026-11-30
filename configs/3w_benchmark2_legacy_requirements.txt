@@ -1,0 +1,46 @@
+# Benchmark 2 author-notebook replay. Requires Python 3.6.8.
+# Recovered replay environment. The notebook does not record a dependency lock.
+certifi==2025.4.26
+charset-normalizer==2.0.12
+click==8.0.4
+cloudpickle==1.2.1
+colorama==0.4.5
+cycler==0.11.0
+dask==2.1.0
+distributed==2.1.0
+future==0.17.1
+HeapDict==1.0.1
+idna==3.10
+importlib-metadata==4.8.3
+importlib-resources==5.4.0
+joblib==0.13.2
+kiwisolver==1.3.1
+matplotlib==3.1.1
+msgpack==1.0.5
+numpy==1.17.0
+pandas==0.23.4
+patsy==0.5.1
+pip==21.3.1
+psutil==7.0.0 ; sys_platform == "win32"
+psutil==5.9.8 ; sys_platform == "linux"
+pyparsing==2.4.2
+python-dateutil==2.8.0
+pytz==2019.2
+PyYAML==5.4.1
+requests==2.27.1
+scikit-learn==0.20.2
+scipy==1.3.0
+seaborn==0.9.0
+setuptools==59.6.0
+six==1.12.0
+sortedcontainers==2.4.0
+statsmodels==0.10.1
+tblib==1.7.0
+toolz==0.12.0
+tornado==6.1
+tqdm==4.64.1
+tsfresh==0.12.0
+typing_extensions==4.1.1
+urllib3==1.26.20
+zict==2.1.0
+zipp==3.6.0
