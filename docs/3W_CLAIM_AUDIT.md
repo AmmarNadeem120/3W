@@ -96,7 +96,7 @@ Results or supporting evidence. [Two revisions and their evidence](https://gitla
 
 > Properly normalized or standardized input features/data appropriate to your modality (3 pts)
 
-Course handout, L106. The normal training readings supply the mean and scale of each retained sensor. The same fitted scaler transforms the test readings. The active-path test checks centering, scaling, and removal of a constant channel.
+Course handout, L106. The normal training readings supply the mean and scale of each retained sensor. The same fitted scaler transforms the test readings. The linked development test checks centering, scaling, and removal of a constant channel.
 
 Implementation. [Fit on nominal rows](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/src/process_sentinel/three_w/features.py#L11-23) · [Apply the fitted scaler](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/src/process_sentinel/three_w/benchmark2_comparison.py#L66-88)
 
@@ -150,16 +150,27 @@ Results or supporting evidence. [CUDA run report](https://gitlab.oit.duke.edu/sa
 
 ## Category 3 — Project Cohesion and Motivation
 
-The current self-assessment claims **14 points**. The category cap is 15.
+The current self-assessment claims **10 points**. The category cap is 15.
 
 | Rubric item | Points | Evidence |
 | --- | ---: | --- |
-| README clearly articulates a single, unified project goal or research question | 3 | The project asks whether learning normal oil-well behavior can improve fault recall and reduce false alarms on the same benchmark. [What it Does](../README.md#what-it-does) |
+| README clearly articulates a single, unified project goal or research question | 3 | The project asks how different ways of modeling normal oil-well behavior affect which faults are caught, when they are flagged, and how often false alarms occur. [What it Does](../README.md#what-it-does) |
 | Project addresses a real-world problem or explores a meaningful research question | 3 | The work compares detections on real oil-well recordings with published Vargas and Fernandes notebook results. [Evaluation](../README.md#evaluation) |
-| Project shows clear progression from problem → approach → solution → evaluation | 2 | The published replay establishes the benchmark. Reconstruction and forecasting trials motivate the alarm tradeoff, and matched revisions lead to the flagship. [Design progression](../README.md#from-baseline-to-detector) |
-| Design choices are explicitly justified in videos or documentation | 2 | The simulation audit explains the weights. The controlled ablation shows the effect of forecasting, sensor agreement, screening, and the last-30 score. [Weight trials](../reports/3w_sensor_dynamics.md#simulation-weight-comparisons) · [Controlled ablation](../reports/3w_flagship_ablation.md) |
 | Evaluation metrics directly measure the stated project objectives | 2 | Fault recall measures faults caught and false-positive rate measures unnecessary alarms. The report also measures when alarms first occur on the sampled windows. [Metrics and timing definitions](../reports/3w_comprehensive_audit.md#full-cohort-results-and-metric-definitions) |
 | Clean codebase with readable code and no extraneous, stale, or unused files | 2 | The setup points to the tested 3W runner, shared sampling and scoring code, and the offline explorer. [Repository structure](../README.md#project-structure) · [Reproduction setup](../SETUP.md) |
+
+**Progression from problem to evaluation (2 points, in progress).**
+Connect the published replay, the first models' false-alarm tradeoff,
+and each flagship revision to the result that motivated the next step.
+[Current design progression](../README.md#from-baseline-to-detector)
+
+**Justification of design choices (2 points, in progress).**
+Explain what forecasting, sensor agreement, and screening each add.
+Use the weight trials and ablation to show what happened when we
+changed or removed those components and why the final detector drops
+the separate last-30 score.
+[Weight trials](../reports/3w_sensor_dynamics.md#simulation-weight-comparisons) ·
+[Controlled ablation](../reports/3w_flagship_ablation.md)
 
 The demo's explanation of why the project matters (3 points) and the
 walkthrough's explanation of how the components work together (2 points)

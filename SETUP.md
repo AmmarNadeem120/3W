@@ -4,7 +4,7 @@
 
 - 64-bit Windows and PowerShell for the commands below
 - Git
-- Python 3.12 for this project's detector and tests
+- Python 3.12 for this project's detector
 - A separate 64-bit Python 3.6.8 installation for the authors' notebook
 - About 315 MB for the source archive, plus space for the extracted data
   and the two Python environments
@@ -22,7 +22,6 @@ py -3.12 -m venv .venv
 $modern = './.venv/Scripts/python.exe'
 & $modern -m pip install -r requirements.txt
 & $modern -m pip check
-& $modern -m pytest -q
 ```
 
 ## 2. Download and Extract the Frozen 3W Source
@@ -93,17 +92,18 @@ It writes `summary.json`, `scores_by_instance.csv`,
 ## 4. Run the Flagship
 
 ```powershell
-& $modern scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cuda
+& $modern scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cpu
 ```
 
 The runner reads the published control predictions from step 3 and the
 [frozen configuration](configs/3w_main_model.json). The expected result
 is 378 of 432 correct with 18 false alarms. Find all decisions and
-metrics in `runs/3w-main-model-cuda/`. The command also accepts
-`--device cpu` for machines with CPU-only PyTorch.
+metrics in `runs/3w-main-model/`. To reproduce the recorded GPU fit, use
+`--device cuda` with CUDA-enabled PyTorch. That run writes to
+`runs/3w-main-model-cuda/`.
 
-A clean checkout passed 24 tests with Python 3.12 and reproduced the
-flagship result from all 2,592 matching Python 3.6.8 control decisions.
+A clean checkout reproduced the flagship result from all 2,592 matching
+Python 3.6.8 replay decisions.
 
 ## Reproduce the Flagship Ablation (Optional)
 

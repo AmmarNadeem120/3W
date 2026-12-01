@@ -281,7 +281,7 @@ Run this from the repository root after Quick Start. The signed labels
 in the trace use `1` for normal and `-1` for fault or alarm.
 
 ```powershell
-Import-Csv ./runs/3w-main-model-cuda/predictions_by_window.csv |
+Import-Csv ./runs/3w-main-model/predictions_by_window.csv |
     Where-Object {
         $_.instance_path -eq '5/WELL-00017_20140319141450.csv' -and $_.sample -eq '5'
     } |

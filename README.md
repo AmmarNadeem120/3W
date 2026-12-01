@@ -2,18 +2,22 @@
 
 ## What it Does
 
-This project asks whether learning normal oil-well sensor behavior
-can catch more fault windows and raise fewer false alarms than the
-published 3W Benchmark 2 Isolation Forest. Missed faults can delay
-investigation, and repeated false alarms add unnecessary checks. From
-normal pressure, temperature, and flow readings, the detector learns
-typical levels, how sensors move together, and how they change over
-time. It uses those signals to score each new window and checks for a
-shift in the readings before confirming a borderline alarm.
+How do different ways of modeling normal oil-well behavior change
+which faults we catch, when we first flag them, and how often we raise
+false alarms? We reproduced the published Isolation Forest and Local
+Outlier Factor results on 3W Benchmark 2, then compared reconstruction,
+forecasting, and ensemble methods on the same 432 labeled windows.
+Our final detector learns typical sensor levels, how sensors move
+together, and how readings change over time. It checks for an unusual
+shift before confirming a borderline alarm. We varied the alarm cutoff
+and tested components one at a time to measure how those choices affect
+fault detection and false alarms.
 
 ## Quick Start
 
-Follow [Setup](SETUP.md) to install the Python 3.12 environment, extract
+For an offline review, open [the benchmark explorer](demo/index.html)
+from a local checkout. To reproduce the results, follow [Setup](SETUP.md)
+to install the Python 3.12 environment, extract
 the pinned 3W recordings, and create the separate Python 3.6.8 replay
 environment. From the repository root in PowerShell, run the two steps
 in order. The first produces the published control predictions used by
@@ -21,7 +25,7 @@ the second.
 
 ```powershell
 & ./external/3w-benchmark2-legacy/python36-replay/Scripts/python.exe scripts/replay_3w_benchmark2_legacy.py
-& ./.venv/Scripts/python.exe scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cuda
+& ./.venv/Scripts/python.exe scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cpu
 ```
 
 The [replay runner](scripts/replay_3w_benchmark2_legacy.py) writes
@@ -29,8 +33,9 @@ The [replay runner](scripts/replay_3w_benchmark2_legacy.py) writes
 [flagship runner](scripts/run_3w_main_model.py) reads that trace and the
 [frozen model settings](configs/3w_main_model.json), then writes its own
 `summary.json` and `predictions_by_window.csv` under
-`runs/3w-main-model-cuda/`. A successful run prints `378/432 correct`
-and `18 false alarms`.
+`runs/3w-main-model/`. A successful run prints `378/432 correct`
+and `18 false alarms`. The [CUDA fitting procedure](SETUP.md#train-the-project-models-on-cuda)
+reproduces the GPU fit used in the saved project results.
 
 ## Interactive Demo
 
@@ -47,7 +52,6 @@ ablation with 24 measured combinations. Expand **How we chose the score
 weights** under the ablation to see the simulation trials. **Glossary**
 defines the data and metrics.
 [Regenerate the offline export](SETUP.md#regenerate-the-demo) ·
-[Deferred demo features](revisit/README.md) ·
 [Rubric evidence](docs/3W_CLAIM_AUDIT.md)
 
 ## Video Links
@@ -146,9 +150,11 @@ the result and the proposed test on wells held out from development.
 
 ## Project Structure
 
-- [Source](src/process_sentinel/three_w) implements the sampler, detectors, and metrics. [Tests](tests) check decisions and data handling.
-- [Reproduction commands](scripts) and [frozen settings](configs) identify the benchmark inputs, replay, and flagship.
-- [Reports](reports/3w_model_inventory.md) retain the evidence for baseline comparisons, validation, failed alternatives, and design decisions.
-- [CUDA training evidence](reports/3w_cuda_training.json) covers the neural models, PCA, and flagship ridge fits.
-- [Explorer](demo/index.html) recomputes metrics from real benchmark labels and saved predictions.
-- [Setup](SETUP.md), [dependencies](requirements.txt), and [attribution](ATTRIBUTION.md)
+| Folder | What to look for |
+| --- | --- |
+| [`demo/`](demo/index.html) | Interactive explorer with saved predictions and ground truth |
+| [`docs/`](docs/3W_REPORT.pdf) | Research report, [rubric evidence](docs/3W_CLAIM_AUDIT.md), and recording guide |
+| [`src/`](src/process_sentinel/three_w) | Sampling, detector fitting, scoring, and metrics |
+| [`scripts/`](SETUP.md#submission-files) | Entry points for reproducing the papers, running the flagship, and rerunning experiments |
+| [`configs/`](configs/README.md) and [`data/`](data/README.md) | Frozen model settings and instructions for obtaining the benchmark data |
+| [`reports/`](reports/3w_model_inventory.md) | Model inventory, recorded results, and [CUDA fitting evidence](reports/3w_cuda_training.json) |

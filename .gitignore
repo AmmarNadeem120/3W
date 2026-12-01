@@ -25,22 +25,12 @@ external/
 .DS_Store
 Thumbs.db
 
-# Downloaded or generated data
-data/raw/*
-!data/raw/.gitkeep
-data/interim/*
-!data/interim/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-
-# Experiment output and trained weights
-artifacts/*
-!artifacts/.gitkeep
-models/*
-!models/.gitkeep
-!models/*.json
-!models/*.pt
-runs/*
-!runs/.gitkeep
+# Downloaded data and local experiment results
+/data/raw/
+/data/interim/
+/data/processed/
+/artifacts/
+/models/
+/runs/
 
 output/
