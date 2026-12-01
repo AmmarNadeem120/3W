@@ -16,7 +16,7 @@ versions and the new detector use current libraries.
 ## 1. Clone and Install
 
 ```powershell
-git clone git@gitlab.oit.duke.edu:san53/process-sentinel.git 3w-oil-well-fault-detection
+git clone git@gitlab.oit.duke.edu:san53/3w-oil-well-fault-detection.git 3w-oil-well-fault-detection
 cd 3w-oil-well-fault-detection
 py -3.12 -m venv .venv
 $modern = './.venv/Scripts/python.exe'
