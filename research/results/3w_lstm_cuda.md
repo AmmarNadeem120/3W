@@ -48,8 +48,8 @@ environment with the project dependencies and CUDA-enabled PyTorch.
 [PyTorch CUDA builds](https://pytorch.org/get-started/previous-versions/)
 
 ```powershell
-python benchmark/scripts/train_3w_lstm_cuda.py data/raw/3w-benchmark2/data
+python -m benchmark.scripts.models.train_lstm_cuda data/raw/3w-benchmark2/data
 ```
 
-The [runner](../../benchmark/scripts/train_3w_lstm_cuda.py) writes the training trace
+The [runner](../../benchmark/scripts/models/train_lstm_cuda.py) writes the training trace
 and window predictions to `runs/3w-lstm-cuda/`.

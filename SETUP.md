@@ -11,7 +11,9 @@
 
 Run all commands from the repository root after cloning. The two
 environments let the original notebook keep its historical dependency
-versions and the new detector use current libraries.
+versions and the new detector use current libraries. Run modern commands
+as modules with `python -m benchmark.scripts.<group>.<command>`. Run the
+published replay files directly with their respective historical interpreters.
 
 ## 1. Clone and Install
 
@@ -47,8 +49,8 @@ Extract the 52 real candidate recordings. A successful run prints
 `candidate_instances=52` and `eligible_instances=36`.
 
 ```powershell
-& $modern benchmark/scripts/setup_3w_data.py external/3w_dataset/data/data.7z
-& $modern benchmark/scripts/audit_3w_data.py data/raw/3w-benchmark2/data
+& $modern -m benchmark.scripts.data.prepare_dataset external/3w_dataset/data/data.7z
+& $modern -m benchmark.scripts.data.audit_dataset data/raw/3w-benchmark2/data
 ```
 
 Raw data are ignored by Git. The extraction command accepts the archive
@@ -79,7 +81,7 @@ Copy-Item external/3w_dataset/demo_2_benchmark_anomaly_detection.ipynb "$legacy/
 Invoke-WebRequest `
   -Uri 'https://raw.githubusercontent.com/citiususc/stac/afb5889c1952b52f27f78baf2061320ca075aa18/stac/nonparametric_tests.py' `
   -OutFile "$legacy/stac/nonparametric_tests.py"
-& $replay benchmark/scripts/replay_3w_benchmark2_legacy.py
+& $replay benchmark/replays/replay_vargas.py
 ```
 
 The runner verifies both source checksums. It compares the eligibility counts,
@@ -92,7 +94,7 @@ It writes `summary.json`, `scores_by_instance.csv`,
 ## 4. Run the Flagship
 
 ```powershell
-& $modern benchmark/scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cpu
+& $modern -m benchmark.scripts.models.run_flagship data/raw/3w-benchmark2/data --device cpu
 ```
 
 The runner reads the published control predictions from step 3 and the
@@ -113,9 +115,9 @@ eligible simulation fingerprint and all 432 flagship decisions before
 reporting the matched configurations.
 
 ```powershell
-& $modern benchmark/scripts/setup_3w_data.py external/3w_dataset/data/data.7z --simulated
-& $modern benchmark/scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cpu --config benchmark/configs/3w_short_window_reference.json --output runs/3w-short-window-reference
-& $modern benchmark/scripts/study_3w_flagship_ablation.py data/raw/3w-benchmark2/data data/raw/3w-benchmark2-simulated/data
+& $modern -m benchmark.scripts.data.prepare_dataset external/3w_dataset/data/data.7z --simulated
+& $modern -m benchmark.scripts.models.run_flagship data/raw/3w-benchmark2/data --device cpu --config benchmark/configs/3w_short_window_reference.json --output runs/3w-short-window-reference
+& $modern -m benchmark.scripts.studies.flagship_ablation data/raw/3w-benchmark2/data data/raw/3w-benchmark2-simulated/data
 ```
 
 Outputs go to `runs/3w-flagship-ablation/`. The
@@ -134,7 +136,7 @@ interactive ablation reuses the study code with the final screen settings
 on the 432 real test windows and verifies every flagship decision.
 
 ```powershell
-& $modern benchmark/scripts/build_3w_demo.py data/raw/3w-benchmark2/data
+& $modern -m benchmark.scripts.reporting.build_demo data/raw/3w-benchmark2/data
 ```
 
 To rebuild the export, run the legacy replay, the flagship, and the
@@ -146,7 +148,7 @@ exported predictions locally.
 
 After the flagship run, use a separate Python 3.8.11 environment.
 The [replay manifest](benchmark/configs/3w_fernandes_reference.json) pins the two
-downloads. The [runner](benchmark/scripts/replay_3w_fernandes.py) verifies all 36
+downloads. The [runner](benchmark/replays/replay_fernandes.py) verifies all 36
 published recording scores before writing the prediction file.
 
 ```powershell
@@ -158,9 +160,10 @@ $notebookUrl = $source.notebook.Replace('github.com', 'raw.githubusercontent.com
 $scoresUrl = $source.published_scores.Replace('github.com', 'raw.githubusercontent.com').Replace('/blob/', '/')
 Invoke-WebRequest -Uri $notebookUrl -OutFile external/3w-fernandes-replay/fernandes.ipynb
 Invoke-WebRequest -Uri $scoresUrl -OutFile external/3w-fernandes-replay/published_scores.csv
-& $fernandes benchmark/scripts/replay_3w_fernandes.py data/raw/3w-benchmark2/data `
+& $fernandes benchmark/replays/replay_fernandes.py data/raw/3w-benchmark2/data `
     --notebook external/3w-fernandes-replay/fernandes.ipynb `
-    --scores external/3w-fernandes-replay/published_scores.csv
+    --scores external/3w-fernandes-replay/published_scores.csv `
+    --control runs/3w-main-model/predictions_by_window.csv
 ```
 
 The [checked-in predictions](research/results/3w_fernandes_lof_predictions.csv)
@@ -173,8 +176,8 @@ retained experiment's purpose. To run the standalone neural comparison
 and regenerate its learning curves after the legacy replay, use:
 
 ```powershell
-& $modern benchmark/scripts/compare_3w_benchmark2.py data/raw/3w-benchmark2/data --device cpu
-& $modern benchmark/scripts/plot_3w_training_curves.py
+& $modern -m benchmark.scripts.models.compare_architectures data/raw/3w-benchmark2/data --device cpu
+& $modern -m benchmark.scripts.reporting.plot_training_curves
 ```
 
 The comparison writes predictions and training history to
@@ -187,11 +190,11 @@ The comparison and flagship commands automatically use CUDA when available.
 On an NVIDIA GPU with CUDA-enabled PyTorch, run:
 
 ```powershell
-& $modern benchmark/scripts/compare_3w_benchmark2.py data/raw/3w-benchmark2/data --device cuda
-& $modern benchmark/scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cuda
-& $modern benchmark/scripts/summarize_3w_cuda.py
-& $modern benchmark/scripts/build_3w_metric_inventory.py
-& $modern benchmark/scripts/build_3w_demo.py data/raw/3w-benchmark2/data
+& $modern -m benchmark.scripts.models.compare_architectures data/raw/3w-benchmark2/data --device cuda
+& $modern -m benchmark.scripts.models.run_flagship data/raw/3w-benchmark2/data --device cuda
+& $modern -m benchmark.scripts.reporting.summarize_cuda_training
+& $modern -m benchmark.scripts.reporting.build_metric_inventory
+& $modern -m benchmark.scripts.reporting.build_demo data/raw/3w-benchmark2/data
 ```
 
 CUDA predictions and fit histories go to the corresponding `-cuda` run directories.
@@ -214,8 +217,8 @@ Keep the data root and pinned notebook inputs from their replay steps.
 Run the timed commands separately to avoid contention.
 
 ```powershell
-& $modern benchmark/scripts/study_3w_prediction_latency.py data/raw/3w-benchmark2/data
-& $modern benchmark/scripts/build_3w_demo.py data/raw/3w-benchmark2/data
+& $modern -m benchmark.scripts.studies.prediction_latency data/raw/3w-benchmark2/data
+& $modern -m benchmark.scripts.reporting.build_demo data/raw/3w-benchmark2/data
 ```
 
 The study checks every timed alarm decision against the corresponding
@@ -228,8 +231,8 @@ benchmark run. It saves individual measurements under
 After extracting the simulations and replaying the original real benchmark:
 
 ```powershell
-& $modern benchmark/scripts/study_3w_main_validation.py calibrate data/raw/3w-benchmark2-simulated/data
-& $modern benchmark/scripts/study_3w_main_validation.py evaluate data/raw/3w-benchmark2/data
+& $modern -m benchmark.scripts.studies.flagship_screen_validation calibrate data/raw/3w-benchmark2-simulated/data
+& $modern -m benchmark.scripts.studies.flagship_screen_validation evaluate data/raw/3w-benchmark2/data
 ```
 
 The first command saves the nine candidates, the 107 validation recording
@@ -245,7 +248,7 @@ Fernandes replay with `--score-output runs/3w-score-ranking/fernandes-scores.csv
 to capture the LOF scores. After running both replays and the CUDA models:
 
 ```powershell
-& $modern benchmark/scripts/study_3w_score_ranking.py
+& $modern -m benchmark.scripts.studies.score_ranking
 ```
 
 The study verifies that the continuous scores reproduce the saved alarm
@@ -262,7 +265,7 @@ Repeat the published replay commands with
 respectively. Then run the project refits:
 
 ```powershell
-& $modern benchmark/scripts/study_3w_training_size.py data/raw/3w-benchmark2/data
+& $modern -m benchmark.scripts.studies.training_size data/raw/3w-benchmark2/data
 ```
 
 The experiment adds normal training windows in the same order for every
@@ -275,13 +278,14 @@ verified benchmark fit. [Measured curves](research/results/3w_training_size_curv
 
 | Purpose | Checked-in files | Generated locally |
 | --- | --- | --- |
-| Reproduce the published comparison | [Data manifest](benchmark/configs/3w_source.json), [legacy lock](benchmark/configs/3w_benchmark2_legacy_requirements.txt), and [replay runner](benchmark/scripts/replay_3w_benchmark2_legacy.py) | Extracted data and the original prediction trace |
-| Run the flagship | [Frozen settings](benchmark/configs/3w_main_model.json), [runner](benchmark/scripts/run_3w_main_model.py), and [detector code](benchmark/src/process_sentinel/three_w) | Flagship predictions and summary |
-| Inspect and record the demo | [Benchmark explorer](demo/index.html), [exporter](benchmark/scripts/build_3w_demo.py), and [recording guide](demo/3W_VIDEO_OUTLINES.md) | The exporter can regenerate the checked-in browser data |
+| Reproduce the Vargas paper | [Data manifest](benchmark/configs/3w_source.json), [legacy lock](benchmark/configs/3w_benchmark2_legacy_requirements.txt), and [Vargas replay](benchmark/replays/replay_vargas.py) | Verified 2,592 window decisions from the original benchmark |
+| Reproduce the Fernandes paper | [Replay manifest](benchmark/configs/3w_fernandes_reference.json), [dependency lock](benchmark/configs/3w_fernandes_replay_requirements.txt), and [Fernandes replay](benchmark/replays/replay_fernandes.py) | Verified all 36 published LOF recording scores and aligned 432 window decisions |
+| Run the flagship | [Frozen settings](benchmark/configs/3w_main_model.json), [runner](benchmark/scripts/models/run_flagship.py), and [detector code](benchmark/src/process_sentinel/three_w) | Flagship predictions and summary |
+| Inspect and record the demo | [Benchmark explorer](demo/index.html), [exporter](benchmark/scripts/reporting/build_demo.py), and [recording guide](demo/3W_VIDEO_OUTLINES.md) | The exporter can regenerate the checked-in browser data |
 | Review the evaluation | [Report](research/3W_REPORT.pdf), [LaTeX source](research/3W_REPORT.tex), [metric inventory](research/results/3w_all_model_metrics.md), and [study evidence](research/3W_CLAIM_AUDIT.md) | Optional reruns of the reported comparisons |
 
 The full metric inventory can be regenerated from the legacy, flagship,
 and standalone comparison traces with
-`python benchmark/scripts/build_3w_metric_inventory.py`. It reads the other recorded
+`python -m benchmark.scripts.reporting.build_metric_inventory`. It reads the other recorded
 study summaries from `research/results/`. Raw sensor archives, virtual environments,
 and local run outputs stay outside the Git submission.

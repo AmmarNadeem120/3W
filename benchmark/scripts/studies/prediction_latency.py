@@ -8,8 +8,8 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 import torch
 
-from prediction_latency import REPEATS, timed_prediction
-from study_3w_model_timing import neural_scorers
+from benchmark.replays.latency_measurement import REPEATS, timed_prediction
+from benchmark.scripts.studies.model_timing import neural_scorers
 from process_sentinel.three_w.benchmark2_comparison import CONTROL, fit_window_transform
 from process_sentinel.three_w.benchmark2_models import ComparisonSettings
 from process_sentinel.three_w.detection_evaluation import benchmark_control_cases

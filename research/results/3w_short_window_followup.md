@@ -65,14 +65,14 @@ Start from the frozen multiscale calibration and its simulation component
 scores. [Original reproduction commands](3w_sensor_dynamics.md#reproduce)
 
 ```powershell
-python benchmark/scripts/study_3w_short_window.py calibrate data/raw/3w-benchmark2-simulated/data
-python benchmark/scripts/study_3w_short_window.py evaluate data/raw/3w-benchmark2/data
-python benchmark/scripts/study_3w_short_window.py calibrate-pooling runs/3w-sensor-dynamics-multiscale/simulation_components.csv --output runs/3w-short-window-pooling
-python benchmark/scripts/study_3w_short_window.py evaluate data/raw/3w-benchmark2/data --output runs/3w-short-window-pooling
-python benchmark/scripts/study_3w_short_window.py calibrate-compressed data/raw/3w-benchmark2-simulated/data --output runs/3w-short-window-compressed
-python benchmark/scripts/study_3w_short_window.py evaluate data/raw/3w-benchmark2/data --output runs/3w-short-window-compressed
-python benchmark/scripts/study_3w_short_window.py calibrate-cap runs/3w-sensor-dynamics-multiscale/simulation_components.csv --output runs/3w-short-window-cap
-python benchmark/scripts/study_3w_short_window.py evaluate data/raw/3w-benchmark2/data --output runs/3w-short-window-cap
-python benchmark/scripts/study_3w_short_window.py calibrate-event-balanced runs/3w-sensor-dynamics-multiscale/simulation_components.csv --output runs/3w-short-window-event-balanced
-python benchmark/scripts/study_3w_short_window.py evaluate data/raw/3w-benchmark2/data --output runs/3w-short-window-event-balanced
+python -m benchmark.scripts.studies.short_window calibrate data/raw/3w-benchmark2-simulated/data
+python -m benchmark.scripts.studies.short_window evaluate data/raw/3w-benchmark2/data
+python -m benchmark.scripts.studies.short_window calibrate-pooling runs/3w-sensor-dynamics-multiscale/simulation_components.csv --output runs/3w-short-window-pooling
+python -m benchmark.scripts.studies.short_window evaluate data/raw/3w-benchmark2/data --output runs/3w-short-window-pooling
+python -m benchmark.scripts.studies.short_window calibrate-compressed data/raw/3w-benchmark2-simulated/data --output runs/3w-short-window-compressed
+python -m benchmark.scripts.studies.short_window evaluate data/raw/3w-benchmark2/data --output runs/3w-short-window-compressed
+python -m benchmark.scripts.studies.short_window calibrate-cap runs/3w-sensor-dynamics-multiscale/simulation_components.csv --output runs/3w-short-window-cap
+python -m benchmark.scripts.studies.short_window evaluate data/raw/3w-benchmark2/data --output runs/3w-short-window-cap
+python -m benchmark.scripts.studies.short_window calibrate-event-balanced runs/3w-sensor-dynamics-multiscale/simulation_components.csv --output runs/3w-short-window-event-balanced
+python -m benchmark.scripts.studies.short_window evaluate data/raw/3w-benchmark2/data --output runs/3w-short-window-event-balanced
 ```

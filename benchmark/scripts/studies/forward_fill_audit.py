@@ -16,7 +16,7 @@ from process_sentinel.three_w.detection_evaluation import benchmark_control_case
 from process_sentinel.three_w.schema import SENSOR_COLUMNS
 from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm, component_scores
 
-from study_3w_sensor_inputs import prepare_windows
+from benchmark.scripts.studies.sensor_input_ablation import prepare_windows
 
 
 def pressure_history(frame, metadata):

@@ -22,18 +22,20 @@ in order. The first produces the published control predictions used by
 the second.
 
 ```powershell
-& ./external/3w-benchmark2-legacy/python36-replay/Scripts/python.exe benchmark/scripts/replay_3w_benchmark2_legacy.py
-& ./.venv/Scripts/python.exe benchmark/scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cpu
+& ./external/3w-benchmark2-legacy/python36-replay/Scripts/python.exe benchmark/replays/replay_vargas.py
+& ./.venv/Scripts/python.exe -m benchmark.scripts.models.run_flagship data/raw/3w-benchmark2/data --device cpu
 ```
 
-The [replay runner](benchmark/scripts/replay_3w_benchmark2_legacy.py) writes
+The [replay runner](benchmark/replays/replay_vargas.py) writes
 `runs/3w-benchmark2-legacy/predictions_by_window.csv`. The
-[flagship runner](benchmark/scripts/run_3w_main_model.py) reads that trace and the
+[flagship runner](benchmark/scripts/models/run_flagship.py) reads that trace and the
 [frozen model settings](benchmark/configs/3w_main_model.json), then writes its own
 `summary.json` and `predictions_by_window.csv` under
 `runs/3w-main-model/`. A successful run prints `378/432 correct`
 and `18 false alarms`. The [CUDA fitting procedure](SETUP.md#train-the-project-models-on-cuda)
-reproduces the GPU fit used in the saved project results.
+reproduces the GPU fit used in the saved project results. The
+[Fernandes replay setup](SETUP.md#reproduce-the-fernandes-lof-result) runs
+the second paper and verifies its 36 published recording scores.
 
 ## Interactive Demo
 
@@ -97,7 +99,7 @@ under the original protocol. The research report explains the scope of
 the result and the proposed test on wells held out from development.
 [Research report](research/3W_REPORT.pdf)
 · [Proposed well split](benchmark/configs/3w_extension_split.json)
-· [Split verification](benchmark/scripts/audit_3w_extension_split.py)
+· [Split verification](benchmark/scripts/data/verify_well_split.py)
 
 ## How it Works
 
@@ -151,11 +153,13 @@ the result and the proposed test on wells held out from development.
 | Folder | What to look for |
 | --- | --- |
 | [`research/`](research/) | The [research report](research/3W_REPORT.pdf), [rubric evidence](research/3W_CLAIM_AUDIT.md), and [experiment results](research/results/). |
-| [`benchmark/`](benchmark/) | The [detector code](benchmark/src/process_sentinel/three_w), [programs you run](benchmark/scripts/), [model settings](benchmark/configs/README.md), and [data instructions](benchmark/DATA.md). |
+| [`benchmark/`](benchmark/) | The [paper replays](benchmark/replays/), [project commands](benchmark/scripts/), [reusable detector code](benchmark/src/process_sentinel/three_w), [model settings](benchmark/configs/README.md), and [data instructions](benchmark/DATA.md). |
 | [`demo/`](demo/) | The [interactive explorer](demo/index.html) and [recording guide](demo/3W_VIDEO_OUTLINES.md). |
 
-The [flagship runner](benchmark/scripts/run_3w_main_model.py)
-loads the benchmark data and settings, then calls the
-[detector](benchmark/src/process_sentinel/three_w/sensor_change.py)
-to fit on normal readings and score the test windows. The runner saves
-the resulting predictions and metrics under `runs/`.
+| To work on | Start here |
+| --- | --- |
+| Reproduce the published models | [Vargas Isolation Forest](benchmark/replays/replay_vargas.py) and [Fernandes Local Outlier Factor](benchmark/replays/replay_fernandes.py) execute the authors' notebooks and validate against their saved results. |
+| Prepare and verify the dataset | [Data commands](benchmark/scripts/data/) extract the data, audit it, and verify the well split. The [window sampler](benchmark/src/process_sentinel/three_w/sampling.py) implements the benchmark protocol. |
+| Run the project models | [Model commands](benchmark/scripts/models/) include the [flagship runner](benchmark/scripts/models/run_flagship.py) and the architecture comparison. The flagship runner passes data and frozen settings to the [detector](benchmark/src/process_sentinel/three_w/sensor_change.py) and saves predictions and metrics under `runs/`. |
+| Reproduce the experiments | [Study commands](benchmark/scripts/studies/) run the ablations, tuning, error analyses, and timing measurements. |
+| Rebuild the results and demo | [Reporting commands](benchmark/scripts/reporting/) assemble the saved results and export the browser data. |

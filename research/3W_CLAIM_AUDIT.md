@@ -8,11 +8,12 @@ The standalone runs support claim 5. The four-model blend at its original cutoff
 
 > Reproduced quantitative results from published research paper with documented validation (10 pts)
 
-Course handout, L212. Exact replay matched 2,592 of 2,592 decisions across six detectors, six means and sample SDs, and the Friedman and Holm tests. Isolation Forest mean micro-F1 was 72.69%.
+Course handout, L212. The Vargas notebook replay matched all 2,592 window decisions across six detectors, all six means and sample standard deviations, and the Friedman and Holm tests. The Isolation Forest scored 72.69% mean micro-F1. The Fernandes replay fit the notebook's Local Outlier Factor and matched all 36 published recording scores, with a mean of 87.04% and 432 decisions aligned to the Vargas replay.
 
-Implementation. [Prediction capture](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/scripts/replay_3w_benchmark2_legacy.py#L181-197) · [Replay validation](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/scripts/replay_3w_benchmark2_legacy.py#L261-284)
+Vargas. [Run the authors' cells and capture Isolation Forest decisions](../benchmark/replays/replay_vargas.py#L181-225) · [Check the replay against saved decisions](../benchmark/replays/replay_vargas.py#L254-286) · [Verified results](results/3w_benchmark2_legacy.md#validation)
 
-Results or supporting evidence. [Exact replay results](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/reports/3w_benchmark2_legacy.md?plain=1#L3-20)
+Fernandes. [Fit and predict with the authors' LOF](../benchmark/replays/replay_fernandes.py#L43-86) · [Check all 36 published scores and the 432 test labels](../benchmark/replays/replay_fernandes.py#L89-111) · [Verified results](results/3w_model_inventory.md#published-targets)
+
 
 ## 2. 10 points
 
@@ -116,7 +117,7 @@ Results or supporting evidence. [All model metrics](https://gitlab.oit.duke.edu/
 
 > Measured and reported inference time, throughput, or computational efficiency (3 pts)
 
-Course handout, L195. The final flagship took a median 2.53 ms per single-window prediction on one CPU thread. All eight models run on the same 432 windows. The timer starts with an already-cut window in memory and includes scaling, feature extraction, scoring and thresholding. [Timing harness](../benchmark/scripts/study_3w_prediction_latency.py) · [All eight measurements](results/3w_prediction_latency.json)
+Course handout, L195. The final flagship took a median 2.53 ms per single-window prediction on one CPU thread. All eight models run on the same 432 windows. The timer starts with an already-cut window in memory and includes scaling, feature extraction, scoring and thresholding. [Timing harness](../benchmark/scripts/studies/prediction_latency.py) · [All eight measurements](results/3w_prediction_latency.json)
 
 Implementation. [Warm-up and timer](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/scripts/study_3w_model_timing.py#L32-39) · [Single-thread batch harness](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/scripts/study_3w_model_timing.py#L139-151)
 
@@ -142,7 +143,7 @@ Course handout, L114. The trained causal Transformer uses a PyTorch encoder that
 
 > Trained model using GPU/TPU/CUDA acceleration (3 pts)
 
-Course handout, L116. An RTX 3060 ran all three neural architectures for 36 recordings and 20 epochs each. We verified 108 GPU gradient and weight updates, one check per completed fit. CUDA also fitted the PCA subspace and both flagship ridge regressions. The ensemble combined its four GPU-fitted members. [Matched CUDA outcomes](results/3w_cuda_training.json) · [Trace validation](../benchmark/scripts/summarize_3w_cuda.py)
+Course handout, L116. An RTX 3060 ran all three neural architectures for 36 recordings and 20 epochs each. We verified 108 GPU gradient and weight updates, one check per completed fit. CUDA also fitted the PCA subspace and both flagship ridge regressions. The ensemble combined its four GPU-fitted members. [Matched CUDA outcomes](results/3w_cuda_training.json) · [Trace validation](../benchmark/scripts/reporting/summarize_cuda_training.py)
 
 Implementation. [CUDA training and weight-change check](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/scripts/train_3w_lstm_cuda.py#L31-58) · [CUDA tensor transfers and update](https://gitlab.oit.duke.edu/san53/3w-oil-well-fault-detection/-/blob/308f061fdaadb92c6e17bf30358d4fcf5f649606/src/process_sentinel/three_w/benchmark2_models.py#L137-149)
 

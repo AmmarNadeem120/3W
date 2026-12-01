@@ -39,7 +39,7 @@ other estimator arguments were kept verbatim.
 
 ## Validation
 
-The [replay script](../../benchmark/scripts/replay_3w_benchmark2_legacy.py) executes the
+The [replay script](../../benchmark/replays/replay_vargas.py) executes the
 authors' notebook cells headlessly and compares predicted and true labels with
 the orange and green markers in the notebook's 216 saved plots. It uses the
 historical public STAC module with a call adapter for Holm and the same

@@ -70,7 +70,7 @@ rate. [Frozen selections, results, and changed windows](3w_screen_refinement.jso
 After the original replay and simulated data extraction, run:
 
 ```powershell
-python benchmark/scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cpu --config benchmark/configs/3w_short_window_reference.json --output runs/3w-short-window-reference
-python benchmark/scripts/study_3w_screen_refinement.py calibrate data/raw/3w-benchmark2-simulated/data
-python benchmark/scripts/study_3w_screen_refinement.py evaluate data/raw/3w-benchmark2/data
+python -m benchmark.scripts.models.run_flagship data/raw/3w-benchmark2/data --device cpu --config benchmark/configs/3w_short_window_reference.json --output runs/3w-short-window-reference
+python -m benchmark.scripts.studies.screen_refinement calibrate data/raw/3w-benchmark2-simulated/data
+python -m benchmark.scripts.studies.screen_refinement evaluate data/raw/3w-benchmark2/data
 ```

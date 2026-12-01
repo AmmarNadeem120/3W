@@ -10,7 +10,7 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 import torch
 
-from notebook_learning_curve import TRAINING_SIZES, WINDOW_ORDER
+from benchmark.replays.notebook_learning_curve import TRAINING_SIZES, WINDOW_ORDER
 from process_sentinel.three_w.benchmark2_comparison import (
     FULL_ENSEMBLE, PCA_MODEL, ComparisonSettings, scaled_windows, score_candidates,
 )

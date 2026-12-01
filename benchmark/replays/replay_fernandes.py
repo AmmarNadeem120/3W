@@ -25,7 +25,7 @@ from threadpoolctl import threadpool_limits
 from tsfresh.feature_extraction import MinimalFCParameters, extract_features
 from tsfresh.utilities.dataframe_functions import impute
 
-from prediction_latency import KEEP_RAW_SAMPLE, notebook_latencies, write_notebook_latencies
+from latency_measurement import KEEP_RAW_SAMPLE, notebook_latencies, write_notebook_latencies
 from notebook_learning_curve import instrument_preprocessing, notebook_curve, write_notebook_curve
 
 

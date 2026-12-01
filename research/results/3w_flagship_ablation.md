@@ -3,7 +3,7 @@
 The [earlier screened ridge with the last-30 score](../../benchmark/configs/3w_short_window_reference.json)
 made 377 of 432 real window decisions correctly. The controlled experiment
 reproduced all 432 of its decisions and tested which parts account for
-that result. The [runner](../../benchmark/scripts/study_3w_flagship_ablation.py)
+that result. The [runner](../../benchmark/scripts/studies/flagship_ablation.py)
 tested 24 combinations of four architectural choices.
 
 | Choice | Settings |
@@ -113,7 +113,7 @@ After the legacy replay, the frozen flagship evaluation, and extraction
 of the simulated dataset:
 
 ```powershell
-python benchmark/scripts/study_3w_flagship_ablation.py data/raw/3w-benchmark2/data data/raw/3w-benchmark2-simulated/data
+python -m benchmark.scripts.studies.flagship_ablation data/raw/3w-benchmark2/data data/raw/3w-benchmark2-simulated/data
 ```
 
 The runner writes the summary and individual real-window decisions to

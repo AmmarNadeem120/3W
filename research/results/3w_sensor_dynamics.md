@@ -181,7 +181,7 @@ retained 15% forecast and 5% ridge after removing the separate last-30
 score, so the remaining 80% goes to full-window levels.
 
 [Forecast selection code](../../benchmark/src/process_sentinel/three_w/sensor_dynamics.py#L244)
-· [Ridge selection code](../../benchmark/scripts/study_3w_pca_replacement.py#L48)
+· [Ridge selection code](../../benchmark/scripts/studies/ridge_weight_selection.py#L48)
 · [Complete rerun results](3w_relationship_weight_audit.json)
 
 ## Error analysis
@@ -282,17 +282,17 @@ Use the pinned archive to extract the simulated recordings.
 [Reproduction setup](../../SETUP.md#3-replay-the-authors-notebook-on-python-368)
 
 ```powershell
-python benchmark/scripts/setup_3w_data.py external/3w_dataset/data/data.7z --simulated
-python benchmark/scripts/run_3w_sensor_dynamics.py calibrate data/raw/3w-benchmark2-simulated/data
-python benchmark/scripts/run_3w_sensor_dynamics.py evaluate data/raw/3w-benchmark2/data
-python benchmark/scripts/run_3w_sensor_dynamics.py calibrate-stacked runs/3w-sensor-dynamics/simulation_components.csv --output runs/3w-sensor-dynamics-stacking
-python benchmark/scripts/run_3w_sensor_dynamics.py evaluate-stacked data/raw/3w-benchmark2/data --output runs/3w-sensor-dynamics-stacking
-python benchmark/scripts/run_3w_sensor_dynamics.py calibrate data/raw/3w-benchmark2-simulated/data --multiscale --output runs/3w-sensor-dynamics-multiscale
-python benchmark/scripts/run_3w_sensor_dynamics.py evaluate data/raw/3w-benchmark2/data --output runs/3w-sensor-dynamics-multiscale
-python benchmark/scripts/study_3w_pca_replacement.py calibrate data/raw/3w-benchmark2-simulated/data
-python benchmark/scripts/study_3w_pca_replacement.py evaluate data/raw/3w-benchmark2/data
-python benchmark/scripts/study_3w_pca_replacement.py audit data/raw/3w-benchmark2-simulated/data --output runs/3w-weight-audit
-python benchmark/scripts/analyze_3w_sensor_dynamics.py
-python benchmark/scripts/study_3w_sensor_inputs.py data/raw/3w-benchmark2/data
-python benchmark/scripts/audit_3w_forward_fill.py data/raw/3w-benchmark2/data
+python -m benchmark.scripts.data.prepare_dataset external/3w_dataset/data/data.7z --simulated
+python -m benchmark.scripts.models.run_sensor_dynamics calibrate data/raw/3w-benchmark2-simulated/data
+python -m benchmark.scripts.models.run_sensor_dynamics evaluate data/raw/3w-benchmark2/data
+python -m benchmark.scripts.models.run_sensor_dynamics calibrate-stacked runs/3w-sensor-dynamics/simulation_components.csv --output runs/3w-sensor-dynamics-stacking
+python -m benchmark.scripts.models.run_sensor_dynamics evaluate-stacked data/raw/3w-benchmark2/data --output runs/3w-sensor-dynamics-stacking
+python -m benchmark.scripts.models.run_sensor_dynamics calibrate data/raw/3w-benchmark2-simulated/data --multiscale --output runs/3w-sensor-dynamics-multiscale
+python -m benchmark.scripts.models.run_sensor_dynamics evaluate data/raw/3w-benchmark2/data --output runs/3w-sensor-dynamics-multiscale
+python -m benchmark.scripts.studies.ridge_weight_selection calibrate data/raw/3w-benchmark2-simulated/data
+python -m benchmark.scripts.studies.ridge_weight_selection evaluate data/raw/3w-benchmark2/data
+python -m benchmark.scripts.studies.ridge_weight_selection audit data/raw/3w-benchmark2-simulated/data --output runs/3w-weight-audit
+python -m benchmark.scripts.studies.sensor_dynamics_errors
+python -m benchmark.scripts.studies.sensor_input_ablation data/raw/3w-benchmark2/data
+python -m benchmark.scripts.studies.forward_fill_audit data/raw/3w-benchmark2/data
 ```

@@ -107,7 +107,7 @@ head-to-head paper comparison. A fully end-to-end held-out-well study still
 needs models trained on development wells.
 
 [Machine-readable results](3w_operating_points.json) ·
-[Study runner](../../benchmark/scripts/study_3w_operating_points.py)
+[Study runner](../../benchmark/scripts/studies/ensemble_cutoff.py)
 
 ## Same-ensemble cutoff check
 
@@ -154,5 +154,5 @@ To reproduce the cutoff sweep and its window scores, run the legacy replay
 and CPU neural comparison first:
 
 ```powershell
-python benchmark/scripts/study_3w_operating_points.py --output runs/3w-operating-points/results.json --ensemble-trace-output runs/3w-operating-points/scores.csv
+python -m benchmark.scripts.studies.ensemble_cutoff --output runs/3w-operating-points/results.json --ensemble-trace-output runs/3w-operating-points/scores.csv
 ```

@@ -101,7 +101,7 @@ all 36 published recording scores and the 87.04% mean micro-F1. The
 rerun caught 198 fault windows and raised 38 false alarms. The public
 artifacts contain scores by recording. The confusion counts and
 window decisions in the explorer come from our rerun.
-[Replay code](../../benchmark/scripts/replay_3w_fernandes.py) · [Window decisions](3w_fernandes_lof_predictions.csv)
+[Replay code](../../benchmark/replays/replay_fernandes.py) · [Window decisions](3w_fernandes_lof_predictions.csv)
 · [Fernandes paper](https://link.springer.com/article/10.1007/s13202-023-01710-6)
 · [Published scores by recording](https://github.com/wanderfernandesjunior/mestrado/blob/265efc54dd79a53677def8b32bd3959b494cc78c/results/2-0_anomaly_detection_scores_reais.csv)
 
@@ -123,12 +123,12 @@ would answer a different generalization question.
 
 ## Reproduce
 
-The [main runner](../../benchmark/scripts/run_3w_main_model.py) reads the versioned
+The [main runner](../../benchmark/scripts/models/run_flagship.py) reads the versioned
 [frozen settings](../../benchmark/configs/3w_main_model.json) and the exact legacy control.
 Run it after the original replay.
 
 ```powershell
-python benchmark/scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --config benchmark/configs/3w_short_window_reference.json --output runs/3w-short-window-reference
+python -m benchmark.scripts.models.run_flagship data/raw/3w-benchmark2/data --config benchmark/configs/3w_short_window_reference.json --output runs/3w-short-window-reference
 ```
 
 To repeat the candidate searches, start from the original multiscale
@@ -136,8 +136,8 @@ calibration and fixed Benchmark 2 control.
 [Sensor-dynamics setup](3w_sensor_dynamics.md#reproduce)
 
 ```powershell
-python benchmark/scripts/study_3w_sensor_change.py calibrate data/raw/3w-benchmark2-simulated/data
-python benchmark/scripts/study_3w_sensor_change.py evaluate data/raw/3w-benchmark2/data
-python benchmark/scripts/study_3w_sensor_change.py calibrate data/raw/3w-benchmark2-simulated/data --recent-reference --output runs/3w-recent-reference
-python benchmark/scripts/study_3w_sensor_change.py evaluate data/raw/3w-benchmark2/data --output runs/3w-recent-reference
+python -m benchmark.scripts.studies.sensor_change calibrate data/raw/3w-benchmark2-simulated/data
+python -m benchmark.scripts.studies.sensor_change evaluate data/raw/3w-benchmark2/data
+python -m benchmark.scripts.studies.sensor_change calibrate data/raw/3w-benchmark2-simulated/data --recent-reference --output runs/3w-recent-reference
+python -m benchmark.scripts.studies.sensor_change evaluate data/raw/3w-benchmark2/data --output runs/3w-recent-reference
 ```

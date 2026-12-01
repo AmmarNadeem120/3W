@@ -110,7 +110,7 @@ with 180 fault windows caught and 18 false alarms.
 The 107 recordings came from the 426-recording simulation pool used for
 earlier calibration. This sweep rechecks the settings on simulated data
 apart from the 36 real test recordings. It reuses some of the earlier
-calibration data. [Sweep and selection code](../../benchmark/scripts/study_3w_main_validation.py)
+calibration data. [Sweep and selection code](../../benchmark/scripts/studies/flagship_screen_validation.py)
  · [Nine-setting grid and real benchmark result](3w_main_validation.json)
 
 The [temporal blend experiment](3w_operating_points.md#validation-only-threshold-study)
@@ -360,10 +360,10 @@ The timing runner also consumes the calibration files written by the
 [screen-refinement study](3w_screen_refinement.md#reproduce).
 
 ```powershell
-python benchmark/scripts/run_3w_main_model.py data/raw/3w-benchmark2/data
-python benchmark/scripts/study_3w_main_validation.py calibrate data/raw/3w-benchmark2-simulated/data
-python benchmark/scripts/study_3w_main_validation.py evaluate data/raw/3w-benchmark2/data
-python benchmark/scripts/study_3w_model_timing.py data/raw/3w-benchmark2/data
-python benchmark/scripts/analyze_3w_main_errors.py
-python benchmark/scripts/build_3w_metric_inventory.py
+python -m benchmark.scripts.models.run_flagship data/raw/3w-benchmark2/data
+python -m benchmark.scripts.studies.flagship_screen_validation calibrate data/raw/3w-benchmark2-simulated/data
+python -m benchmark.scripts.studies.flagship_screen_validation evaluate data/raw/3w-benchmark2/data
+python -m benchmark.scripts.studies.model_timing data/raw/3w-benchmark2/data
+python -m benchmark.scripts.studies.flagship_errors
+python -m benchmark.scripts.reporting.build_metric_inventory
 ```

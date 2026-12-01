@@ -18,7 +18,7 @@ from process_sentinel.three_w.sensor_change import (
     score_change_components,
     select_change_rules,
 )
-from study_3w_pca_replacement import load_alarm
+from benchmark.scripts.studies.ridge_weight_selection import load_alarm
 
 
 def write(path, contents):

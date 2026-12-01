@@ -17,7 +17,7 @@ recording-level metrics for the published LOF replay. The separate
 `3w_extension_split.json` defines the development, validation, and test
 wells used to assess the ensemble cutoff and proposed for a future
 shared-detector study. The
-[split audit](../scripts/audit_3w_extension_split.py) verifies the
+[split audit](../scripts/data/verify_well_split.py) verifies the
 candidate-data fingerprint and checks that all eligible wells are assigned
 exactly once. The flagship result uses the original per-recording
 Benchmark 2 protocol.

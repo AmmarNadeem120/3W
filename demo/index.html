@@ -8,7 +8,7 @@
   <title>3W Oil-Well Fault Detection · Benchmark Explorer</title>
   <link rel="stylesheet" href="style.css">
   <script src="benchmark_data.js" defer></script>
-  <script src="replay.js" defer></script>
+  <script src="explorer.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -152,7 +152,7 @@
         </ol>
         <div class="table-wrap"><table class="comparison-table"><caption>Nine settings on 1,284 simulated windows</caption><thead><tr><th scope="col">Band width (log scale)</th><th scope="col">Shift threshold</th><th scope="col">Correct</th><th scope="col">Faults caught</th><th scope="col">False alarms</th></tr></thead><tbody id="screen-grid"></tbody></table></div>
         <p>The chosen <strong>0.025 band and 1.50× shift threshold</strong> scored <strong>1,182 / 1,284 correct (92.06%)</strong> in simulation and <strong>378 / 432 correct (87.50%)</strong> on the real benchmark. The simulation subset came from the project’s earlier calibration pool.</p>
-        <p class="source-links"><a href="../benchmark/scripts/study_3w_main_validation.py">Calibration and evaluation code</a> · <a href="../research/results/3w_comprehensive_audit.md#flagship-screen-tuning">Tuning results</a></p>
+        <p class="source-links"><a href="../benchmark/scripts/studies/flagship_screen_validation.py">Calibration and evaluation code</a> · <a href="../research/results/3w_comprehensive_audit.md#flagship-screen-tuning">Tuning results</a></p>
       </article>
       <article class="panel"><h3>Claim 9 · Build and improve the flagship detector</h3>
         <p><a href="#iterations">See what changed and how it performed on the same 432 windows.</a></p>
@@ -220,7 +220,7 @@
           <p>A separate test held PCA at 5% and varied the forecast weight. The 5% forecast exceeded the limit with 241 false alarms. The 15% and 30% forecasts tied at 4,711 correct and 199 false alarms, so we kept 15%. The final detector uses <strong>80% sensor levels, 15% forecast, and 5% cross-sensor ridge</strong>.</p>
           <p class="source-links"><a href="../research/results/3w_sensor_dynamics.md#simulation-weight-comparisons">Audit and reproduction steps</a></p>
         </details>
-        <p class="source-links"><a href="../benchmark/scripts/study_3w_flagship_ablation.py">Ablation code</a></p>
+        <p class="source-links"><a href="../benchmark/scripts/studies/flagship_ablation.py">Ablation code</a></p>
       </article>
     </section>
     <section id="glossary" class="reading-view" hidden aria-labelledby="glossary-title">

@@ -24,7 +24,7 @@ from process_sentinel.three_w.detection_evaluation import (
 )
 from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm, component_scores, cross_sensor_scores
 
-from study_3w_pca_replacement import load_alarm
+from benchmark.scripts.studies.ridge_weight_selection import load_alarm
 
 
 PARENT = "Frozen short-window detector"

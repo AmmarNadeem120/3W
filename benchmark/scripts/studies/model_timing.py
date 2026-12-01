@@ -24,7 +24,7 @@ from process_sentinel.three_w.detection_evaluation import benchmark_control_case
 from process_sentinel.three_w.sensor_change import ChangeRule, fit_change_scorer
 from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm, StackedAlarm, fit_component_scorer
 
-from study_3w_screen_refinement import Refinement
+from benchmark.scripts.studies.screen_refinement import Refinement
 
 
 def measure(score, test, repeats):

@@ -109,7 +109,7 @@ on screen as you close. The **Research report** link is in the header.
 ### 0:00–0:45 · Question and entry points
 
 **On screen.** [README](../README.md#quick-start), then the
-[flagship runner](../benchmark/scripts/run_3w_main_model.py#L16) and the successful
+[flagship runner](../benchmark/scripts/models/run_flagship.py#L16) and the successful
 output line.
 
 > My goal was to improve two outcomes on 3W Benchmark 2: catch more fault
@@ -227,7 +227,7 @@ flagship results.
 
 ### 5:45–6:50 · What the ablation answers
 
-**On screen.** [Factorial study code](../benchmark/scripts/study_3w_flagship_ablation.py#L40)
+**On screen.** [Factorial study code](../benchmark/scripts/studies/flagship_ablation.py#L40)
 and the [one-change table](../research/results/3w_flagship_ablation.md#one-change-at-a-time-from-the-flagship).
 Highlight **Remove causal forecast**, **Replace ridge with PCA**, and
 **Remove separate last-30 level score** in order.

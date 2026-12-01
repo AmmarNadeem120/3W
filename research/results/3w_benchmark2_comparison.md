@@ -56,7 +56,7 @@ detections. [Matched cutoff comparison](3w_operating_points.md#same-ensemble-cut
 The [machine-readable summary](3w_benchmark2_comparison.json) records the
 packages, data fingerprint, and control trace hash. The
 [case-level metrics](3w_benchmark2_comparison_rows.csv) can be used to check
-the paired comparison. The [runner](../../benchmark/scripts/compare_3w_benchmark2.py)
+the paired comparison. The [runner](../../benchmark/scripts/models/compare_architectures.py)
 also exports all 2,592 model-window decisions and per-epoch training losses.
 The [claim audit](../3W_CLAIM_AUDIT.md#course-concepts)
 maps the model choices to the course lectures.
@@ -73,4 +73,4 @@ and how much that varied across recordings.
 Median normal-training MSE fell from 0.042635 to 0.000857 for the LSTM and
 from 0.399103 to 0.008066 for the Transformer. These curves measure
 optimization on nominal training readings. Alarm quality comes from the
-separate benchmark decisions above. [Plot script](../../benchmark/scripts/plot_3w_training_curves.py)
+separate benchmark decisions above. [Plot script](../../benchmark/scripts/reporting/plot_training_curves.py)
