@@ -1,0 +1,249 @@
+<!doctype html>
+<!-- AI assistance: OpenAI Codex drafted this benchmark report interface. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Evaluate 3W oil-well fault detectors against labeled test windows.">
+  <title>3W Oil-Well Fault Detection · Benchmark Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="benchmark_data.js" defer></script>
+  <script src="replay.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>3W Fault Detection</a>
+      <a class="report-link" href="../docs/3W_REPORT.pdf">Research report</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">3W Benchmark 2</p>
+      <h1>Benchmark explorer</h1>
+    </section>
+
+    <nav id="explorer-nav" class="view-nav" aria-label="Explorer sections">
+      <a href="#benchmark" aria-current="page">Benchmark</a>
+      <a href="#iterations">Model iterations</a>
+      <a href="#evidence">Experiments</a>
+      <a href="#glossary">Glossary</a>
+    </nav>
+    <div id="benchmark">
+    <form class="panel controls" id="controls">
+      <label><span id="model-label">Model</span><select id="model" aria-labelledby="model-label" required></select></label>
+      <button class="primary" type="submit">Run evaluation</button>
+      <p class="control-note">The tuned ensemble uses 108 test windows from five wells. The other models use all 432 Benchmark 2 test windows.</p>
+    </form>
+    <noscript><p>Enable JavaScript to run evaluations and inspect the labeled windows.</p></noscript>
+    <section class="architecture panel" aria-labelledby="architecture-title" aria-live="polite">
+      <h2 id="architecture-title">Model architecture</h2>
+      <dl><div><dt>What it learns</dt><dd id="architecture-fit"></dd></div>
+          <div><dt>What triggers an alarm</dt><dd id="architecture-alarm"></dd></div></dl>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="section-head">
+        <div>
+          <h2 id="results-title">Evaluation results</h2>
+          <p class="quiet" id="run-scope" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <section class="panel" aria-labelledby="matrix-title">
+        <h3 id="matrix-title">Confusion matrix</h3>
+        <p class="quiet">Ground truth by row. Selected model decision by column.</p>
+        <div class="table-wrap">
+          <table class="matrix">
+            <thead><tr><th scope="col">Ground truth</th><th scope="col">Alarm</th><th scope="col">Clear</th></tr></thead>
+            <tbody id="matrix"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel recording-panel" id="recordings" aria-labelledby="recordings-title">
+      <div class="section-head">
+        <div>
+          <h2 id="recordings-title">Recording decisions</h2>
+          <p class="quiet">Select a window to see when the fault began relative to that window, or replay the decisions in time order.</p>
+        </div>
+        <button class="secondary" id="play" type="button">Replay decisions</button>
+      </div>
+      <label class="recording-picker"><span id="recording-label">Recording</span><select id="recording" aria-labelledby="recording-label"></select></label>
+      <div class="table-wrap">
+        <table class="timeline" id="timeline" aria-label="Window decisions in chronological order"></table>
+      </div>
+      <p class="window-detail" id="window-detail" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="windows-title">
+      <div class="section-head">
+        <div>
+          <h2 id="windows-title">Test window table</h2>
+          <p class="quiet" id="table-scope"></p>
+        </div>
+        <label class="inline-filter"><span id="outcome-label">Show</span><select id="outcome-filter" aria-labelledby="outcome-label">
+          <option value="all">All windows</option>
+          <option value="errors">Model errors</option>
+          <option value="fp">False alarms</option>
+          <option value="fn">Missed faults</option>
+        </select></label>
+      </div>
+      <div class="table-wrap">
+        <table class="windows">
+          <thead><tr><th scope="col">Recording</th><th scope="col">Window</th><th scope="col">When the window ended</th><th scope="col">Ground truth</th><th scope="col">Selected model</th><th scope="col">Model outcome</th></tr></thead>
+          <tbody id="window-rows"></tbody>
+        </table>
+      </div>
+      <div class="pagination"><button class="secondary" id="previous" type="button">Previous</button><span id="page-scope" aria-live="polite"></span><button class="secondary" id="next" type="button">Next</button></div>
+    </section>
+
+    </div>
+    <section id="iterations" class="reading-view" hidden aria-labelledby="iterations-title">
+      <h2 id="iterations-title">Model iterations</h2>
+      <article class="panel">
+        <h3>How we built the flagship cross-sensor ridge detector</h3>
+        <p>We started with a detector that blended full-window sensor levels, PCA reconstruction error, and a next-change forecast. It raised only 18 false alarms but missed 41 of the 216 fault windows. The revisions below all use the same 432 benchmark windows.</p>
+        <div class="table-wrap"><table><caption>Published benchmark · 216 fault and 216 normal windows</caption>
+          <thead><tr><th scope="col">What we tried and why</th><th scope="col">Correct / 432</th><th scope="col">Mean micro-F1</th><th scope="col">Faults caught</th><th scope="col">False alarms</th></tr></thead>
+          <tbody id="ridge-revisions">
+            <tr><th scope="row">Start with full-window levels, PCA, and a 30% forecast weight</th><td>373</td><td>86.34%</td><td>175</td><td>18</td></tr>
+            <tr><th scope="row">Catch more faults by adding a last-30 score and lowering forecast weight to 15%</th><td>376</td><td>87.04%</td><td>179</td><td>19</td></tr>
+            <tr><th scope="row">Check weak alarms for an unusual sensor shift</th><td>377</td><td>87.27%</td><td>179</td><td>18</td></tr>
+          </tbody></table></div>
+        <h4>Catch more faults</h4>
+        <p>The two changes recovered four fault windows at the cost of one false alarm. A follow-up that varied the two changes independently showed that the lower forecast weight drove the improvement.</p>
+        <h4>Clear a weak false alarm</h4>
+        <p>The shift check cleared one normal window and kept all 179 detections. We also compared two ways of scoring whether sensors agree. PCA and cross-sensor ridge made identical decisions at 5% weight. We kept ridge so we could see which sensor disagreed with the others.</p>
+        <h4>Recover a fault by simplifying the score</h4>
+        <p>The ablation found that the extra last-30 score cost one fault detection with the other parts held fixed. We removed it and rechecked the screen on simulations. The resulting flagship combines full-window levels, the forecast, and cross-sensor ridge, with a second check on borderline alarms. It caught 180 fault windows with 18 false alarms.</p>
+        <p id="changed-window"></p>
+        <p class="source-links"><a href="../reports/3w_sensor_dynamics.md#short-window-revision-diagnostic">Forecast-weight follow-up</a> · <a href="#ablation-study">Ablation study</a> · <a href="#weight-selection">Score-weight trials</a></p>
+      </article>
+      <article class="panel" id="ensemble-results">
+        <h3>Could the four-model ensemble raise fewer false alarms?</h3>
+        <p>The original ensemble alarmed on 159 of the 216 normal benchmark windows. We kept the same four models and equal weights, then chose a higher alarm cutoff on three validation wells. We allowed at most two false alarms among their 42 normal windows.</p>
+        <div class="table-wrap"><table><caption>Five other wells · 9 recordings · 54 fault and 54 normal windows</caption>
+          <thead><tr><th scope="col">Detector and cutoff</th><th scope="col">Correct</th><th scope="col">Mean micro-F1</th><th scope="col">Faults caught</th><th scope="col">False alarms</th></tr></thead>
+          <tbody id="ensemble-revisions"></tbody></table></div>
+        <p>On these five wells the higher cutoff avoided 43 false alarms and missed 16 additional fault windows. These 108 windows are part of the original 432. Using this subset keeps the wells that helped choose the cutoff out of its evaluation. Each detector still learns normal behavior from nine windows of each recording.</p>
+        <p class="source-links"><a href="../reports/3w_operating_points.md#same-ensemble-cutoff-check">Cutoff selection and results</a> · <a href="../configs/3w_extension_split.json">Well assignments</a></p>
+      </article>
+    </section>
+    <section id="evidence" class="reading-view" hidden aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Experiments</h2>
+      <article class="panel" id="ensemble-tuning">
+        <h3>Claim 7 · Tune the four-model ensemble’s alarm cutoff</h3>
+        <p>We kept the four fitted models and their equal weights fixed. We tried <strong id="tuning-count"></strong> cutoffs on <strong>84 validation windows from three wells</strong> and picked the setting with the most correct decisions and at most <strong>two false alarms</strong>.</p>
+        <div class="table-wrap"><table>
+          <caption>Selected cutoff and nearby candidates on the 84 validation windows</caption>
+          <thead><tr><th scope="col">Cutoff relative to the original</th><th scope="col">Correct decisions</th><th scope="col">Fault windows caught</th><th scope="col">False alarms</th></tr></thead>
+          <tbody id="ensemble-grid"></tbody>
+        </table></div>
+        <p>On five different wells, the selected cutoff got <strong>89 of 108 windows correct (82.41%)</strong>. The original cutoff got <strong>62 of those same 108 correct (57.41%)</strong>. Both cutoffs use detectors fitted on the normal training windows in each recording.</p>
+        <p class="source-links"><a href="#ensemble-results">Matched test results</a> · <a href="../reports/3w_operating_points.md#same-ensemble-cutoff-check">Cutoff selection evidence</a></p>
+      </article>
+      <article class="panel" id="screen-tuning"><h3>Flagship borderline screen settings</h3>
+        <ol class="experiment-steps">
+          <li><strong>Set aside simulation data.</strong> <code>calibrate</code> selects 107 of the 426 simulated recordings, stratified by fault type. Those 107 recordings supply the same 1,284 labeled windows for every setting.</li>
+          <li><strong>Vary two settings.</strong> Keep the fitted scores and the 3.25 base cutoff fixed. Try three band widths that control which alarms need a second check, and three shift thresholds that control how strong that evidence must be.</li>
+          <li><strong>Pick a setting and verify it.</strong> Maximize correct decisions under the reference ceiling of 50 false alarms. For ties, prefer fewer false alarms, then the narrower band and the lower shift threshold. <code>evaluate</code> applies the saved setting to the 432 real windows.</li>
+        </ol>
+        <div class="table-wrap"><table class="comparison-table"><caption>Nine settings on 1,284 simulated windows</caption><thead><tr><th scope="col">Band width (log scale)</th><th scope="col">Shift threshold</th><th scope="col">Correct</th><th scope="col">Faults caught</th><th scope="col">False alarms</th></tr></thead><tbody id="screen-grid"></tbody></table></div>
+        <p>The chosen <strong>0.025 band and 1.50× shift threshold</strong> scored <strong>1,182 / 1,284 correct (92.06%)</strong> in simulation and <strong>378 / 432 correct (87.50%)</strong> on the real benchmark. The simulation subset came from the project’s earlier calibration pool.</p>
+        <p class="source-links"><a href="../scripts/study_3w_main_validation.py">Calibration and evaluation code</a> · <a href="../reports/3w_comprehensive_audit.md#claim-7--flagship-screen-tuning">Tuning results</a></p>
+      </article>
+      <article class="panel"><h3>Claim 9 · Build and improve the flagship detector</h3>
+        <p><a href="#iterations">See what changed and how it performed on the same 432 windows.</a></p>
+      </article>
+      <article class="panel"><h3>Claim 12 · How long does scoring take?</h3>
+        <p>Each request starts with one 180-reading sensor window in memory and ends with an alarm or clear decision. Timing includes standardization and feature extraction. Reading files, cutting windows and fitting models happen before the timer starts.</p>
+        <div class="table-wrap"><table class="latency-table"><thead><tr><th scope="col">Model</th><th scope="col">Median ms per prediction</th></tr></thead><tbody id="timing-models"></tbody></table></div>
+        <p class="quiet">One CPU thread, the same 432 windows for every model, and three timed calls per window after warm-up.</p>
+      </article>
+      <article class="panel" id="ablation-study"><h3>Claim 13 · Flagship ablation study</h3>
+        <p>Change one part of the detector at a time to see how it affects faults caught and false alarms on the same test windows.</p>
+        <p><strong>Sensor levels ask whether the readings look normal.</strong> For each sensor, the detector checks typical values, how much they vary, and the highest and lowest readings over three minutes. It compares those summaries with nine known-normal windows from the same recording. <strong>Levels only</strong> uses just that comparison.</p>
+        <div class="ablation-explorer">
+          <form id="ablation-controls" autocomplete="off">
+            <fieldset class="ablation-controls">
+              <legend>Detector components</legend>
+              <div class="ablation-actions">
+                <button class="secondary" id="ablation-flagship" type="button" aria-pressed="false">Flagship settings</button>
+                <button class="secondary" id="ablation-base" type="button" aria-pressed="false">Levels only</button>
+              </div>
+              <div class="ablation-choice">
+                <label class="ablation-toggle"><input type="checkbox" name="forecast" aria-describedby="ablation-forecast-description"> Forecast the next reading</label>
+                <p id="ablation-forecast-description" class="quiet">Uses recent readings to predict the next change. Unusually large prediction errors add evidence of a fault.</p>
+              </div>
+              <div class="ablation-choice ablation-relationship">
+                <label for="ablation-relationship">Cross-sensor relationship</label>
+                <select id="ablation-relationship" name="relationship" aria-describedby="ablation-relationship-description">
+                  <option value="none">Off</option>
+                  <option value="cross_sensor">Cross-sensor ridge</option>
+                  <option value="pca">PCA reconstruction</option>
+                </select>
+                <p id="ablation-relationship-description" class="quiet">Checks whether sensors agree with each other. Ridge predicts each sensor from the others at the same moment. PCA estimates them from patterns they share.</p>
+              </div>
+              <div class="ablation-choice">
+                <label class="ablation-toggle"><input type="checkbox" name="screened" aria-describedby="ablation-screen-description"> Double-check borderline alarms</label>
+                <p id="ablation-screen-description" class="quiet">If the score is barely high enough for an alarm, also require an unusual shift between 30-second blocks of readings.</p>
+              </div>
+              <div class="ablation-choice">
+                <label class="ablation-toggle"><input type="checkbox" name="recent" aria-describedby="ablation-recent-description"> Give the last 30 seconds extra weight</label>
+                <p id="ablation-recent-description" class="quiet">Scores the final 30 seconds on their own so a change near the end can stand out.</p>
+              </div>
+            </fieldset>
+          </form>
+          <section class="ablation-results" aria-labelledby="ablation-results-title">
+            <h4 id="ablation-results-title">Measured results</h4>
+            <p class="ablation-mix"><strong>Score weights</strong><span id="ablation-mix"></span></p>
+            <table class="ablation-metrics" aria-labelledby="ablation-results-title">
+              <thead><tr><th scope="col">Measure</th><th scope="col">Selected</th><th scope="col">Levels only</th></tr></thead>
+              <tbody id="ablation-metrics"></tbody>
+            </table>
+            <p class="quiet">All 24 combinations used the same training windows, 432 real test windows, and base alarm cutoff. The borderline check applies after the score is calculated.</p>
+            <p id="ablation-status" class="visually-hidden" role="status"></p>
+          </section>
+        </div>
+        <details class="weight-audit" id="weight-selection">
+          <summary>How we chose the score weights</summary>
+          <p>We kept the forecast at <strong>15%</strong> and tested how much the detector should care about whether sensors agree. We turned that check off, then gave it <strong>5%, 15%, or 30%</strong> of the score using two methods, PCA and cross-sensor ridge. Sensor levels received whatever weight was left.</p>
+          <p class="quiet">Every trial used the same 426 simulated recordings, with 2,556 fault and 2,556 normal test windows. We kept the alarm cutoff fixed at 3.25 and left the borderline check off. We looked for the most correct decisions with at most 225 false alarms.</p>
+          <div class="table-wrap"><table class="weight-table">
+            <caption>Correct decisions out of 5,112 and false alarms out of 2,556 normal windows</caption>
+            <thead><tr><th scope="col">Weight</th><th scope="col">PCA</th><th scope="col">Cross-sensor ridge</th></tr></thead>
+            <tbody id="relationship-weight-grid"></tbody>
+          </table></div>
+          <p><strong>Why 5%?</strong> Both methods prevented 25 false alarms at 5% and caught the same 2,354 faults as with the check off. They made identical decisions at 5%. Giving PCA more weight missed one or two extra faults. Giving ridge more weight changed no decisions, so the tie-break picked 5%. We kept ridge so we could see which individual sensor disagreed with the others.</p>
+          <p>A separate test held PCA at 5% and varied the forecast weight. The 5% forecast exceeded the limit with 241 false alarms. The 15% and 30% forecasts tied at 4,711 correct and 199 false alarms, so we kept 15%. The final detector uses <strong>80% sensor levels, 15% forecast, and 5% cross-sensor ridge</strong>.</p>
+          <p class="source-links"><a href="../reports/3w_sensor_dynamics.md#simulation-weight-comparisons">Audit and reproduction steps</a></p>
+        </details>
+        <p class="source-links"><a href="../scripts/study_3w_flagship_ablation.py">Ablation code</a></p>
+      </article>
+    </section>
+    <section id="glossary" class="reading-view" hidden aria-labelledby="glossary-title">
+      <h2 id="glossary-title">Glossary</h2>
+      <article class="panel"><h3>From a well to one decision</h3><dl class="terms">
+        <dt>Well and recording</dt><dd>A well is a physical oil well. A recording is a time series of sensor readings from one well. Benchmark 2 uses 36 eligible real recordings from 15 wells.</dd>
+        <dt>Fault event and event type</dt><dd>A fault event is one recorded episode of abnormal well behavior, such as a safety valve closing unexpectedly. Its event type names what went wrong. Each benchmark recording follows one such episode and contains normal readings and sampled fault windows. Several recordings can share an event type.</dd>
+        <dt>Training and test windows</dt><dd>A window holds 180 consecutive one-second readings of pressure, temperature and flow sensors. Per recording, nine normal windows teach the detector normal behavior. Six normal and six fault windows each receive one test decision. Some adjacent windows overlap.</dd>
+        <dt>Ground truth and fault onset</dt><dd>Ground truth is the benchmark’s normal or fault label for a window. Fault windows can capture a transition or an established fault. Onset is the first annotated fault reading. The replay shows when each window ends relative to onset.</dd>
+        <dt>Run</dt><dd>Running the explorer scores a selected model’s saved alarm and clear decisions against the window labels. Model fitting took place offline.</dd>
+        <dt>Standardization</dt><dd>For each recording, every project detector fits StandardScaler on the retained sensors’ normal training readings. The fitted means and scales also transform the test readings. The ensemble receives its members’ scores and separately scales each by its largest normal training score.</dd>
+        <dt>Simulated recordings</dt><dd>The project used 426 simulated recordings to choose ridge settings. The real benchmark uses 432 test windows from 36 recordings.</dd>
+      </dl></article>
+      <article class="panel"><h3>Comparing detectors</h3><dl class="terms">
+        <dt>Control and ablation</dt><dd>A control supplies a comparison where a particular change is absent. To isolate screening, we turn it off and keep the same ridge model, cutoff and windows. An ablation repeats this kind of comparison across design choices.</dd>
+        <dt>Score, cutoff and screen</dt><dd>A score measures how unusual a window looks. A cutoff sets the score needed for an alarm. The ridge screen requires an additional sensor-shift check for scores immediately above its cutoff.</dd>
+        <dt>Mean micro-F1</dt><dd>Here each window has one label, and all recordings have 12 test windows. Mean micro-F1 equals the fraction of correct window decisions. For the flagship that is 378 out of 432.</dd>
+        <dt>Fault recall and precision</dt><dd>Recall is the fraction of labeled fault windows caught. Precision is the fraction of alarms that occurred on labeled fault windows. Fault F1 is the harmonic mean of these two rates.</dd>
+        <dt>False-positive rate</dt><dd>The fraction of labeled normal windows that raised an alarm. The flagship raised 18 false alarms among 216 normal windows, or 8.33%.</dd>
+        <dt>First sampled detection</dt><dd>A recording counts when the detector alarms on its earliest sampled fault window. Later windows can still trigger a successful detection of that episode.</dd>
+      </dl></article>
+    </section>
+    <footer class="evidence-links"><a href="../docs/3W_CLAIM_AUDIT.md">15 rubric claims and evidence</a><a href="../reports/3w_all_model_metrics.md">Full metric tables</a></footer>
+  </main>
+</body>
+</html>

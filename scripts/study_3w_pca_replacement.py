@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import replace
+from dataclasses import asdict, replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -45,23 +45,30 @@ def score_components(train: np.ndarray, test: np.ndarray, alarm: DynamicsAlarm):
     return components, fit_seconds, test_seconds
 
 
-def calibrate(simulation_root: Path, source: bytes):
+def calibrate(simulation_root: Path, source: bytes, *, audit: bool = False):
     settings = json.loads(source)
     alarm = load_alarm(settings)
     components, provenance = simulation_components(
         simulation_root, lambda train, test: score_components(train, test, alarm),
     )
+    if audit and provenance["eligible_data_sha256"] != settings["eligible_data_sha256"]:
+        raise ValueError("Simulations differ from the original short-window calibration")
     fault = components["actual"].to_numpy() == -1
-    cutoff = alarm.log_threshold
     weights = sorted({*WEIGHTS, alarm.pca_weight})
-    grid = []
-    for weight in weights:
-        margin = replace(alarm, pca_weight=weight).scores(components, relationship_view="cross_sensor")
-        fired = margin > cutoff
-        grid.append({
-            "weight": weight, "mean_micro_f1": float((fired == fault).mean()),
+
+    def predict(view, **overrides):
+        score = replace(alarm, **overrides).scores(components, relationship_view=view)
+        return score > alarm.log_threshold
+
+    def metrics(weight, fired):
+        return {
+            "weight": weight,
+            "mean_micro_f1": float((fired == fault).mean()),
             "false_positive_rate": float(fired[~fault].mean()),
-        })
+        }
+
+    ridge = {weight: predict("cross_sensor", pca_weight=weight) for weight in weights}
+    grid = [metrics(weight, fired) for weight, fired in ridge.items()]
     budget = settings["false_positive_rate_budget"]
     feasible = [row for row in grid if row["false_positive_rate"] <= budget]
     if not feasible:
@@ -69,12 +76,40 @@ def calibrate(simulation_root: Path, source: bytes):
     selected = min(feasible, key=lambda row: (
         -row["mean_micro_f1"], row["false_positive_rate"], row["weight"],
     ))
-    return {
+    calibration = {
         **provenance,
         "original_calibration_sha256": sha256(source).hexdigest(),
         "false_positive_rate_budget": budget,
         "selected": selected,
         "grid": grid,
+    }
+    if not audit:
+        return calibration
+
+    def audit_row(weight, fired):
+        return {
+            **metrics(weight, fired),
+            "correct": int((fired == fault).sum()),
+            "faults_caught": int(fired[fault].sum()),
+            "false_alarms": int(fired[~fault].sum()),
+            "decisions_changed_vs_selected_ridge": int((fired != ridge[selected["weight"]]).sum()),
+        }
+
+    return {
+        **calibration,
+        "fixed_settings": {
+            **asdict(alarm),
+            "base_cutoff": float(np.exp(alarm.log_threshold)),
+            "screen_enabled": False,
+        },
+        "fault_windows": int(fault.sum()),
+        "normal_windows": int((~fault).sum()),
+        "relationship_audit": {
+            "off": audit_row(0.0, predict("pca", pca_weight=0.0)),
+            "pca": [audit_row(weight, predict("pca", pca_weight=weight)) for weight in weights],
+            "cross_sensor_ridge": [audit_row(weight, fired) for weight, fired in ridge.items()],
+        },
+        "forecast_audit": [audit_row(weight, predict("pca", forecast_weight=weight)) for weight in weights],
     }
 
 
@@ -124,20 +159,25 @@ def evaluate(data_root: Path, control: Path, source: bytes, frozen: bytes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("calibrate", "evaluate"))
+    parser.add_argument("phase", choices=("calibrate", "evaluate", "audit"))
     parser.add_argument("root", type=Path)
     parser.add_argument("--original", type=Path, default=Path("runs/3w-sensor-dynamics-multiscale/calibration.json"))
-    parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-timed/predictions_by_window.csv"))
+    parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-legacy/predictions_by_window.csv"))
     parser.add_argument("--output", type=Path, default=Path("runs/3w-pca-replacement"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     source = args.original.read_bytes()
     calibration = args.output / "calibration.json"
     with threadpool_limits(limits=1):
-        if args.phase == "calibrate":
-            result = calibrate(args.root, source)
-            calibration.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-            print(result["grid"])
+        if args.phase in ("calibrate", "audit"):
+            audit = args.phase == "audit"
+            result = calibrate(args.root, source, audit=audit)
+            output = args.output / "weight_audit.json" if audit else calibration
+            output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+            if audit:
+                print(f"Wrote {output}")
+            else:
+                print(result["grid"])
             return
         report, windows = evaluate(args.root, args.control, source, calibration.read_bytes())
     windows.to_csv(args.output / "predictions_by_window.csv", index=False)
@@ -150,3 +190,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

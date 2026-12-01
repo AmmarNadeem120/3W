@@ -1,6 +1,6 @@
-# Factorial ablation of the frozen flagship
+# Factorial ablation of the screened ridge detector
 
-The [frozen screened cross-sensor ridge detector](../configs/3w_main_model.json)
+The [earlier screened ridge with the last-30 score](../configs/3w_short_window_reference.json)
 made 377 of 432 real window decisions correctly. The controlled experiment
 reproduced all 432 of its decisions and tested which parts account for
 that result. The [runner](../scripts/study_3w_flagship_ablation.py)
@@ -18,15 +18,27 @@ train-only scaling, distance rule, alarm cutoff (3.25), and test windows.
 Turning off a component transfers its score weight to levels. Turning
 off recent levels assigns all level weight to the full-window summary.
 PCA and ridge get the same relationship weight when present. The screen
-uses the frozen width and confirmation ratio when enabled. This isolates
-the architectural changes at the deployed operating point, following the
-controlled-ablation example in Lecture 04, p. 37.
+uses the earlier 1.25× confirmation ratio when enabled in this report.
+The [interactive ablation](../demo/index.html#ablation-study) evaluates the
+same choices with the final 1.50× setting and verifies all 432 flagship
+decisions. Both follow the controlled-ablation example in Lecture 04, p. 37.
+
+## Build-up from full-window levels
+
+The base scores sensor levels over all 180 readings against the normal
+training windows. Adding next-change forecast error moved correct decisions
+from 371 to 376. Cross-sensor ridge then moved 376 to 377, and the
+borderline screen moved 377 to 378. Adding a separate score for the last
+30 readings enabled all components and returned the count to 377. This
+path uses the earlier screen threshold and is a sequence through the
+controlled variants. The revision history starts from the separate
+373-correct model that already included PCA and a heavier forecast weight.
 
 ## One change at a time from the flagship
 
 | Change | Real micro-F1 | Real faults caught / 216 | Real false alarms / 216 | Simulated faults caught / 2,556 | Simulated false alarms / 2,556 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **Full screened ridge** | **87.27%** | **179** | **18** | **2,354** | **199** |
+| **Earlier screened ridge with all components on** | **87.27%** | **179** | **18** | **2,354** | **199** |
 | Remove causal forecast | 85.65% | 184 | 30 | 2,363 | 239 |
 | Remove relationship score | 87.04% | 179 | 19 | 2,354 | 206 |
 | Replace ridge with PCA | 87.27% | 179 | 18 | 2,354 | 199 |
@@ -52,8 +64,8 @@ controlled-ablation example in Lecture 04, p. 37.
   one additional real fault at the same false-alarm count. It also added
   two simulated false alarms with unchanged simulated fault detections.
   The paired interval for the real gain is 0.00 to +0.76 percentage
-  points. The frozen flagship remains the reference. The full-window
-  version is the simpler candidate for a future evaluation on fresh wells.
+  points. The final flagship uses the full-window version and retains the
+  separate block-shift check. [Final configuration](../configs/3w_main_model.json)
 
 The 426 simulated recordings are the original calibration pool. The real
 cohort is the previously inspected Benchmark 2 test set. This retrospective

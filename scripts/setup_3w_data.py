@@ -87,3 +87,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

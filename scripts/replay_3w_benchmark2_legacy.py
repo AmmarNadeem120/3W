@@ -18,6 +18,11 @@ import sys
 from importlib.util import find_spec
 from pathlib import Path
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prediction_latency import KEEP_RAW_SAMPLE, notebook_latencies, write_notebook_latencies
+from notebook_learning_curve import instrument_preprocessing, notebook_curve, write_notebook_curve
+
 
 REPO = Path(__file__).resolve().parents[1]
 LEGACY = REPO / "external" / "3w-benchmark2-legacy"
@@ -118,7 +123,16 @@ def main():
                         "3w-benchmark2" / "data")
     parser.add_argument("--output", type=Path, default=REPO / "runs" /
                         "3w-benchmark2-legacy")
+    parser.add_argument("--latency-output", type=Path)
+    parser.add_argument("--learning-curve-output", type=Path)
     args = parser.parse_args()
+    latency_output = args.latency_output.resolve() if args.latency_output else None
+    curve_output = args.learning_curve_output.resolve() if args.learning_curve_output else None
+    latency_rows = []
+    curve_rows = []
+    if latency_output or curve_output:
+        for variable in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+            os.environ[variable] = "1"
     if sys.version_info[:3] != (3, 6, 8):
         parser.error("the legacy replay requires Python 3.6.8")
     data_root = args.data_root.resolve()
@@ -171,6 +185,10 @@ def main():
             continue
         print("Running notebook cell {}".format(index), flush=True)
         source = "".join(cell["source"])
+        if index == 15 and latency_output:
+            source = source.replace(KEEP_RAW_SAMPLE, "    latency_raw_samples = df_samples_test.copy()\n" + KEEP_RAW_SAMPLE, 1)
+        if index == 15 and curve_output:
+            source = instrument_preprocessing(source, scope)
         exec(compile(source, "benchmark2.ipynb:cell-{}".format(index), "exec"), scope)
         if index == 6:
             add_stac_compatibility(scope["stac"])
@@ -193,6 +211,12 @@ def main():
                 # timed predictions. Export a signed margin for ROC analysis.
                 forest = scope["clfs"]["Isolation Forest"]
                 isolation_scores[path] = -forest.decision_function(score_args[2]) / abs(forest.offset_)
+                if latency_output or curve_output:
+                    labels, predicted = zip(*predictions[path, "Isolation Forest"])
+                    if latency_output:
+                        latency_rows.extend(notebook_latencies(scope, forest, score_args[2], predicted, path))
+                    if curve_output:
+                        curve_rows.extend(notebook_curve(scope, forest, "Vargas Isolation Forest", path, labels, predicted))
                 identities.extend([path] * len(scope["clfs"]))
                 return scores
 
@@ -321,6 +345,10 @@ def main():
     }
     content = json.dumps(summary, indent=2, allow_nan=False)
     (output / "summary.json").write_text(content + "\n", encoding="utf-8")
+    if latency_output:
+        write_notebook_latencies(latency_output, latency_rows)
+    if curve_output:
+        write_notebook_curve(curve_output, curve_rows)
     print(content)
     return 0 if matched and feature_match and stats_match and labels_match and window_match.all() else 1
 

@@ -27,3 +27,5 @@ def test_block_shift_respects_the_order_of_readings():
     shifts = _change_features(windows)["block_shift"]
     np.testing.assert_array_equal(shifts[:, 0], [2, 0])
     np.testing.assert_array_equal(shifts[:, 2], [2, -2])
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

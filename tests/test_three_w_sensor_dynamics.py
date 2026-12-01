@@ -74,3 +74,5 @@ def test_cross_sensor_model_does_not_fit_pca(monkeypatch):
         components, relationship_view="cross_sensor",
     )
     assert np.isfinite(scores).all()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

@@ -1,76 +1,154 @@
-# ProcessSentinel 3W
+# 3W Oil-Well Fault Detection
 
-## What It Does
+## What it Does
 
-ProcessSentinel asks whether a detector trained on normal oil-well sensor
-readings can catch more faults and raise fewer false alarms than the
-original 3W Benchmark 2 Isolation Forest. The model combines recent and
-longer-window levels, cross-sensor ridge predictions, and a causal ridge
-forecast. It checks for unusual changes between blocks of readings
-before raising a borderline alarm.
-
-## Evaluation
-
-| Detector on the original 432 test windows | Mean micro-F1 | Faults caught / 216 | False alarms / 216 |
-| --- | ---: | ---: | ---: |
-| Vargas Isolation Forest, exact replay | 72.69% | 154 | 56 |
-| Screened cross-sensor ridge | 87.27% | 179 | 18 |
-
-The exact replay matched all 2,592 saved decisions across the authors'
-six detectors. Both headline rows use the original training and test
-windows from the same 36 recordings across 15 wells. Each model fits on
-normal windows from the recording it scores. The report discusses what
-this measures, the remaining onset misses, and the prepared held-out-well
-extension. [Research report](docs/3W_REPORT.pdf) · [Exact replay](reports/3w_benchmark2_legacy.md)
+This project asks whether learning normal oil-well sensor behavior
+can catch more fault windows and raise fewer false alarms than the
+published 3W Benchmark 2 Isolation Forest. Missed faults can delay
+investigation, and repeated false alarms add unnecessary checks. From
+normal pressure, temperature, and flow readings, the detector learns
+typical levels, how sensors move together, and how they change over
+time. It uses those signals to score each new window and checks for a
+shift in the readings before confirming a borderline alarm.
 
 ## Quick Start
 
-Follow the [legacy setup](SETUP.md#replay-the-authors-notebook-on-python-368),
-then run the authors' notebook replay:
+Follow [Setup](SETUP.md) to install the Python 3.12 environment, extract
+the pinned 3W recordings, and create the separate Python 3.6.8 replay
+environment. From the repository root in PowerShell, run the two steps
+in order. The first produces the published control predictions used by
+the second.
 
 ```powershell
-& $python scripts/replay_3w_benchmark2_legacy.py
+& ./external/3w-benchmark2-legacy/python36-replay/Scripts/python.exe scripts/replay_3w_benchmark2_legacy.py
+& ./.venv/Scripts/python.exe scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cuda
 ```
 
-The replay writes the summary, per-instance metrics, and per-window comparison
-under `runs/3w-benchmark2-legacy/`.
+The [replay runner](scripts/replay_3w_benchmark2_legacy.py) writes
+`runs/3w-benchmark2-legacy/predictions_by_window.csv`. The
+[flagship runner](scripts/run_3w_main_model.py) reads that trace and the
+[frozen model settings](configs/3w_main_model.json), then writes its own
+`summary.json` and `predictions_by_window.csv` under
+`runs/3w-main-model-cuda/`. A successful run prints `378/432 correct`
+and `18 false alarms`.
 
-Run the main detector with the modern project environment after the
-legacy replay.
+## Interactive Demo
 
-```powershell
-python scripts/run_3w_main_model.py data/raw/3w-benchmark2/data
-```
+Open the [benchmark explorer](demo/index.html) in a browser from a local
+checkout. Choose a model, read its architecture, then click **Run
+evaluation**. Vargas Isolation Forest, Fernandes Local Outlier Factor, and
+the other benchmark runs use all 432 labeled windows. The tuned four-model
+ensemble uses 108 test windows from five wells. The recording view replays one
+recording's decisions and shows when the fault began relative to each
+window. **Model iterations** covers the flagship revisions and the
+ensemble cutoff study on 108 windows from five wells. **Experiments**
+includes the ensemble cutoff sweep, flagship screen settings, inference timings, and an interactive
+ablation with 24 measured combinations. Expand **How we chose the score
+weights** under the ablation to see the simulation trials. **Glossary**
+defines the data and metrics.
+[Regenerate the offline export](SETUP.md#regenerate-the-demo) ·
+[Deferred demo features](revisit/README.md) ·
+[Rubric evidence](docs/3W_CLAIM_AUDIT.md)
 
-The command reads the [frozen main settings](configs/3w_main_model.json)
-and the legacy control trace. It writes its decisions and benchmark
-summary under `runs/3w-main-model/`.
-The screened cross-sensor ridge detector is the single flagship. The
-screened PCA version serves as a matched ablation comparator.
-[Flagship development and revisions](reports/3w_comprehensive_audit.md#claim-9--two-evaluation-driven-improvements)
+## Video Links
 
-## Evidence Map
+Recordings are pending. [Demo and technical walkthrough scripts](docs/3W_VIDEO_OUTLINES.md)
 
-- Source provenance: [`configs/3w_source.json`](configs/3w_source.json)
-- [Research report](docs/3W_REPORT.pdf), [LaTeX source](docs/3W_REPORT.tex), and [Category 1 claim audit](docs/3W_CLAIM_AUDIT.md)
-- Held-out evaluation split: [config](configs/3w_extension_split.json) and
-  [audit command](scripts/audit_3w_extension_split.py)
-- Data-quality audit: [`reports/3w_data_audit.md`](reports/3w_data_audit.md)
-- Legacy replay: [script](scripts/replay_3w_benchmark2_legacy.py),
-  [dependency lock](configs/3w_benchmark2_legacy_requirements.txt), and
-  [validated summary](reports/3w_benchmark2_legacy.json)
-- Sensor dynamics: [benchmark, ablation, and preprocessing audit](reports/3w_sensor_dynamics.md)
-- [Model inventory and published comparisons](reports/3w_model_inventory.md)
-- [Comprehensive metrics, split, and rubric audit](reports/3w_comprehensive_audit.md)
-- [Metrics across all evaluated models](reports/3w_all_model_metrics.md)
-- [Controlled flagship ablation](reports/3w_flagship_ablation.md)
-- [Borderline alarm screening](reports/3w_borderline_alarm_screening.md)
-- [Cross-sensor ridge ablation and screening refinements](reports/3w_screen_refinement.md)
-- Exact sampler: `src/process_sentinel/three_w/sampling.py`
-- Focused tests: `tests/test_three_w_*.py`
+## Evaluation
 
-## Branch Isolation
+| Metric on the same 432 test windows | Vargas Isolation Forest, exact replay | Cross-sensor ridge |
+| --- | ---: | ---: |
+| Mean micro-F1 | 72.69% | **87.50%** |
+| Fault precision | 73.33% | **90.91%** |
+| Fault recall | 71.30% | **83.33%** |
+| Fault F1 | 72.30% | **86.96%** |
+| Fault windows caught / 216 | 154 | **180** |
+| False alarms / 216 (false-positive rate) | 56 (25.93%) | **18 (8.33%)** |
+| Episodes detected / 36 | 33 | **35** |
+| Detections at the first sampled fault window / 36 | **18** | 16 |
 
-The earlier project remains recoverable from `main`. This branch removes its
-application, models, reports, and tests from the working tree so the 3W study
-can be continued or discarded independently.
+Each recording contributes six normal and six fault test windows.
+With one label per window and equal windows per recording, mean
+micro-F1 equals the fraction of the 432 decisions that were correct.
+The flagship detected more episodes overall, and the baseline detected
+more at the first sampled fault window. [Metric definitions and detection timing](reports/3w_comprehensive_audit.md#full-cohort-results-and-metric-definitions)
+· [Metrics for retained benchmark runs](reports/3w_all_model_metrics.md)
+
+The flagship took a median 2.53 ms on one CPU thread to turn a single
+in-memory 180-reading window into a decision, including standardization
+and feature extraction. The same protocol covered all eight project and
+published models. [Timing protocol and results](reports/3w_prediction_latency.json)
+
+The Vargas replay matched all 2,592 saved decisions across the six
+published detectors. The matched comparison above uses the same 36
+recordings from 15 wells. The Fernandes notebook rerun on the same windows
+matched its published 87.04% mean micro-F1. It caught 198 fault windows
+and raised 38 false alarms. The authors released per-recording scores.
+Those alarm counts come from the rerun.
+[Vargas et al.](https://doi.org/10.1016/j.petrol.2019.106223)
+· [Fernandes et al.](https://doi.org/10.1007/s13202-023-01710-6)
+· [Published comparison details](reports/3w_borderline_alarm_screening.md#simulation-and-real-comparison)
+
+Each detector fits on normal data from the recording it scores.
+In 13 recordings, normal training and test windows share some readings
+under the original protocol. The research report explains the scope of
+the result and the proposed test on wells held out from development.
+[Research report](docs/3W_REPORT.pdf)
+· [Proposed well split](configs/3w_extension_split.json)
+· [Split verification](scripts/audit_3w_extension_split.py)
+
+## How it Works
+
+1. **Build and scale the windows.** The sampler preserves the original
+   180-reading windows. On each recording, fit a `StandardScaler` on the
+   nine normal training windows and reuse it on the test windows.
+   [Window sampler](src/process_sentinel/three_w/sampling.py#L66)
+   · [Train-only scaling](src/process_sentinel/three_w/benchmark2_comparison.py#L66)
+2. **Score three views of the window.** The full-window level
+   score contributes 80%. The same-time cross-sensor ridge
+   residual contributes 5%. A causal ridge forecast of the next change
+   contributes 15%. Each score compares distance to normal reference
+   windows with their typical distance from one another.
+   [Component scorer](src/process_sentinel/three_w/sensor_dynamics.py#L97)
+   · [Score weights](src/process_sentinel/three_w/sensor_dynamics.py#L191)
+3. **Confirm borderline alarms.** A base ratio at or below 3.25 clears
+   the window. Above 3.25 and up to about 3.33227, an alarm requires a
+   block-shift ratio above 1.50. Stronger base ratios alarm directly.
+   The check cleared one false alarm and kept all 180 fault detections.
+   [Decision rule](src/process_sentinel/three_w/sensor_change.py#L109)
+   · [Worked window and score definitions](reports/3w_borderline_alarm_screening.md#what-changed)
+
+## From Baseline to Detector
+
+1. **Establish the control.** Replay the 3W notebook and check its saved
+   window decisions before comparing our models on the same data.
+   [Exact replay](reports/3w_benchmark2_legacy.md)
+2. **Measure the alarm tradeoff.** The four-model blend matched the
+   autoencoder's 213 fault detections and reduced false alarms from 174
+   to 159 on the 432-window benchmark. With the members and weights fixed,
+   we then swept 85 cutoffs on three validation wells. On five other wells,
+   the tuned cutoff cut false alarms from 45 to 2 and fault detections
+   from 53 to 37 on the same 108 windows.
+   [Architecture comparison](reports/3w_all_model_metrics.md#standalone-architecture-comparison)
+   · [Matched cutoff check](reports/3w_operating_points.md#same-ensemble-cutoff-check)
+   · [Neural training curves](reports/3w_benchmark2_comparison.md#training-curves)
+3. **Test the design choices.** The short-window revision and the
+   borderline screen moved mean micro-F1 from 86.34% to 87.04% to 87.27%.
+   Removing the separate last-30 level score improved it to 87.50%.
+   In the controlled ablation on the prior screened model, forecasting
+   removed 12 false alarms at a cost of five detections.
+   At a 5% weight, ridge and PCA made identical decisions in the simulation
+   audit and prevented 25 false alarms compared with turning off the
+   relationship check. Ridge provides per-sensor residuals for diagnosis.
+   [Weight audit](reports/3w_sensor_dynamics.md#simulation-weight-comparisons)
+   · [Revision history](reports/3w_comprehensive_audit.md#claim-9--two-evaluation-driven-improvements)
+   · [Controlled ablation](reports/3w_flagship_ablation.md)
+
+## Project Structure
+
+- [Source](src/process_sentinel/three_w) implements the sampler, detectors, and metrics. [Tests](tests) check decisions and data handling.
+- [Reproduction commands](scripts) and [frozen settings](configs) identify the benchmark inputs, replay, and flagship.
+- [Reports](reports/3w_model_inventory.md) retain the evidence for baseline comparisons, validation, failed alternatives, and design decisions.
+- [CUDA training evidence](reports/3w_cuda_training.json) covers the neural models, PCA, and flagship ridge fits.
+- [Explorer](demo/index.html) recomputes metrics from real benchmark labels and saved predictions.
+- [Setup](SETUP.md), [dependencies](requirements.txt), and [attribution](ATTRIBUTION.md)

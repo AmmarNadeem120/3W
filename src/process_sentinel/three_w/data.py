@@ -109,3 +109,5 @@ def dataset_fingerprint(records: list[InstanceRecord], root: Path) -> str:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
     return digest.hexdigest()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

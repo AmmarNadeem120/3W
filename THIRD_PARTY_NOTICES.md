@@ -9,7 +9,8 @@ License. The full license is available in the source repository.
 
 ## Python Dependencies
 
-This project depends on NumPy, pandas, scikit-learn, PyTorch, tsfresh, py7zr,
-matplotlib, and pytest. Their respective licenses and notices remain available
-from their distributions and source repositories. No dependency source code is
-vendored here.
+The project uses NumPy, pandas, SciPy, scikit-learn, threadpoolctl, py7zr,
+multivolumefile, PyTorch, matplotlib, and pytest. The legacy notebook
+replay also uses tsfresh and STAC, as described in [Attribution](ATTRIBUTION.md).
+Each dependency's license and notices are available from its distribution
+and source repository.

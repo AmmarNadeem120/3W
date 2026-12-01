@@ -1,10 +1,9 @@
 # Benchmark, model, and rubric audit
 
-The primary detector remains **short-window sensor dynamics with cross-sensor
-ridge and borderline alarm screening**. It scored **377/432 correct
-(87.27% mean micro-F1)** with **18 false alarms and 179 detected fault
-windows**. The nine-setting validation sweep recovered that screen
-configuration on simulations. [Main model and exact decision rule](3w_borderline_alarm_screening.md)
+The final detector uses **full-window sensor levels, cross-sensor ridge,
+next-change forecasting and borderline alarm screening**. It scored
+**378/432 correct (87.50%)**, with **180 detected fault windows and 18
+false alarms**. [Final metrics](3w_all_model_metrics.md#flagship)
 
 ## Full-cohort results and metric definitions
 
@@ -28,27 +27,25 @@ These measurements describe the sampled windows.
 | Detector | Micro-F1 | Fault precision | Fault recall | Fault F1 | FPR | Episodes caught / 36 | First / 36 | Median delay |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Vargas Isolation Forest, exact replay | 72.69% | 73.33% | 71.30% | 72.30% | 25.93% | 33 | 18 | 0 s |
-| Fernandes et al., published notebook | 87.04% | — | — | — | — | — | — | — |
-| **Main screened cross-sensor ridge** | **87.27%** | **90.86%** | **82.87%** | **86.68%** | **8.33%** | **35** | **16** | **122 s** |
+| Fernandes Local Outlier Factor, notebook rerun | 87.04% | 83.90% | 91.67% | 87.61% | 17.59% | 35 | 26 | 0 s |
+| **Full-window screened cross-sensor ridge** | **87.50%** | **90.91%** | **83.33%** | **86.96%** | **8.33%** | **35** | **16** | **122 s** |
 | Two-signal rescue refinement | 87.27% | 89.27% | 84.72% | 86.94% | 10.19% | 35 | 18 | 0 s |
 | PCA reconstruction | 66.44% | 60.11% | 97.69% | 74.43% | 64.81% | 36 | 31 | 0 s |
 | Denoising autoencoder | 59.03% | 55.04% | 98.61% | 70.65% | 80.56% | 36 | 33 | 0 s |
-| Stacked LSTM | 76.16% | 71.98% | 85.65% | 78.22% | 33.33% | 35 | 26 | 0 s |
-| Stacked LSTM trained on CUDA | 76.16% | 72.16% | 85.19% | 78.13% | 32.87% | 35 | 25 | 0 s |
-| Causal Transformer | 72.92% | 75.92% | 67.13% | 71.25% | 21.30% | 29 | 17 | 0 s |
+| Stacked LSTM | 76.16% | 72.16% | 85.19% | 78.13% | 32.87% | 35 | 25 | 0 s |
+| Causal Transformer | 72.45% | 74.62% | 68.06% | 71.19% | 23.15% | 30 | 17 | 0 s |
 | Four-model ensemble | 62.50% | 57.26% | 98.61% | 72.45% | 73.61% | 36 | 33 | 0 s |
 | Sensor dynamics, fixed blend | 86.34% | 90.67% | 81.02% | 85.57% | 8.33% | 35 | 15 | 122 s |
 | Sensor dynamics, logistic blend | 84.49% | 93.06% | 74.54% | 82.78% | 5.56% | 34 | 11 | 310 s |
 | Short-window PCA or cross-sensor ridge, before screening | 87.04% | 90.40% | 82.87% | 86.47% | 8.80% | 35 | 16 | 122 s |
-| Learned fusion, momentum SGD | 86.81% | 90.77% | 81.94% | 86.13% | 8.33% | 35 | 15 | 138 s |
-| Learned fusion, Adam | 86.81% | 90.77% | 81.94% | 86.13% | 8.33% | 35 | 15 | 138 s |
-| Learned fusion, AdamW | 86.81% | 90.77% | 81.94% | 86.13% | 8.33% | 35 | 15 | 138 s |
 
-The main model gained 14.58 percentage points over the Vargas replay and
-one correct window over Fernandes's published score. The paired interval for
-its one-window gain over its own parent includes zero.
+The flagship gained 14.81 percentage points over the Vargas replay and
+made two more correct decisions than the Fernandes rerun.
+The Fernandes rerun matched all 36 published recording scores and caught
+198 fault windows with 38 false alarms. The paired interval for the
+flagship's one-window gain over its own parent includes zero.
 [Vargas reproduction](3w_benchmark2_legacy.md) · [Fernandes paper](https://link.springer.com/article/10.1007/s13202-023-01710-6)
-· [Main benchmark](3w_borderline_alarm_screening.md)
+· [Final benchmark](3w_all_model_metrics.md#flagship)
 
 The [complete metrics tables](3w_all_model_metrics.md) and [CSV](3w_all_model_metrics.csv) include the repeated
 experiments and ablations, all confusion counts, micro-metric standard
@@ -68,16 +65,6 @@ Separate subset ROC AUC and average precision are in the
   simulations. The original sampler shares some timestamps between normal
   train and test windows in 13 recordings. The real cohort has also
   informed multiple project iterations. [Exact replay](3w_benchmark2_legacy.md)
-- **The optional neural score adjustment was a separate experiment.** We
-  tried using a small neural network to adjust the alarm score based on
-  seven existing sensor scores. Its weights and input scaler were fitted
-  on 319 simulated recordings, its alarm cutoff was selected on 107 other
-  simulated recordings, and it was evaluated on the 432 original real
-  benchmark windows. The simulation split is by recording and stratified
-  by event type. The underlying detector still fits on each recording's nine
-  normal windows. The neural variant scored 86.81% on the real benchmark.
-  The flagship uses the original fixed blend and alarm screen.
-  [Prior experiment](#prior-optimizer-experiment)
 - **The held-out-well plan asks whether one shared model works on new wells.**
   The split puts all eligible recordings from a well in a single partition.
   It assigns 7 wells and 20 recordings to training, 3 wells and 7 recordings
@@ -87,35 +74,43 @@ Separate subset ROC AUC and average precision are in the
   on the seven training wells and testing it on the five test wells is
   still pending. [Frozen split](../configs/3w_extension_split.json)
 
-## Claim 7 — Flagship screen tuning
+## Claim 7 — Ensemble cutoff tuning
+
+We kept the ensemble members and equal weights fixed and swept 85 cutoffs
+on 84 windows from three validation wells. The chosen cutoff yielded
+61 of 84 correct within a budget of two validation false alarms. On
+108 windows from five other wells, it lifted mean micro-F1 from 57.41%
+to 82.41%. False alarms fell from 45 to 2 and fault detections fell from
+53 to 37. [Validation candidates and test comparison](3w_operating_points.md#same-ensemble-cutoff-check)
+
+### Flagship screen tuning
 
 The separation of validation choices from real evaluation follows
 Lecture 02, slide 35. The false-alarm ceiling and changing thresholds
 apply Lecture 03, slides 9 and 27.
 
-For the flagship, we fixed the four branch scores and base cutoff. We
+For the flagship, we fixed the three branch scores and base cutoff. We
 swept two settings of its alarm screen on 107 simulated recordings
 (1,284 windows). The band width controls how far above the base cutoff
 an alarm can be and still require a second check. The shift ratio
 threshold controls how unusual the change must be to confirm it. The
-false-alarm ceiling was the existing flagship's 49 of 642 normal
+false-alarm ceiling was the reference setting's 50 of 642 normal
 validation windows.
 
-| Band width in log-score units | Micro-F1 at ratio 1.25 | At 1.50 | At 2.00 | Correct / 1,284 | Faults caught / 642 | False alarms / 642 |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **0.025** | **92.06%** | 92.06% | 92.06% | 1,182 | 589 | 49 |
-| 0.15 | 91.98% | 91.98% | 91.98% | 1,181 | 588 | 49 |
-| 0.30 | 91.82% | 91.82% | 91.82% | 1,179 | 585 | 48 |
+| Band width in log-score units | Micro-F1 at ratio 1.25 | At 1.50 | At 2.00 |
+| ---: | ---: | ---: | ---: |
+| 0.025 | 91.98% | **92.06%** | 92.06% |
+| 0.15 | 91.82% | 91.90% | 91.90% |
+| 0.30 | 91.74% | 91.82% | 91.82% |
 
-The three shift thresholds tied on validation counts within each band
-width. The tie rule selected 1.25 at width 0.025, recovering the existing
-flagship configuration. We carried that selected setting to real Benchmark 2.
-It scored **87.27% (377/432)**, with 179 fault windows caught and 18 false
-alarms. The 91.98% and 91.82% values are simulation results for wider bands.
+The 1.50 and 2.00 shift thresholds tied. The rule selected 1.50 at width
+0.025, with 1,182 of 1,284 correct, 589 fault windows caught and 49 false
+alarms. On real Benchmark 2 the selected rule scored **87.50% (378/432)**,
+with 180 fault windows caught and 18 false alarms.
 The 107 recordings came from the 426-recording simulation pool used for
 earlier calibration. This sweep rechecks the settings on simulated data
 apart from the 36 real test recordings. It reuses some of the earlier
-calibration data. [Sweep and selection code](../scripts/study_3w_main_validation.py#L113)
+calibration data. [Sweep and selection code](../scripts/study_3w_main_validation.py)
  · [Nine-setting grid and real benchmark result](3w_main_validation.json)
 
 The [temporal blend experiment](3w_operating_points.md#validation-only-threshold-study)
@@ -176,8 +171,13 @@ made the same 432 decisions at matched settings. The project uses screened
 cross-sensor ridge as its single flagship. PCA supplies an ablation
 comparison. [Relationship branch comparison](3w_screen_refinement.md#why-cross-sensor-ridge-replaced-pca)
 
-Claim 9 uses the chronological short-window and screen revisions. Claim 7
-uses the nine settings of the screen on simulated data. Claim 13 uses
+**Iteration 3. Simplify the flagship.** Removing the separate last-30
+level score recovered one more fault window on the same 432 windows
+with the false-alarm count held at 18. The final detector reached
+378 correct decisions (87.50%). It retained the forecast, cross-sensor
+ridge, and borderline confirmation. [Flagship ablation and decision counts](3w_flagship_ablation.md)
+
+The ensemble cutoff sweep on validation wells supports Claim 7. Claim 13 uses
 the independent forecast and relationship switches as its primary
 contrasts, with the additional factorial cells showing dependence on
 settings. The separate [early-detection rescue](3w_screen_refinement.md#further-improvement-checks)
@@ -185,7 +185,15 @@ remains a follow-up experiment.
 
 ## Claim 12 — Inference timing
 
-The new local study times scoring one **batch of 12 standardized windows**.
+The explorer gives the median time per prediction for all eight models.
+Starting from one in-memory 180-reading window, the timer includes
+standardization, feature generation, and the alarm decision. All models
+used one CPU thread and three timed passes after warming up each window.
+The flagship took 2.53 ms, Fernandes LOF 9.42 ms, and Vargas Isolation
+Forest 28.01 ms. Both published models used their replay environments.
+[Full single-window measurements](3w_prediction_latency.json)
+
+An earlier study timed scoring one **batch of 12 standardized windows**.
 We fit each model once per recording, warmed each scorer, took the
 median of five scoring repetitions, and aggregated across 36 recordings.
 The timer includes each model's internal features and fusion.
@@ -204,9 +212,9 @@ outside the timer. The CPU runtime uses one thread.
 | Logistic sensor dynamics | 1.882 |
 | Short-window PCA | 2.386 |
 | Short-window cross-sensor ridge | 2.577 |
-| Main screened cross-sensor ridge | 3.402 |
+| Earlier screened cross-sensor ridge | 3.402 |
+| Final full-window screened cross-sensor ridge, GPU fit | 2.466 |
 | Wider screen / two-signal rescue | 3.380 / 3.440 |
-| Learned SGD / Adam / AdamW fusion | 3.985 / 3.981 / 4.002 |
 
 The original saved notebook timings below measure classifier prediction
 with features already prepared. The local exact legacy replay averaged
@@ -269,7 +277,7 @@ cutoff. Every variant below caught the same 179 fault windows.
 | PCA | 376 (87.04%) | 19 | 377 (87.27%) | 18 |
 | **Cross-sensor ridge** | **376 (87.04%)** | **19** | **377 (87.27%)** | **18** |
 
-The flagship combines **full-window and last-30 levels, the causal ridge
+The earlier screened ridge combines **full-window and last-30 levels, the causal ridge
 forecast, cross-sensor ridge, and the borderline alarm screen**. Starting
 from the unscreened levels-and-forecast model, adding cross-sensor ridge
 cleared one normal window and adding the screen cleared another.
@@ -281,15 +289,22 @@ at matched settings, with the screen either off or on. We chose ridge
 because a residual can show which sensor disagreed with the others.
 [Unscreened replacement comparison](3w_pca_replacement.json) · [Screened comparison](3w_screen_refinement.md#why-cross-sensor-ridge-replaced-pca)
 
-## Claim 14 — Training curves
+## Claim 14 — Transformer layer normalization
+
+The causal Transformer instantiates a 16-wide PyTorch encoder with
+`LayerNorm` after each of its attention and feed-forward residual
+connections. Each normalization operates across the 16 hidden features
+per time step. [Project implementation](../src/process_sentinel/three_w/benchmark2_models.py#L48) ·
+[PyTorch 2.5.1 encoder](https://github.com/pytorch/pytorch/blob/v2.5.1/torch/nn/modules/transformer.py#L724-L727)
+
+## Training curves
 
 We recorded mean squared error at every epoch of the earlier CPU
 forecast runs and plotted the median and middle 50% across 36 recordings
 for each forecaster. Over 20 epochs the median went from 0.042635 to
 0.000857 for the LSTM and from 0.399103 to 0.008066 for the Transformer.
-The curves describe how each forecaster learned on normal training
-readings. The plotted CPU curves support claim 14. Claim 15 uses device
-verification from the separate GPU run.
+The curves describe how each forecaster learned on normal training data.
+The explorer plots the corresponding GPU learning histories.
 [Training curves and plot script](3w_benchmark2_comparison.md#training-curves)
 
 ## Flagship error analysis
@@ -323,49 +338,26 @@ three representative cases in detail.
 
 ## Claim 15 — CUDA training
 
-The existing stacked LSTM completed 36 separate 20-epoch fits on an
-RTX 3060. The runner verified a CUDA gradient and a parameter update
-in every fit. This training run provides the evidence for claim 15.
-[Training method, metrics, and device trace](3w_lstm_cuda.md)
+The RTX 3060 fitted all three project neural architectures and the program
+verified a CUDA gradient and weight update in each of the 108 fits. It also
+fitted PCA via singular value decomposition and both flagship ridge regressions
+via centered L2-regularized solves. The fixed-weight ensemble used its four
+GPU-fitted members. Compared with the earlier CPU runs, the Transformer
+rerun caught two more fault windows and raised four more false alarms.
+Its micro-F1 fell from 72.92% to 72.45%. The LSTM lost one fault detection
+and removed one false alarm, leaving its overall score at 76.16%.
+The different PyTorch builds and device kernels prevent attributing the
+differences to hardware alone. [GPU decisions and training evidence](3w_cuda_training.json)
+· [Reproduction commands](../SETUP.md#train-the-project-models-on-cuda)
 
-## Prior optimizer experiment
+## Reproduce the supporting studies
 
-The main model itself fits linear ridge regressions. We tested an
-optimizer-sensitive variant using the same fitted branches and a
-shared shallow MLP. The MLP reads seven level, residual, and change
-scores and learns a bounded correction to the existing log score.
-This tests whether learned fusion can improve a model that is already
-competitive. It applies the minibatch learning and momentum ideas
-from Lecture 05, slides 21–23.
-
-Each optimizer trained its own three independently initialized MLPs using
-matched seeds, 30 epochs, batch size 128, learning rate 0.01, and weight
-decay 0.0001. Each optimizer's inference averaged only its own three
-logits. Its cutoff was selected on validation under the main model's
-49-false-alarm ceiling.
-
-| Optimizer | Mean final training BCE | Sim validation micro-F1 | Real benchmark micro-F1 | Real faults caught | Real false alarms |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Momentum SGD | 0.41346 | 92.06% | 86.81% | 177 | 18 |
-| Adam | 0.41135 | 92.06% | 86.81% | 177 | 18 |
-| AdamW | 0.41126 | 92.06% | 86.81% | 177 | 18 |
-| Frozen main model | — | 92.06% | 87.27% | 179 | 18 |
-
-AdamW had the lowest training loss. All three optimizers tied at the
-reported validation and test operating points. The learned fusion
-lost two real fault detections against the main model at the same
-false-alarm count. The existing two-signal rescue remains useful for
-earlier detection. It caught four extra faults and added four false
-alarms at the same 87.27% micro-F1.
-[Three-optimizer and flag tuning results](3w_main_validation.json) ·
-[Rescue experiment](3w_screen_refinement.md#further-improvement-checks)
-
-## Reproduce the new audit
-
-Start from the checked-in main configuration, the extracted simulated
-archive, the earlier experiment reports, and the local legacy notebook
-replay. The timing runner also consumes the saved logistic blend and
-screen-refinement calibrations from their corresponding reports.
+Start from the checked-in main configuration, the extracted simulation
+archive, the legacy notebook replay, and the
+[standalone neural comparison](../SETUP.md#supporting-experiments).
+The timing runner also consumes the calibration files written by the
+[logistic fusion study](3w_sensor_dynamics.md#reproduce) and the
+[screen-refinement study](3w_screen_refinement.md#reproduce).
 
 ```powershell
 python scripts/run_3w_main_model.py data/raw/3w-benchmark2/data

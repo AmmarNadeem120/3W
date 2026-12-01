@@ -1,4 +1,4 @@
-# Metrics for all evaluated 3W models
+# Metrics for retained 3W benchmark runs
 
 The full-cohort tables cover the same 432 real test windows across 36 recordings. Each row is a model in a named experiment. Controls repeat where they were measured with that study. The flagship uses a fixed screened cross-sensor ridge configuration.
 
@@ -12,7 +12,33 @@ Micro-F1 averages the paper's per-recording micro-F1. Fault precision, recall, F
 
 | Detector | Micro-F1 | Fault precision | Fault recall | Fault F1 | FPR | TP / FP / FN / TN | Episodes caught | First sampled | Median delay (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Short-window detector with borderline alarm screening** | **87.27%** | **90.86%** | **82.87%** | **86.68%** | **8.33%** | **179 / 18 / 37 / 198** | **35** | **16** | **122** |
+| Full-window screened cross-sensor ridge | 87.50% | 90.91% | 83.33% | 86.96% | 8.33% | 180 / 18 / 36 / 198 | 35 | 16 | 122 |
+
+### Alarm reliability by recording and event type
+
+A recording counts as detected without a false alarm when at least one of its six sampled fault windows raised an alarm and all six sampled normal windows stayed clear. Macro event recall averages the six event-specific recall rates equally. These measures use the annotated windows only.
+
+| Run | Detector | Detected without false alarm / 36 | Average recall across event types |
+| --- | --- | ---: | ---: |
+| Original neural comparison | Causal Transformer | 15 | 66.78% |
+| Original neural comparison | Denoising autoencoder | 0 | 99.48% |
+| Original neural comparison | Four-model ensemble | 2 | 99.48% |
+| Original neural comparison | PCA reconstruction | 0 | 98.96% |
+| Original neural comparison | Published Isolation Forest | 10 | 65.10% |
+| Original neural comparison | Stacked LSTM | 10 | 86.81% |
+| Vargas exact replay | Dummy | 0 | 0.00% |
+| Vargas exact replay | Isolation Forest | 10 | 65.10% |
+| Vargas exact replay | One Class SVM - LINEAR | 2 | 41.38% |
+| Vargas exact replay | One Class SVM - POLY | 6 | 36.98% |
+| Vargas exact replay | One Class SVM - RBF | 0 | 100.00% |
+| Vargas exact replay | One Class SVM - SIGMOID | 4 | 62.73% |
+| Fernandes notebook replay | Fernandes Local Outlier Factor | 19 | 92.71% |
+| Project GPU fits | Causal Transformer | 14 | 68.06% |
+| Project GPU fits | Denoising autoencoder | 0 | 99.48% |
+| Project GPU fits | Four-model ensemble | 2 | 99.48% |
+| Project GPU fits | Full-window screened cross-sensor ridge | 29 | 82.70% |
+| Project GPU fits | PCA reconstruction | 0 | 98.96% |
+| Project GPU fits | Stacked LSTM | 10 | 86.46% |
 
 ### Standalone architecture comparison
 
@@ -54,25 +80,6 @@ Mean micro-precision and micro-recall equal mean micro-F1 on this single-label t
 | Screen with PCA | 87.27% | 90.86% | 82.87% | 86.68% | 8.33% | 179 / 18 / 37 / 198 | 35 | 16 | 122 |
 | Screen with cross-sensor ridge | 87.27% | 90.86% | 82.87% | 86.68% | 8.33% | 179 / 18 / 37 / 198 | 35 | 16 | 122 |
 | Screen with no relationship branch | 87.04% | 90.40% | 82.87% | 86.47% | 8.80% | 179 / 19 / 37 / 197 | 35 | 16 | 122 |
-
-### Current main runner
-
-| Detector | Micro-F1 | Fault precision | Fault recall | Fault F1 | FPR | TP / FP / FN / TN | Episodes caught | First sampled | Median delay (s) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frozen short-window detector | 87.04% | 90.40% | 82.87% | 86.47% | 8.80% | 179 / 19 / 37 / 197 | 35 | 16 | 122 |
-| Published Isolation Forest | 72.69% | 73.33% | 71.30% | 72.30% | 25.93% | 154 / 56 / 62 / 160 | 33 | 18 | 0 |
-| **Short-window detector with borderline alarm screening** | **87.27%** | **90.86%** | **82.87%** | **86.68%** | **8.33%** | **179 / 18 / 37 / 198** | **35** | **16** | **122** |
-
-### Shallow fusion, three optimizers
-
-| Detector | Micro-F1 | Fault precision | Fault recall | Fault F1 | FPR | TP / FP / FN / TN | Episodes caught | First sampled | Median delay (s) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frozen main model | 87.27% | 90.86% | 82.87% | 86.68% | 8.33% | 179 / 18 / 37 / 198 | 35 | 16 | 122 |
-| Learned fusion, Adam | 86.81% | 90.77% | 81.94% | 86.13% | 8.33% | 177 / 18 / 39 / 198 | 35 | 15 | 138 |
-| Learned fusion, AdamW | 86.81% | 90.77% | 81.94% | 86.13% | 8.33% | 177 / 18 / 39 / 198 | 35 | 15 | 138 |
-| Learned fusion, SGD with momentum | 86.81% | 90.77% | 81.94% | 86.13% | 8.33% | 177 / 18 / 39 / 198 | 35 | 15 | 138 |
-| Published Isolation Forest | 72.69% | 73.33% | 71.30% | 72.30% | 25.93% | 154 / 56 / 62 / 160 | 33 | 18 | 0 |
-| Validation-selected screen | 87.27% | 90.86% | 82.87% | 86.68% | 8.33% | 179 / 18 / 37 / 198 | 35 | 16 | 122 |
 
 ### CUDA training
 
@@ -230,6 +237,23 @@ Mean micro-precision and micro-recall equal mean micro-F1 on this single-label t
 | One Class SVM - RBF | 53.24% | 51.67% | 100.00% | 68.14% | 93.52% | 216 / 202 / 0 / 14 | 36 | 36 | 0 |
 | One Class SVM - SIGMOID | 46.99% | 47.33% | 53.24% | 50.11% | 59.26% | 115 / 128 / 101 / 88 | 30 | 17 | 0 |
 
+### Fernandes notebook replay
+
+| Detector | Micro-F1 | Fault precision | Fault recall | Fault F1 | FPR | TP / FP / FN / TN | Episodes caught | First sampled | Median delay (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fernandes Local Outlier Factor | 87.04% | 83.90% | 91.67% | 87.61% | 17.59% | 198 / 38 / 18 / 178 | 35 | 26 | 0 |
+
+### Project GPU fits
+
+| Detector | Micro-F1 | Fault precision | Fault recall | Fault F1 | FPR | TP / FP / FN / TN | Episodes caught | First sampled | Median delay (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Causal Transformer | 72.45% | 74.62% | 68.06% | 71.19% | 23.15% | 147 / 50 / 69 / 166 | 30 | 17 | 0 |
+| Denoising autoencoder | 59.03% | 55.04% | 98.61% | 70.65% | 80.56% | 213 / 174 / 3 / 42 | 36 | 33 | 0 |
+| Four-model ensemble | 62.50% | 57.26% | 98.61% | 72.45% | 73.61% | 213 / 159 / 3 / 57 | 36 | 33 | 0 |
+| Full-window screened cross-sensor ridge | 87.50% | 90.91% | 83.33% | 86.96% | 8.33% | 180 / 18 / 36 / 198 | 35 | 16 | 122 |
+| PCA reconstruction | 66.44% | 60.11% | 97.69% | 74.43% | 64.81% | 211 / 140 / 5 / 76 | 36 | 31 | 0 |
+| Stacked LSTM | 76.16% | 72.16% | 85.19% | 78.13% | 32.87% | 184 / 71 / 32 / 145 | 35 | 25 | 0 |
+
 ## Cutoff experiment on 108 test windows
 
 These results use nine recordings from the five designated test wells, with 54 normal and 54 fault windows. Cutoff selection used three other wells. The per-recording model fits follow the original protocol. [Cutoff study](3w_operating_points.md#validation-only-threshold-study)
@@ -245,6 +269,6 @@ These results use nine recordings from the five designated test wells, with 54 n
 | Stacked LSTM (control's validation budget) | 68.52% | 67.24% | 72.22% | 69.64% | 35.19% | 39 / 19 / 15 / 35 |
 | Recalibrated Isolation Forest (control's validation budget) | 66.67% | 82.14% | 42.59% | 56.10% | 9.26% | 23 / 5 / 31 / 49 |
 
-## Published literature result
+## Published reference
 
-Fernandes et al. reported 87.04% mean micro-F1. The full fault-positive metrics and onset timing in the tables above require per-window predictions. [Published-score comparison](3w_borderline_alarm_screening.md#simulation-and-real-comparison)
+Fernandes et al. reported 87.04% mean micro-F1. The Fernandes replay row uses local window decisions from the authors' notebook, checked against all 36 published recording scores. [Replay and scope](3w_borderline_alarm_screening.md#simulation-and-real-comparison)

@@ -45,7 +45,7 @@ def metric_table(rows, *, full_cohort):
 
 def write_metric_tables(inventory):
     lines = [
-        "# Metrics for all evaluated 3W models", "",
+        "# Metrics for retained 3W benchmark runs", "",
         "The full-cohort tables cover the same 432 real test windows across 36 recordings. "
         "Each row is a model in a named experiment. Controls repeat where they were measured "
         "with that study. The flagship uses a fixed screened cross-sensor ridge configuration.", "",
@@ -59,10 +59,20 @@ def write_metric_tables(inventory):
         "## Full Benchmark 2 results", "",
     ]
     flagship = inventory.loc[
-        (inventory["experiment"] == "Current main runner")
-        & (inventory["model"] == "Short-window detector with borderline alarm screening")
+        (inventory["experiment"] == "Project GPU fits")
+        & (inventory["model"] == "Full-window screened cross-sensor ridge")
     ]
     lines += ["### Flagship", "", *metric_table(flagship.to_dict("records"), full_cohort=True), ""]
+    lines += ["### Alarm reliability by recording and event type", "",
+              "A recording counts as detected without a false alarm when at least one of its six sampled "
+              "fault windows raised an alarm and all six sampled normal windows stayed clear. Macro event recall "
+              "averages the six event-specific recall rates equally. These measures use the annotated windows only.", "",
+              "| Run | Detector | Detected without false alarm / 36 | Average recall across event types |",
+              "| --- | --- | ---: | ---: |"]
+    for row in inventory.dropna(subset=["macro_event_recall"]).to_dict("records"):
+        lines.append(f"| {row['experiment']} | {row['model']} | {int(row['detected_without_false_alarm'])} "
+                     f"| {row['macro_event_recall']:.2%} |")
+    lines.append("")
     standalone = inventory.loc[
         (inventory["experiment"] == "Original neural comparison")
         & inventory["model"].isin((LSTM, TRANSFORMER, PCA_MODEL, DAE_MODEL))
@@ -107,10 +117,10 @@ def write_metric_tables(inventory):
         "54 fault windows. Cutoff selection used three other wells. The per-recording model fits follow "
         "the original protocol. [Cutoff study](3w_operating_points.md#validation-only-threshold-study)", "",
         *metric_table(rows, full_cohort=False), "",
-        "## Published literature result", "",
-        "Fernandes et al. reported 87.04% mean micro-F1. The full fault-positive metrics and onset timing "
-        "in the tables above require per-window predictions. "
-        "[Published-score comparison](3w_borderline_alarm_screening.md#simulation-and-real-comparison)",
+        "## Published reference", "",
+        "Fernandes et al. reported 87.04% mean micro-F1. The Fernandes replay row uses local window "
+        "decisions from the authors' notebook, checked against all 36 published recording scores. "
+        "[Replay and scope](3w_borderline_alarm_screening.md#simulation-and-real-comparison)",
     ]
     Path("reports/3w_all_model_metrics.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -119,8 +129,6 @@ def main():
     groups = {
         "PCA replacement": read("reports/3w_pca_replacement.json")["evaluation"]["models"],
         "Screened ridge ablation and refinements": read("reports/3w_screen_refinement.json")["models"],
-        "Current main runner": read("runs/3w-main-model/summary.json")["models"],
-        "Shallow fusion, three optimizers": read("runs/3w-main-validation/summary.json")["models"],
         "CUDA training": {"Stacked LSTM trained on CUDA": read("reports/3w_lstm_cuda.json")["metrics"]},
         "Flagship factorial ablation": read("reports/3w_flagship_ablation.json")["models"],
     }
@@ -133,11 +141,11 @@ def main():
         groups[f"Screening investigation, {key}"] = run["models"]
 
     legacy = pd.read_csv("runs/3w-benchmark2-legacy/predictions_by_window.csv")
-    main_windows = pd.read_csv("runs/3w-main-model/predictions_by_window.csv")
+    main_windows = pd.read_csv("runs/3w-main-model-cuda/predictions_by_window.csv")
     metadata = main_windows.loc[main_windows["model"].eq("Published Isolation Forest"), [
         "instance_path", "sample", "well", "seconds_after_fault_onset",
     ]]
-    neural = pd.read_csv("runs/3w-benchmark2-timed/predictions_by_window.csv")
+    neural = pd.read_csv("runs/3w-benchmark2-comparison/predictions_by_window.csv")
     # Older saved runs also included an exploratory two-model reconstruction blend.
     neural = neural.loc[neural["model"].isin((CONTROL, PCA_MODEL, DAE_MODEL, LSTM, TRANSFORMER, FULL_ENSEMBLE))].merge(
         metadata, on=["instance_path", "sample"], validate="many_to_one",
@@ -151,6 +159,21 @@ def main():
     if len(original) != 2592 or not original["predicted"].eq(original["expected_prediction"]).all():
         raise ValueError("Exact legacy predictions did not match the published notebook")
     groups["Vargas exact replay"] = summarize_models(instance_metrics(original), original)
+    fernandes = pd.read_csv("reports/3w_fernandes_lof_predictions.csv").merge(
+        metadata, on=["instance_path", "sample"], validate="one_to_one",
+    )
+    groups["Fernandes notebook replay"] = summarize_models(instance_metrics(fernandes), fernandes)
+    gpu = read("reports/3w_cuda_training.json")
+    names = {"pca": PCA_MODEL, "autoencoder": DAE_MODEL, "transformer": TRANSFORMER, "lstm": LSTM,
+             "ensemble": FULL_ENSEMBLE, "flagship": "Full-window screened cross-sensor ridge"}
+    template = main_windows.loc[main_windows["model"].eq(CONTROL)].sort_values(["instance_path", "sample"])
+    if list(zip(template.instance_path, template["sample"])) != [
+        (path, sample) for path in gpu["recordings"] for sample in range(12)
+    ]:
+        raise ValueError("GPU evidence differs from the benchmark recording order")
+    gpu_rows = pd.concat([template.assign(model=names[key], predicted=[-1 if bit == "1" else 1 for bit in item["decisions"]])
+                          for key, item in gpu["models"].items()])
+    groups["Project GPU fits"] = summarize_models(instance_metrics(gpu_rows), gpu_rows)
 
     inventory = []
     for experiment, models in groups.items():
@@ -173,6 +196,8 @@ def main():
                 **confusion,
                 "recordings": instances,
                 "episodes_caught": model["events_detected"],
+                "detected_without_false_alarm": model.get("detected_without_false_alarm"),
+                "macro_event_recall": model.get("macro_event_recall"),
                 "caught_on_first_sampled_fault_window": model["events_detected_at_first_sampled_fault_window"],
                 "recordings_with_false_alarm": model["events_with_false_alarm"],
                 "median_delay_seconds_among_caught": model["median_first_detected_window_delay_seconds"],
@@ -185,3 +210,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

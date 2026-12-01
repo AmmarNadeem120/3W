@@ -11,6 +11,7 @@ from time import perf_counter
 
 import numpy as np
 import pandas as pd
+import torch
 from scipy.spatial.distance import cdist
 from scipy.special import logsumexp
 from sklearn.decomposition import PCA
@@ -64,7 +65,25 @@ def _prototype_scores(train: np.ndarray, test: np.ndarray, neighbors: int, metri
     return _fit_prototypes(train, neighbors, metric)(test)
 
 
-def _fit_cross_sensor_residuals(train: np.ndarray):
+def _fit_ridge(inputs: np.ndarray, targets: np.ndarray, device: str):
+    """Fit the same L2 regression with an unpenalized intercept on either device."""
+    alpha = 0.01 * len(inputs)
+    if device == "cpu":
+        return Ridge(alpha=alpha).fit(inputs, targets).predict
+    x = torch.as_tensor(inputs, dtype=torch.float64, device=device)
+    y = torch.as_tensor(targets, dtype=torch.float64, device=device)
+    x_mean, y_mean = x.mean(0), y.mean(0)
+    centered = x - x_mean
+    gram = centered.T @ centered
+    gram.diagonal().add_(alpha)
+    weights = torch.linalg.solve(gram, centered.T @ (y - y_mean))
+    # Feature summaries and prototype distances use NumPy after fitting.
+    slopes = weights.cpu().numpy()
+    bias = (y_mean - x_mean @ weights).cpu().numpy()
+    return lambda values: values @ slopes + bias
+
+
+def _fit_cross_sensor_residuals(train: np.ndarray, device: str = "cpu"):
     channels = train.shape[-1]
     if channels == 1:
         return np.zeros_like
@@ -73,14 +92,14 @@ def _fit_cross_sensor_residuals(train: np.ndarray):
     regressions = []
     for target in range(channels):
         inputs = np.arange(channels) != target
-        model = Ridge(alpha=0.01 * len(nominal)).fit(nominal[:, inputs], nominal[:, target])
-        regressions.append((inputs, model))
+        predict = _fit_ridge(nominal[:, inputs], nominal[:, target], device)
+        regressions.append((inputs, predict))
 
     def residuals(windows):
         observed = windows.reshape(-1, channels)
         errors = np.empty_like(observed)
-        for target, (inputs, model) in enumerate(regressions):
-            errors[:, target] = observed[:, target] - model.predict(observed[:, inputs])
+        for target, (inputs, predict) in enumerate(regressions):
+            errors[:, target] = observed[:, target] - predict(observed[:, inputs])
         return errors.reshape(windows.shape)
 
     return residuals
@@ -99,6 +118,7 @@ def fit_component_scorer(
     settings: tuple[tuple[int, str], ...] = DISTANCE_SETTINGS,
     *, suffix_lengths: tuple[int, ...] = (), forecast_lengths: tuple[int, ...] = (),
     level_scales: tuple[float, ...] = (), relationship_view: str = "pca",
+    device: str = "cpu",
 ):
     """Fit the normal manifold, residual models, and prototypes once."""
     channels = train.shape[2]
@@ -109,16 +129,14 @@ def fit_component_scorer(
         PCA(n_components=channels // 2, svd_solver="full").fit(flat_train)
         if relationship_view == "pca" else None
     )
-    relationship_residuals = _fit_cross_sensor_residuals(train) if relationship_view == "cross_sensor" else None
+    relationship_residuals = _fit_cross_sensor_residuals(train, device) if relationship_view == "cross_sensor" else None
     inputs, increments = autoregression_rows(train)
     flat_inputs = inputs.reshape(-1, inputs.shape[-1])
-    ridge = Ridge(alpha=0.01 * len(flat_inputs)).fit(
-        flat_inputs, increments.reshape(-1, channels)
-    )
+    forecast = _fit_ridge(flat_inputs, increments.reshape(-1, channels), device)
 
     def representations(windows: np.ndarray) -> dict[str, np.ndarray]:
         x, dy = autoregression_rows(windows)
-        predicted = ridge.predict(x.reshape(-1, x.shape[-1])).reshape(dy.shape)
+        predicted = forecast(x.reshape(-1, x.shape[-1])).reshape(dy.shape)
         residuals = dy - predicted
         views = {
             "level": window_features(windows),

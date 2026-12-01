@@ -1,4 +1,9 @@
-# Main model on 3W Benchmark 2
+# Earlier screened short-window model on 3W Benchmark 2
+
+The final flagship drops the separate last-30 score and scores **87.50%
+(378/432)**, with 180 fault detections and 18 false alarms. This page
+documents the preceding revision and the evidence for adding screening.
+[Final configuration](../configs/3w_main_model.json) · [Final metrics](3w_all_model_metrics.md#flagship)
 
 The short-window detector with borderline alarm screening got **377 of 432
 windows right (87.27% mean micro-F1)**. It matched all 179 fault detections
@@ -9,7 +14,7 @@ recordings.
 | Detector | Mean micro-F1 | Fault windows caught / 216 | False alarms / 216 |
 | --- | ---: | ---: | ---: |
 | Vargas Isolation Forest, exact local replay | 72.69% | 154 | 56 |
-| Fernandes et al., published notebook | 87.04% | — | — |
+| Fernandes Local Outlier Factor, notebook rerun | 87.04% | 198 | 38 |
 | Previous short-window detector | 87.04% | 179 | 19 |
 | Short-window detector with borderline alarm screening | **87.27%** | **179** | **18** |
 
@@ -86,10 +91,19 @@ is 0.00 to +0.71 percentage points. Against the Vargas replay the
 corresponding gain is +14.58 points, with a +9.57 to +20.50 point interval.
 The Fernandes notebook uses the same extraction code and sampling
 settings as Vargas's. Its saved output lists the same 52 candidates and
-36 inclusions. Fernandes et al. calibrated classifiers on simulations
-with their own search procedure. The comparison uses their reported
-mean micro-F1. Evaluating significance or false alarms against it
-requires paired window predictions. [Fernandes paper](https://link.springer.com/article/10.1007/s13202-023-01710-6)
+36 inclusions. All 52 candidate CSVs match the Fernandes repository after
+normalizing line endings. The real test set contains 432 windows, twelve
+per recording. Fernandes et al. used 426 separate simulated recordings
+to select classifier settings and report simulation results. The real
+comparison uses their Local Outlier Factor model. Running their notebook
+in Python 3.8.11 with scikit-learn 0.24.2 and tsfresh 0.18.0 reproduced
+all 36 published recording scores and the 87.04% mean micro-F1. The
+rerun caught 198 fault windows and raised 38 false alarms. The public
+artifacts contain scores by recording. The confusion counts and
+window decisions in the explorer come from our rerun.
+[Replay code](../scripts/replay_3w_fernandes.py) · [Window decisions](3w_fernandes_lof_predictions.csv)
+· [Fernandes paper](https://link.springer.com/article/10.1007/s13202-023-01710-6)
+· [Published scores by recording](https://github.com/wanderfernandesjunior/mestrado/blob/265efc54dd79a53677def8b32bd3959b494cc78c/results/2-0_anomaly_detection_scores_reais.csv)
 
 The original protocol fits on
 nominal windows from each evaluated recording, with overlapping normal
@@ -114,7 +128,7 @@ The [main runner](../scripts/run_3w_main_model.py) reads the versioned
 Run it after the original replay.
 
 ```powershell
-python scripts/run_3w_main_model.py data/raw/3w-benchmark2/data
+python scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --config configs/3w_short_window_reference.json --output runs/3w-short-window-reference
 ```
 
 To repeat the candidate searches, start from the original multiscale

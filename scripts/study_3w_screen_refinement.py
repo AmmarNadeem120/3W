@@ -141,7 +141,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("calibrate", "evaluate"))
     parser.add_argument("data", type=Path)
-    parser.add_argument("--config", type=Path, default=Path("configs/3w_main_model.json"))
+    parser.add_argument("--config", type=Path, default=Path("configs/3w_short_window_reference.json"))
     parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-legacy/predictions_by_window.csv"))
     parser.add_argument("--output", type=Path, default=Path("runs/3w-screen-refinement"))
     args = parser.parse_args()
@@ -171,3 +171,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

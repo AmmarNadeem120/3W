@@ -21,17 +21,31 @@ The replay downloads the BSD-2-Clause module at revision
 `afb5889c1952b52f27f78baf2061320ca075aa18` and adapts the Holm call at runtime
 to that revision's signature.
 
+The later benchmark result is from W. Fernandes Jr., K. S. Komati, and
+K. A. S. Gazolli, "Anomaly detection in oil-producing wells: a comparative
+study of one-class classifiers in a multivariate time series dataset."
+The comparison uses the published aggregate and the saved notebook
+output at revision `265efc54dd79a53677def8b32bd3959b494cc78c`.
+[Paper](https://doi.org/10.1007/s13202-023-01710-6) ·
+[Authors' notebooks](https://github.com/wanderfernandesjunior/mestrado/tree/265efc54dd79a53677def8b32bd3959b494cc78c)
+
+Codex wrapped the pinned real-instance notebook to capture the Local
+Outlier Factor decisions and verified all 36 published recording scores.
+The reported window-level counts come from that local rerun.
+
 ## Course Material
 
-The [claim audit](docs/3W_CLAIM_AUDIT.md) maps the detector and its
-evaluation to course concepts including weight shrinkage, causal
-forecasting, validation, classification metrics, and controlled ablation.
+Lecture 02 informs ridge regression and validation. Lecture 03 informs
+feature scaling, classification metrics, and threshold tradeoffs.
+Lecture 04 informs score averaging and controlled ablation. Lecture 05
+informs dropout in the neural comparison.
 
 ## AI Development Tools
 
-OpenAI Codex substantially drafted the following work on November 28-29, 2026:
+OpenAI Codex substantially drafted the following work between November 28 and December 1, 2026.
+Source files identify AI assistance at file scope.
 
-- the isolated `3w-benchmark` branch design;
+- the isolated 3W benchmark workflow;
 - selective multipart-data extraction and provenance records;
 - canonical data validation, paper-compatible sampling, train-only scaling,
   tsfresh extraction, paper-model factories, and metrics;
@@ -49,7 +63,7 @@ physical-well assignment using event coverage, and implemented the split audit
 and leakage tests.
 
 For the direct Benchmark 2 comparison, Codex adapted the PCA, denoising
-autoencoder, Transformer, and LSTM patterns from `main`. It implemented the
+autoencoder, Transformer, and LSTM patterns from earlier project work. It implemented the
 shared nominal-only preprocessing, score fusion, replay alignment, and causal
 tests. The owner directed the candidate model families and the focus on the
 published metric and Category 1. Codex diagnosed and fixed a loss overflow
@@ -92,6 +106,11 @@ the full-cohort metric inventory and flagship error figures.
 The project owner chose the CUDA training rubric item. Codex adapted the
 existing LSTM runner for CUDA, ran it on the owner's RTX 3060, and
 recorded the parameter updates and benchmark metrics.
+At the owner's request, Codex then extended the project training commands
+to fit all three neural architectures, PCA and the flagship ridge regressions
+on the GPU. Codex paired their decisions with the CPU traces and added the
+hardware comparison, study tables, training plot and recording-level metrics
+to the explorer.
 
 Codex drafted the scientific report from the saved experiment records,
 checked the rubric evidence, archived the untrained TCN prototype, and
@@ -104,6 +123,15 @@ code and draft documents.
 
 Codex added the matched factorial study of the frozen flagship and
 generated the standardized metric tables from the saved outcomes.
+Codex drafted the recording scripts and screen cues, generated the demo
+chart from the saved results, and checked the documented commands and
+benchmark results from an isolated checkout.
+Codex also wrote the offline benchmark explorer and verified data exporter,
+consolidated run-path defaults, and drafted reflection text for review.
+Codex restored both published replay choices in the explorer, verified the
+ensemble cutoff sweep on the saved scores, reproduced the matched PCA and
+ridge weight trials, and updated the report and self-assessment evidence
+for the 3W project.
 
 Ammar Nadeem confirmed that this was an individual project.
 The human project owner directed the paper pivot, questioned metric and split

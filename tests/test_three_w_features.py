@@ -28,3 +28,5 @@ def test_feature_preprocessing_drops_constant_sensors_and_scales_train() -> None
     assert np.allclose(train.mean(axis=(0, 1)), 0.0)
     assert np.allclose(train.std(axis=(0, 1)), 1.0)
     assert np.all(test.mean(axis=(0, 1)) > 0.0)
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

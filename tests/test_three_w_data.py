@@ -42,3 +42,5 @@ def test_audit_requires_twenty_minutes_of_normal_data(tmp_path: Path) -> None:
 
     assert report["normal_observations"] == 1199
     assert report["eligible"] is False
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

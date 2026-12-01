@@ -243,3 +243,5 @@ def extract_benchmark2_samples(
         test_labels=np.asarray(test_labels, dtype=np.int16),
         test_metadata=tuple(test_metadata),
     )
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

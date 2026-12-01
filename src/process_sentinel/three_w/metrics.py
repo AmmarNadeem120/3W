@@ -60,3 +60,5 @@ def fault_classification_metrics(
             "true_negative": true_negative,
         },
     }
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

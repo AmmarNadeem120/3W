@@ -38,3 +38,5 @@ def transition_code(event_code: int) -> int:
     if event_code not in EVENT_NAMES or event_code == NORMAL_CLASS:
         raise ValueError(f"Unknown undesirable-event code: {event_code}")
     return event_code + 100
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

@@ -1,0 +1,26 @@
+{
+  "parent": {
+    "neighbors": 9,
+    "metric": "euclidean",
+    "forecast_weight": 0.15,
+    "log_threshold": 1.1786549963416462,
+    "suffix_seconds": 30,
+    "suffix_weight": 0.15
+  },
+  "relationship": {
+    "view": "cross_sensor",
+    "weight": 0.05
+  },
+  "screen": {
+    "kind": "Short-window detector with borderline alarm screening",
+    "view": "block_shift",
+    "band_or_weight": 0.025,
+    "evidence": 0.22314355131420976,
+    "threshold": 1.1786549963416462
+  },
+  "provenance": {
+    "simulation_instances": 426,
+    "simulation_data_sha256": "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376ad559",
+    "original_pca_screen_calibration_sha256": "311b7153454964a386a8ced1ddb43cf6d66b68a91a922c839344b72a360ba708"
+  }
+}

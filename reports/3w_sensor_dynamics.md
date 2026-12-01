@@ -137,9 +137,56 @@ results. It supports a one-window effect for including a relationship branch
 in this version and provides no evidence of an advantage for the replacement.
 [Numerical results](3w_pca_replacement.json)
 
+## Simulation weight comparisons
+
+The rerun refit the detector components on the same 426 simulated
+recordings and verified the cohort fingerprint against the saved
+short-window calibration. It matched the original ridge grid exactly.
+Each trial scored the same 5,112 windows, split evenly between fault
+and normal. We held nine Euclidean neighbors, a 15% forecast weight,
+a 15% share of the level branch for the last 30 readings, and the
+3.25 cutoff fixed. The screen was off. The level branch received the
+score weight left after accounting for the forecast and relationship
+check. The audit covers the settings used to choose the weights.
+
+| Relationship check | Weight | Correct / 5,112 | Faults caught / 2,556 | False alarms / 2,556 | Decisions different from 5% ridge |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Off | 0% | 4,686 | 2,354 | 224 | 25 |
+| PCA | 5% | 4,711 | 2,354 | 199 | 0 |
+| PCA | 15% | 4,710 | 2,353 | 199 | 1 |
+| PCA | 30% | 4,709 | 2,352 | 199 | 2 |
+| Cross-sensor ridge | 5% | 4,711 | 2,354 | 199 | 0 |
+| Cross-sensor ridge | 15% | 4,711 | 2,354 | 199 | 0 |
+| Cross-sensor ridge | 30% | 4,711 | 2,354 | 199 | 0 |
+
+The simulation budget allowed 225 false alarms out of 2,556 normal windows
+(8.80%). With either check at 5%, the detector cleared 25 more normal
+windows and kept all 2,354 detections. All three ridge weights made the
+same decisions, so the tie-break chose 5%, matching PCA. Cross-sensor
+ridge lets us inspect which sensor disagrees with the others.
+
+The same rerun also verified the forecast comparison. We held PCA at
+5% and varied the forecast at the selected short-window settings.
+
+| Forecast weight | Correct / 5,112 | Faults caught / 2,556 | False alarms / 2,556 |
+| --- | ---: | ---: | ---: |
+| 5% | 4,676 | 2,361 | 241 |
+| 15% | 4,711 | 2,354 | 199 |
+| 30% | 4,711 | 2,354 | 199 |
+
+The 5% forecast exceeded the false-alarm budget. The 15% and 30%
+forecasts tied at these settings. The selection rule favored the smaller
+total weight outside the level branch. The final full-window detector
+retained 15% forecast and 5% ridge after removing the separate last-30
+score, so the remaining 80% goes to full-window levels.
+
+[Forecast selection code](../src/process_sentinel/three_w/sensor_dynamics.py#L244)
+· [Ridge selection code](../scripts/study_3w_pca_replacement.py#L48)
+· [Complete rerun results](3w_relationship_weight_audit.json)
+
 ## Error analysis
 
-![Two benchmark errors with each branch's score contribution](figures/sensor_dynamics_failures.png)
+![Two benchmark errors with each branch's score contribution](figures/3w_sensor_dynamics_failures.png)
 
 **False alarm on event 8.** The selected window was labeled normal and
 ended 85 seconds before annotated onset. Its level contribution was
@@ -232,11 +279,10 @@ and a controlled test perturbation.
 
 The original replay supplies the verified Isolation Forest control.
 Use the pinned archive to extract the simulated recordings.
-[Reproduction setup](../SETUP.md#replay-the-authors-notebook-on-python-368)
+[Reproduction setup](../SETUP.md#3-replay-the-authors-notebook-on-python-368)
 
 ```powershell
-python scripts/compare_3w_benchmark2.py data/raw/3w-benchmark2/data --output runs/3w-benchmark2-timed
-python scripts/setup_3w_data.py external/3w-benchmark2-legacy/downloads/data.7z --simulated
+python scripts/setup_3w_data.py external/3w_dataset/data/data.7z --simulated
 python scripts/run_3w_sensor_dynamics.py calibrate data/raw/3w-benchmark2-simulated/data
 python scripts/run_3w_sensor_dynamics.py evaluate data/raw/3w-benchmark2/data
 python scripts/run_3w_sensor_dynamics.py calibrate-stacked runs/3w-sensor-dynamics/simulation_components.csv --output runs/3w-sensor-dynamics-stacking
@@ -245,6 +291,7 @@ python scripts/run_3w_sensor_dynamics.py calibrate data/raw/3w-benchmark2-simula
 python scripts/run_3w_sensor_dynamics.py evaluate data/raw/3w-benchmark2/data --output runs/3w-sensor-dynamics-multiscale
 python scripts/study_3w_pca_replacement.py calibrate data/raw/3w-benchmark2-simulated/data
 python scripts/study_3w_pca_replacement.py evaluate data/raw/3w-benchmark2/data
+python scripts/study_3w_pca_replacement.py audit data/raw/3w-benchmark2-simulated/data --output runs/3w-weight-audit
 python scripts/analyze_3w_sensor_dynamics.py
 python scripts/study_3w_sensor_inputs.py data/raw/3w-benchmark2/data
 python scripts/audit_3w_forward_fill.py data/raw/3w-benchmark2/data

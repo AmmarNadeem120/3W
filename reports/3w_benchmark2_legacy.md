@@ -48,6 +48,6 @@ were adapted for headless execution. Validation covers the notebook's
 predictions, metrics, and p-values. Wall-clock timings depend on the host.
 
 The [saved summary](3w_benchmark2_legacy.json) records the result, data
-fingerprint, and versions. The [setup](../SETUP.md#replay-the-authors-notebook-on-python-368)
+fingerprint, and versions. The [setup](../SETUP.md#3-replay-the-authors-notebook-on-python-368)
 regenerates the per-instance scores and per-window comparison CSVs in
 `runs/3w-benchmark2-legacy/`.

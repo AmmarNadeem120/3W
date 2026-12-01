@@ -1,6 +1,6 @@
 # Cross-sensor ridge and screening refinements
 
-The primary model uses `StandardScaler` fitted on normal training rows.
+The earlier screened ridge uses `StandardScaler` fitted on normal training rows.
 Its relationship branch predicts each retained sensor from the other
 sensors at the same timestamp. Its causal ridge branch uses previous
 observations to forecast the next sensor change. Both use L2-regularized
@@ -29,13 +29,14 @@ back to the level branch.
 PCA and ridge made the same 432 decisions. Either relationship branch
 cleared one normal window that the levels-and-forecast model alarmed on.
 Ridge provides a prediction and residual for each sensor, which gives us
-a direct way to inspect disagreement. The project uses screened ridge
-as its single flagship. Screened PCA serves as a matched ablation
-comparator. [Frozen primary configuration](../configs/3w_main_model.json)
+a direct way to inspect disagreement. The final flagship retained screened
+ridge and dropped the separate last-30 level score.
+[Earlier configuration](../configs/3w_short_window_reference.json) ·
+[Final configuration](../configs/3w_main_model.json)
 
 ## Further improvement checks
 
-The primary model missed 37 fault windows. Of those, 34 were transition
+The earlier screened detector missed 37 fault windows. Of those, 34 were transition
 windows and three were windows from established faults. The two
 refinements below were chosen on 426 simulated recordings with the main
 model's simulated false-alarm count as the ceiling. Both candidates were
@@ -69,7 +70,7 @@ rate. [Frozen selections, results, and changed windows](3w_screen_refinement.jso
 After the original replay and simulated data extraction, run:
 
 ```powershell
-python scripts/run_3w_main_model.py data/raw/3w-benchmark2/data
+python scripts/run_3w_main_model.py data/raw/3w-benchmark2/data --device cpu --config configs/3w_short_window_reference.json --output runs/3w-short-window-reference
 python scripts/study_3w_screen_refinement.py calibrate data/raw/3w-benchmark2-simulated/data
 python scripts/study_3w_screen_refinement.py evaluate data/raw/3w-benchmark2/data
 ```

@@ -153,6 +153,8 @@ def summarize_models(cases: pd.DataFrame, windows: pd.DataFrame) -> dict[str, An
     for model, group in cases.groupby("model"):
         alarm_delays = group["first_detected_window_delay_seconds"].dropna()
         rows = windows.loc[windows["model"] == model]
+        faults = rows.loc[rows["actual"].eq(-1)]
+        event_types = faults["instance_path"].str.split("/").str[0]
         pooled = fault_classification_metrics(rows["actual"], rows["predicted"])
         pooled.pop("event_detected")
         report[model] = {
@@ -161,6 +163,8 @@ def summarize_models(cases: pd.DataFrame, windows: pd.DataFrame) -> dict[str, An
             "pooled_fault_metrics": pooled,
             "instances": len(group),
             "events_detected": int(group["event_detected"].sum()),
+            "detected_without_false_alarm": int((group["event_detected"] & group["false_positive"].eq(0)).sum()),
+            "macro_event_recall": float(faults["predicted"].eq(-1).groupby(event_types).mean().mean()),
             "events_detected_at_first_sampled_fault_window": int(
                 group["detected_first_sampled_fault_window"].sum()
             ),

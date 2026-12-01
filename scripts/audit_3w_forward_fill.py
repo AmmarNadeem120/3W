@@ -146,7 +146,7 @@ def audit(data_root: Path, predictions: Path, calibration: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data_root", type=Path)
-    parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-timed/predictions_by_window.csv"))
+    parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-legacy/predictions_by_window.csv"))
     parser.add_argument("--run", type=Path, default=Path("runs/3w-sensor-dynamics"))
     args = parser.parse_args()
     with threadpool_limits(limits=1):
@@ -161,3 +161,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

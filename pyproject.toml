@@ -3,7 +3,7 @@ requires = ["setuptools>=75", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "process-sentinel"
+name = "3w-oil-well-fault-detection"
 version = "0.2.0"
 description = "Reproducible anomaly detection on the 3W oil-well dataset"
 readme = "README.md"

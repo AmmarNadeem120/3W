@@ -26,12 +26,15 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path(
         "configs/3w_benchmark2_comparison.json"
     ))
-    parser.add_argument("--output", type=Path, default=Path("runs/3w-benchmark2-comparison"))
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
     torch.set_num_threads(1)
     settings = ComparisonSettings(**json.loads(args.config.read_text(encoding="utf-8")))
-    report = run_comparison(args.data_root, args.control, settings)
+    if args.output is None:
+        args.output = Path("runs/3w-benchmark2-comparison" + ("-cuda" if args.device == "cuda" else ""))
+    report = run_comparison(args.data_root, args.control, settings, device=args.device)
     args.output.mkdir(parents=True, exist_ok=True)
     forecasts = report.pop("window_predictions")
     pd.DataFrame(forecasts).to_csv(args.output / "predictions_by_window.csv", index=False)

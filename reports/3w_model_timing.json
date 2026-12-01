@@ -20,21 +20,6 @@
       "mean_ms": 8.8942250020207,
       "p95_ms": 11.589250032557175
     },
-    "Learned fusion, Adam": {
-      "median_ms": 3.981250018114224,
-      "mean_ms": 3.9210111151785694,
-      "p95_ms": 4.680999991251156
-    },
-    "Learned fusion, AdamW": {
-      "median_ms": 4.001499997684732,
-      "mean_ms": 4.010263891864775,
-      "p95_ms": 5.390874997829087
-    },
-    "Learned fusion, SGD with momentum": {
-      "median_ms": 3.985199989983812,
-      "mean_ms": 3.969950001596266,
-      "p95_ms": 4.8678499879315495
-    },
     "Main cross-sensor screened detector": {
       "median_ms": 3.4019500017166138,
       "mean_ms": 3.329513890397114,

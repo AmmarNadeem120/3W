@@ -23,6 +23,8 @@ from .sensor_dynamics import DynamicsAlarm, _fit_prototypes, fit_component_score
 BASE = "Frozen short-window detector"
 RESCUE = "Short-window detector with shift confirmation"
 SCREEN = "Short-window detector with borderline alarm screening"
+FULL_WINDOW_BASE = "Full-window cross-sensor ridge before screening"
+FULL_WINDOW_SCREEN = "Full-window screened cross-sensor ridge"
 BLEND = "Short-window detector with change score fusion"
 VIEWS = ("block_shift", "persistent_level", "increment")
 RECENT_REFERENCES = (3, 5, 7)
@@ -49,11 +51,12 @@ def _change_features(windows: np.ndarray) -> dict[str, np.ndarray]:
 
 def fit_change_scorer(
     train: np.ndarray, parent: DynamicsAlarm, *,
-    recent_reference: bool = False, relationship_view: str = "pca",
+    recent_reference: bool = False, relationship_view: str = "pca", device: str = "cpu",
 ):
     base_scorer = fit_component_scorer(
-        train, ((parent.neighbors, parent.metric),), suffix_lengths=(parent.suffix_seconds,),
-        relationship_view=relationship_view,
+        train, ((parent.neighbors, parent.metric),),
+        suffix_lengths=(parent.suffix_seconds,) if parent.suffix_seconds else (),
+        relationship_view=relationship_view, device=device,
     )
     if recent_reference:
         recent = parent.suffix_seconds
@@ -89,10 +92,10 @@ def fit_change_scorer(
 
 def score_change_components(
     train: np.ndarray, test: np.ndarray, parent: DynamicsAlarm, *,
-    recent_reference: bool = False, relationship_view: str = "pca",
+    recent_reference: bool = False, relationship_view: str = "pca", device: str = "cpu",
 ):
     start = perf_counter()
-    predict = fit_change_scorer(train, parent, recent_reference=recent_reference, relationship_view=relationship_view)
+    predict = fit_change_scorer(train, parent, recent_reference=recent_reference, relationship_view=relationship_view, device=device)
     fitted = perf_counter()
     scores = predict(test)
     return scores, fitted - start, perf_counter() - fitted
@@ -124,7 +127,8 @@ class ChangeRule:
 
 
 def evaluate_change_rules(
-    data_root, control, parent, variants, *, recent_reference=False, relationship_view="pca",
+    data_root, control, parent, variants, *, recent_reference=False, relationship_view="pca", device="cpu",
+    base_name=BASE,
 ):
     """Compare fitted change rules on the same verified Benchmark 2 windows."""
     rows = []
@@ -133,10 +137,10 @@ def evaluate_change_rules(
         rows.append(control_rows)
         train, test, _ = scaled_windows(samples)
         scores, _, _ = score_change_components(
-            train, test, parent, recent_reference=recent_reference, relationship_view=relationship_view,
+            train, test, parent, recent_reference=recent_reference, relationship_view=relationship_view, device=device,
         )
         original = scores["base"].to_numpy() > parent.log_threshold
-        decisions = {BASE: original}
+        decisions = {base_name: original}
         decisions.update({name: rule.predict(scores) for name, rule in variants.items()})
         for name, alarms in decisions.items():
             variant = variants.get(name)
@@ -160,7 +164,7 @@ def evaluate_change_rules(
     cases = instance_metrics(windows)
     return {
         "models": summarize_models(cases, windows),
-        "paired_against_original_short_window": paired_well_intervals(cases, baseline_model=BASE),
+        "paired_against_unscreened": paired_well_intervals(cases, baseline_model=base_name),
         "paired_against_isolation_forest": paired_well_intervals(cases, baseline_model=CONTROL),
         "changed_decisions": changes,
     }, windows
@@ -223,3 +227,5 @@ def select_change_rules(
         "normal_alarm_budget": budget,
         "simulation_windows": len(components),
     }
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

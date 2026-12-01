@@ -13,12 +13,12 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from process_sentinel.three_w.sensor_change import BASE, SCREEN
+from process_sentinel.three_w.sensor_change import FULL_WINDOW_BASE, FULL_WINDOW_SCREEN
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--predictions", type=Path, default=Path("runs/3w-main-model/predictions_by_window.csv"))
+    parser.add_argument("--predictions", type=Path, default=Path("runs/3w-main-model-cuda/predictions_by_window.csv"))
     parser.add_argument("--output", type=Path, default=Path("reports"))
     args = parser.parse_args()
     directory = args.output / "figures"
@@ -29,7 +29,7 @@ def main():
     band_end = np.exp(rule["threshold"] + rule["band_or_weight"])
     evidence = np.exp(rule["evidence"])
     all_rows = pd.read_csv(args.predictions)
-    official = all_rows.loc[all_rows["model"].eq(SCREEN)].copy()
+    official = all_rows.loc[all_rows["model"].eq(FULL_WINDOW_SCREEN)].copy()
     if len(official) != 432:
         raise ValueError("Expected 432 main predictions")
     official["event"] = official["instance_path"].str.split("/", n=1).str[0]
@@ -79,7 +79,7 @@ def main():
     fig.savefig(directory / "3w_main_errors_by_event.png", dpi=170)
     plt.close(fig)
 
-    parent = all_rows.loc[all_rows["model"].eq(BASE), ["instance_path", "sample", "predicted"]]
+    parent = all_rows.loc[all_rows["model"].eq(FULL_WINDOW_BASE), ["instance_path", "sample", "predicted"]]
     compared = official.merge(
         parent.rename(columns={"predicted": "parent_predicted"}), on=["instance_path", "sample"], validate="one_to_one",
     )
@@ -129,3 +129,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

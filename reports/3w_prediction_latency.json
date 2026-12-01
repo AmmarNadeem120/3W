@@ -1,0 +1,29 @@
+{
+  "windows_per_model": 432,
+  "sensor_readings_per_window": 180,
+  "warmed_repeats": 3,
+  "cpu_threads": 1,
+  "cpu_inference": true,
+  "project_fit_device": "NVIDIA GeForce RTX 3060",
+  "includes": [
+    "standardization",
+    "feature extraction",
+    "scoring",
+    "decision threshold"
+  ],
+  "excludes": [
+    "loading CSV files",
+    "slicing recordings into windows",
+    "model fitting"
+  ],
+  "median_ms_per_prediction": {
+    "Causal Transformer": 1.5890999929979444,
+    "Denoising autoencoder": 0.9894999966491014,
+    "Fernandes Local Outlier Factor": 9.421199999999352,
+    "Four-model ensemble": 2.3739499738439918,
+    "Full-window screened cross-sensor ridge": 2.5263000279664993,
+    "PCA reconstruction": 0.7657000096514821,
+    "Stacked LSTM": 1.2569499958772212,
+    "Vargas Isolation Forest": 28.014600000001053
+  }
+}

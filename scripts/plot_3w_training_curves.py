@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--training", type=Path, default=Path("runs/3w-benchmark2-timed/training.json"),
+        "--training", type=Path, default=Path("runs/3w-benchmark2-comparison/training.json"),
     )
     parser.add_argument(
         "--output", type=Path, default=Path("reports/figures/3w_training_curves.png"),
@@ -53,3 +53,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

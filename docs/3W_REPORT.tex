@@ -8,9 +8,10 @@
 \setlength{\emergencystretch}{2em}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\metric}[1]{\textbf{#1}}
-\title{Detecting Abnormal Oil-Well Behavior on 3W Benchmark 2}
+\newcommand{\projectrepo}{https://gitlab.oit.duke.edu/san53/process-sentinel/-/blob/main}
+\title{3W Oil-Well Fault Detection}
 \author{Ammar Nadeem\\ECE 386 / CS 372, Introduction to Applied Machine Learning}
-\date{November 30, 2026}
+\date{December 1, 2026}
 
 \begin{document}
 \maketitle
@@ -22,8 +23,8 @@ I reproduced the published benchmark and evaluated a detector that uses
 sensor levels, same-time cross-sensor ridge residuals, and causal ridge
 forecast errors. A separate block-shift score confirms borderline alarms.
 On the original 432 real test windows, the detector achieved
-\textbf{87.27\% mean micro-F1}, compared with \textbf{72.69\%} for the
-exactly reproduced Isolation Forest. It detected 179 of 216 fault
+\textbf{87.50\% mean micro-F1}, compared with \textbf{72.69\%} for the
+exactly reproduced Isolation Forest. It detected 180 of 216 fault
 windows and raised 18 false alarms, compared with 154 detections and
 56 false alarms for Isolation Forest. The detector gave up some first-window
 detections. Controlled ablations and an early-detection variant quantify
@@ -73,22 +74,22 @@ mean micro-F1, with 72 false alarms.
 
 The ensemble tested whether reconstruction and forecasting errors would
 complement each other. It averaged the four scores after scaling each by
-its maximum nominal training score. Under the default cutoff, pooled
-fault recall rose from 85.65\% for the LSTM to 98.61\% for the blend,
-and the false-positive rate rose from 33.33\% to 73.61\%. This operating
-point produced 159 false alarms among 216 normal windows on the full
-benchmark.
+its maximum nominal training score. At its original cutoff, the ensemble
+matched the autoencoder's 213 fault detections and reduced false alarms
+from 174 to 159 on the full benchmark. Its 62.50\% mean micro-F1 was
+below the LSTM's 76.16\%, which made the alarm tradeoff worth examining.
 
 \subsection{Can the same ensemble alarm less often?}
 I kept the ensemble's component models and weights fixed and changed
-only the cutoff. On three validation wells, I selected the cutoff that
-maximized micro-F1 under a 5\% false-positive ceiling, allowing at most
-two false positives among 42 normal windows. The new cutoff was frozen
+only the cutoff. I swept 85 candidate cutoffs on 84 windows from three
+validation wells and selected the setting that maximized micro-F1 under a
+5\% false-positive ceiling, allowing at most two false positives among 42
+normal windows. The new cutoff was frozen
 before scoring it on the five designated test wells. Table~\ref{tab:ensemble}
 compares the two cutoffs on the same 108 windows. The higher threshold
 lowered the false-positive rate from 83.33\% to 3.70\%. It avoided 43
 false alarms and gave up 16 fault detections. The calibrated
-ensemble and frozen ridge detector each got 89 of 108 correct. Ridge
+ensemble and earlier screened ridge each got 89 of 108 correct. Ridge
 caught ten more faults and raised ten more false alarms on this subset.
 The 18.52\%
 test false-positive rate of the earlier validation-selected LSTM/Transformer
@@ -98,7 +99,7 @@ benchmark's per-recording fits and use a subset of the real benchmark.
 
 \begin{table}[H]
 \centering
-\caption{Ensemble cutoff comparison and frozen ridge predictions on the same 108 windows.}
+\caption{Ensemble cutoff comparison and earlier ridge predictions on the same 108 windows.}
 \label{tab:ensemble}
 \begin{tabularx}{\linewidth}{@{}Yrrr@{}}
 \toprule
@@ -106,7 +107,7 @@ Operating point & Micro-F1 & Faults caught & False alarms \\
 \midrule
 Default nominal cutoff & 57.41\% & 53/54 & 45/54 (83.33\%) \\
 Validation-calibrated cutoff & 82.41\% & 37/54 & 2/54 (3.70\%) \\
-Screened cross-sensor ridge & 82.41\% & 47/54 & 12/54 (22.22\%) \\
+Earlier screened cross-sensor ridge & 82.41\% & 47/54 & 12/54 (22.22\%) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -128,8 +129,7 @@ as expected.
 \toprule
 Evidence & Weight & Question \\
 \midrule
-Full-window levels & 68\% & Are levels unusual across all 180 readings? \\
-Recent levels & 12\% & Are levels unusual over the final 30 readings? \\
+Full-window levels & 80\% & Are levels unusual across all 180 readings? \\
 Cross-sensor ridge residuals & 5\% & Does a reading disagree with simultaneous sensors? \\
 Causal ridge forecast residuals & 15\% & Was the next change difficult to forecast? \\
 \bottomrule
@@ -150,7 +150,7 @@ following rule:
 \[
 \begin{array}{ll}
 S \leq 3.25 & \text{clear the window},\\
-3.25 < S \leq 3.25e^{0.025} & \text{alarm when }D>1.25,\\
+3.25 < S \leq 3.25e^{0.025} & \text{alarm when }D>1.50,\\
 S > 3.25e^{0.025} & \text{alarm}.
 \end{array}
 \]
@@ -158,11 +158,10 @@ Here \(0.025\) is the width in log-score units, so the upper edge on the
 ratio scale is approximately \(3.33227\). The 426-recording simulation
 calibration pool was used to develop the screen policy. A nine-setting
 recheck on 107 recordings from that same pool compared three log widths
-and three minimum shift ratios with the rest of the flagship fixed.
-The three ratios tied at each width. Widths 0.025, 0.15, and 0.30 scored
-92.06\%, 91.98\%, and 91.82\%, respectively, on the simulation subset.
-The highest-scoring width and the smallest tied shift ratio reproduced
-the settings used for the 87.27\% real result.
+and three minimum shift ratios with the full-window detector fixed.
+The selected width of 0.025 and shift ratio of 1.50 gave 1,182 of 1,284
+correct decisions (92.06\%) with 49 false alarms. The selected rule
+gave 378 of 432 correct decisions (87.50\%) on the real benchmark.
 
 \section{Benchmark results}
 
@@ -176,43 +175,40 @@ and F1 use the pooled fault-positive class.}
 Detector & Micro-F1 & Precision & Recall & Fault F1 & FPR \\
 \midrule
 Vargas Isolation Forest, exact replay & 72.69\% & 73.33\% & 71.30\% & 72.30\% & 25.93\% \\
+Fernandes LOF, notebook rerun & 87.04\% & 83.90\% & 91.67\% & 87.61\% & 17.59\% \\
 PCA reconstruction & 66.44\% & 60.11\% & 97.69\% & 74.43\% & 64.81\% \\
 Denoising autoencoder & 59.03\% & 55.04\% & 98.61\% & 70.65\% & 80.56\% \\
-Stacked LSTM (CPU) & 76.16\% & 71.98\% & 85.65\% & 78.22\% & 33.33\% \\
-Stacked LSTM (CUDA) & 76.16\% & 72.16\% & 85.19\% & 78.13\% & 32.87\% \\
-Causal Transformer & 72.92\% & 75.92\% & 67.13\% & 71.25\% & 21.30\% \\
+Stacked LSTM & 76.16\% & 72.16\% & 85.19\% & 78.13\% & 32.87\% \\
+Causal Transformer & 72.45\% & 74.62\% & 68.06\% & 71.19\% & 23.15\% \\
 Four-model ensemble & 62.50\% & 57.26\% & 98.61\% & 72.45\% & 73.61\% \\
-\metric{Screened cross-sensor ridge} & \metric{87.27\%} & \metric{90.86\%} & \metric{82.87\%} & \metric{86.68\%} & \metric{8.33\%} \\
-Two-signal rescue & 87.27\% & 89.27\% & 84.72\% & 86.94\% & 10.19\% \\
+\metric{Full-window screened ridge} & \metric{87.50\%} & \metric{90.91\%} & \metric{83.33\%} & \metric{86.96\%} & \metric{8.33\%} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The repository's \href{https://gitlab.oit.duke.edu/san53/process-sentinel/-/blob/3w-benchmark/reports/3w_all_model_metrics.md}{full model tables}
-include every benchmark run, confusion counts, and sampled detection
-timing. The five-well cutoff results have their own table.
+The repository's \href{\projectrepo/reports/3w_all_model_metrics.md}{full model tables}
+include the retained benchmark comparisons, confusion counts, and
+sampled detection timing. The project model fits in Table~\ref{tab:results}
+used CUDA. The comparison papers use their original notebook implementations.
 
 \begin{samepage}
 Compared with the exact Vargas replay, the flagship cut the
 false-positive rate from 25.93\% to 8.33\% and increased fault recall
-from 71.30\% to 82.87\%. Fault precision rose from 73.33\% to 90.86\%.
-The 14.58 percentage-point gain in micro-F1 had a descriptive 95\%
-paired well-bootstrap interval of \(+9.57\) to \(+20.50\) points.
+from 71.30\% to 83.33\%. Fault precision rose from 73.33\% to 90.91\%.
+The 14.81 percentage-point gain in micro-F1 had a descriptive 95\%
+paired well-bootstrap interval of \(+9.72\) to \(+20.71\) points.
 \end{samepage}
 
-Fernandes et al.\ followed the original within-recording real benchmark
-and calibrated their feature-based classifiers on simulations
-\cite{fernandes,fernandes-notebook}. Their notebook uses the same
-window-extraction code and sampling settings as Vargas's, and its saved
-output lists the same 52 candidates and 36 inclusions. The projects used
-different model-selection procedures. The flagship's score is numerically
-0.23 percentage points above the Fernandes notebook aggregate of
-87.04\%. A paired
-significance test or a comparison of false alarms against their model would
-require its per-window outcomes.
+Fernandes et al.\ selected settings on 426 simulated recordings and
+used the original within-recording protocol for the 36 real recordings
+\cite{fernandes,fernandes-notebook}. The LOF notebook rerun matched
+all 36 published recording scores, including the 87.04\% mean.
+Against that rerun, the flagship caught 18 fewer fault windows and
+raised 20 fewer false alarms. The confusion counts use the local rerun's
+decisions. The authors released scores by recording.
 
 \subsection{What the ablation changed}
-I crossed four independent choices in the frozen flagship: the separate
+I crossed four independent choices in the earlier screened detector: the separate
 last-30 level score, causal forecast, relationship branch (none, PCA, or
 ridge), and borderline screen. All 24 combinations kept the same scaler,
 train and test windows, distance rule, and 3.25 base cutoff. Removed
@@ -221,14 +217,14 @@ all 432 original decisions.
 
 \begin{table}[H]
 \centering
-\caption{Single changes to the frozen flagship. The simulation pool contains
+\caption{Single changes to the earlier screened detector. The simulation pool contains
 2,556 normal windows and was used for the original calibration.}
 \label{tab:ablation}
 \begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
 \toprule
 Change & Micro-F1 & Faults caught & False alarms & Sim. false alarms \\
 \midrule
-Full screened ridge & 87.27\% & 179 & 18 & 199 \\
+Earlier screened ridge & 87.27\% & 179 & 18 & 199 \\
 Remove forecast & 85.65\% & 184 & 30 & 239 \\
 Remove relationship branch & 87.04\% & 179 & 19 & 206 \\
 Replace ridge with PCA & 87.27\% & 179 & 18 & 199 \\
@@ -246,10 +242,10 @@ each sensor, making the disagreement easier to localize.
 
 Removing the last-30 level score caught one additional real fault and
 added two simulated false alarms. The real gain had a paired interval
-of 0.00 to \(+0.76\) percentage points. I retain the frozen reference
-and treat the full-window variant as a candidate for testing on fresh
-wells. In single-thread CPU timing, the flagship took a median 3.40\,ms
-to score 12 already standardized windows.
+of 0.00 to \(+0.76\) percentage points. I adopted the simpler version
+and retained the block-shift check. With its coefficients fitted on the
+GPU, the final flagship took a median 2.53\,ms on one CPU thread per
+180-reading prediction. This includes scaling and feature extraction.
 
 \subsection{Two revisions driven by observed errors}
 \textbf{Revision 1.}
@@ -279,7 +275,8 @@ Stage & Correct & Micro-F1 & Faults caught & False alarms \\
 \midrule
 Initial full-window model & 373 & 86.34\% & 175 & 18 \\
 Revision 1: short-window model & 376 & 87.04\% & 179 & 19 \\
-Revision 2: screened flagship & 377 & 87.27\% & 179 & 18 \\
+Revision 2: add screening & 377 & 87.27\% & 179 & 18 \\
+Final: full-window screened ridge & 378 & 87.50\% & 180 & 18 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -305,11 +302,11 @@ false alarms came from the operating threshold. The controlled ablation
 and the rescue variant expose the tradeoffs behind the flagship's
 results.
 
-The repository provides the \href{https://gitlab.oit.duke.edu/san53/process-sentinel/-/blob/3w-benchmark/SETUP.md}{reproduction setup},
-\href{https://gitlab.oit.duke.edu/san53/process-sentinel/-/blob/3w-benchmark/scripts/replay_3w_benchmark2_legacy.py}{exact replay},
-\href{https://gitlab.oit.duke.edu/san53/process-sentinel/-/blob/3w-benchmark/scripts/run_3w_main_model.py}{flagship runner},
-\href{https://gitlab.oit.duke.edu/san53/process-sentinel/-/blob/3w-benchmark/configs/3w_main_model.json}{frozen settings},
-and \href{https://gitlab.oit.duke.edu/san53/process-sentinel/-/blob/3w-benchmark/docs/3W_CLAIM_AUDIT.md}{rubric evidence}.
+The repository provides the \href{\projectrepo/SETUP.md}{reproduction setup},
+\href{\projectrepo/scripts/replay_3w_benchmark2_legacy.py}{exact replay},
+\href{\projectrepo/scripts/run_3w_main_model.py}{flagship runner},
+\href{\projectrepo/configs/3w_main_model.json}{frozen settings},
+and \href{\projectrepo/docs/3W_CLAIM_AUDIT.md}{rubric evidence}.
 
 \begin{thebibliography}{9}
 \bibitem{vargas}

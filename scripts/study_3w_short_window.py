@@ -284,7 +284,7 @@ def main():
     ))
     parser.add_argument("data_root", type=Path)
     parser.add_argument("--original", type=Path, default=Path("runs/3w-sensor-dynamics-multiscale/calibration.json"))
-    parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-timed/predictions_by_window.csv"))
+    parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-legacy/predictions_by_window.csv"))
     parser.add_argument("--output", type=Path, default=Path("runs/3w-short-window"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -342,3 +342,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

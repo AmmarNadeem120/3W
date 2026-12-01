@@ -1,0 +1,9 @@
+{
+  "paper": "https://link.springer.com/article/10.1007/s13202-023-01710-6",
+  "notebook": "https://github.com/wanderfernandesjunior/mestrado/blob/265efc54dd79a53677def8b32bd3959b494cc78c/%5BMestrado%5D%202.0%20Experimentos%20usando%20inst%C3%A2ncias%20reais%20%28sklearn%29%20com%20tsfresh.ipynb",
+  "published_scores": "https://github.com/wanderfernandesjunior/mestrado/blob/265efc54dd79a53677def8b32bd3959b494cc78c/results/2-0_anomaly_detection_scores_reais.csv",
+  "notebook_sha256": "354b8f0bc3bd8a75d9ff3382c2571659474139be27e874e5a44b7ef11f371183",
+  "published_scores_sha256": "c4bd82b84f3a788d81b8908be83f41b3d336a0a7b3349414ea16350abe09bcbe",
+  "mean_micro_f1": 0.8703703703703705,
+  "micro_f1_sample_sd": 0.14007430630732373
+}

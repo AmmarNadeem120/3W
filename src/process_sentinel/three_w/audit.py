@@ -150,3 +150,5 @@ def render_markdown(report: dict[str, Any]) -> str:
         ]
     )
     return "\n".join(lines)
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

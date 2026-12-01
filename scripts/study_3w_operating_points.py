@@ -10,7 +10,9 @@ import argparse
 import json
 from pathlib import Path
 
-from process_sentinel.three_w.operating_points import run_operating_point_study
+import numpy as np
+
+from process_sentinel.three_w.operating_points import FOUR_MODEL_ENSEMBLE, read_benchmark_scores, run_operating_point_study
 
 
 def main() -> None:
@@ -23,6 +25,8 @@ def main() -> None:
     ))
     parser.add_argument("--flagship-predictions", type=Path,
                         help="Compare the frozen flagship's decisions on the same test wells")
+    parser.add_argument("--ensemble-trace-output", type=Path,
+                        help="Save the labeled relative scores used in the ensemble cutoff sweep")
     parser.add_argument("--split", type=Path, default=Path("configs/3w_extension_split.json"))
     parser.add_argument("--output", type=Path, default=Path(
         "reports/3w_operating_points.json"
@@ -33,6 +37,12 @@ def main() -> None:
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    if args.ensemble_trace_output is not None:
+        scores = read_benchmark_scores(args.predictions, args.isolation_scores)
+        trace = scores[["actual", FOUR_MODEL_ENSEMBLE]].rename(columns={FOUR_MODEL_ENSEMBLE: "relative_score"})
+        trace = trace.assign(model=FOUR_MODEL_ENSEMBLE, predicted=np.where(trace.relative_score > 1, -1, 1))
+        args.ensemble_trace_output.parent.mkdir(parents=True, exist_ok=True)
+        trace.to_csv(args.ensemble_trace_output)
     for budget, report in result["budgets"].items():
         print(budget, report["selected_model"])
         for model, metrics in report["test"].items():

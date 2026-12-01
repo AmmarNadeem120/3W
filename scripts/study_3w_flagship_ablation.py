@@ -97,9 +97,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
     parser.add_argument("simulations", type=Path)
-    parser.add_argument("--config", type=Path, default=Path("configs/3w_main_model.json"))
+    parser.add_argument("--config", type=Path, default=Path("configs/3w_short_window_reference.json"))
     parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-legacy/predictions_by_window.csv"))
-    parser.add_argument("--flagship", type=Path, default=Path("runs/3w-main-model/predictions_by_window.csv"))
+    parser.add_argument("--flagship", type=Path, default=Path("runs/3w-short-window-reference/predictions_by_window.csv"))
     parser.add_argument("--output", type=Path, default=Path("runs/3w-flagship-ablation"))
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
@@ -139,3 +139,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

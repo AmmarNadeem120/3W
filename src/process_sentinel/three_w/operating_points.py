@@ -26,28 +26,32 @@ ISOLATION_SCORE = "isolation_score"
 INDEX = ["instance_path", "sample"]
 
 
+def cutoff_sweep(scores: np.ndarray, truth: np.ndarray):
+    """Yield the metrics at every cutoff that changes a validation decision."""
+    if not len(scores) or not np.isfinite(scores).all():
+        raise ValueError("The threshold sweep requires finite validation scores")
+    thresholds = np.r_[np.nextafter(scores.min(), -np.inf), np.unique(scores)]
+    for threshold in thresholds:
+        labels = np.where(scores > threshold, -1, 1)
+        yield float(threshold), {"micro_f1": float(np.mean(truth == labels)), **fault_classification_metrics(truth, labels)}
+
+
 def threshold_for_budget(
     scores: np.ndarray, truth: np.ndarray, max_false_positives: int
 ) -> tuple[float, dict[str, Any]]:
     """Maximize paper micro-F1 within a validation false-positive budget."""
     if not (0 <= max_false_positives <= np.count_nonzero(truth == 1)):
         raise ValueError("False-positive budget exceeds the number of normal windows")
-    if not len(scores) or not np.isfinite(scores).all():
-        raise ValueError("The threshold sweep requires finite validation scores")
-    thresholds = np.r_[np.nextafter(scores.min(), -np.inf), np.unique(scores)]
     best_key = (-1.0, -np.inf, -1.0)
-    for threshold in thresholds:
-        labels = np.where(scores > threshold, -1, 1)
-        fault = fault_classification_metrics(truth, labels)
-        false_positives = fault["confusion"]["false_positive"]
+    for threshold, metrics in cutoff_sweep(scores, truth):
+        false_positives = metrics["confusion"]["false_positive"]
         if false_positives > max_false_positives:
             continue
-        micro_f1 = float(np.mean(truth == labels))
-        key = (micro_f1, -false_positives, fault["fault_f1"])
+        key = (metrics["micro_f1"], -false_positives, metrics["fault_f1"])
         if key > best_key:
             best_key = key
-            best_threshold = float(threshold)
-            best_metrics = {"micro_f1": micro_f1, **fault}
+            best_threshold = threshold
+            best_metrics = metrics
     return best_threshold, best_metrics
 
 

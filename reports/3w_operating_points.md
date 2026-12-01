@@ -120,24 +120,39 @@ validation ceiling allowed at most two false alarms among 42 normal
 windows. The chosen cutoff was 225.138 on the ratio scale, with 21 fault
 windows caught and two false alarms on validation.
 
+The sweep evaluated 85 cutoffs on 84 validation windows. It chose the most
+correct decisions within the false-alarm budget. These four candidates
+show the tradeoff near the selected cutoff.
+
+| Relative cutoff (rounded) | Correct / 84 | Fault windows caught / 42 | False alarms / 42 |
+| ---: | ---: | ---: | ---: |
+| 74.854 | 61 | 22 | 3 |
+| 99.159 | 60 | 21 | 3 |
+| **225.138** | **61** | **21** | **2** |
+| 561.403 | 60 | 20 | 2 |
+
 | Detector or cutoff on the same 108 test windows | Micro-F1 | Fault windows caught / 54 | False alarms / 54 |
 | --- | ---: | ---: | ---: |
 | Original nominal cutoff | 57.41% | 53 | 45 (83.33%) |
 | Validation-selected cutoff | 82.41% | 37 | 2 (3.70%) |
-| Frozen screened cross-sensor ridge | 82.41% | 47 | 12 (22.22%) |
+| Earlier screened cross-sensor ridge | 82.41% | 47 | 12 (22.22%) |
 
 The threshold avoided 43 false alarms and gave up 16 fault detections.
-Compared with screened ridge on the same subset, the calibrated ensemble
+Compared with the earlier screened ridge on the same subset, the calibrated ensemble
 avoided 10 false alarms and caught 10 fewer faults. Both made 89 correct
-decisions. The flagship's 87.27% is its result across all 432 windows.
+decisions. That earlier ridge scored 87.27% across all 432 windows.
 This is a retrospective check on five designated test wells within the
 original real dataset. Each model still fits on nine normal windows from
 the recording it scores. The full-benchmark default FPR is 73.61% (159/216).
 The matched cutoff comparison is 83.33% → 3.70% (45/54 → 2/54) on the five test
-wells. [Saved sweep result](3w_operating_points.json) · [Threshold code](../src/process_sentinel/three_w/operating_points.py)
+wells. Reserving those wells for evaluation keeps the records used to
+choose the cutoff out of this cutoff comparison. The main paper
+comparison still uses all 432 original windows.
+[Saved sweep result](3w_operating_points.json) · [Window scores](3w_ensemble_cutoff_scores.csv) · [Threshold code](../src/process_sentinel/three_w/operating_points.py)
 
-To reproduce the matched result after running the flagship and neural comparison:
+To reproduce the cutoff sweep and its window scores, run the legacy replay
+and CPU neural comparison first:
 
 ```powershell
-python scripts/study_3w_operating_points.py --flagship-predictions runs/3w-main-model/predictions_by_window.csv
+python scripts/study_3w_operating_points.py --output runs/3w-operating-points/results.json --ensemble-trace-output runs/3w-operating-points/scores.csv
 ```

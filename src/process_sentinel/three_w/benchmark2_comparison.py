@@ -63,10 +63,8 @@ def load_control(path: Path) -> dict[str, dict[int, tuple[int, int]]]:
     return dict(instances)
 
 
-def scaled_windows(
-    samples: BenchmarkSamples,
-) -> tuple[np.ndarray, np.ndarray, tuple[str, ...]]:
-    """Preserve notebook window IDs and fit scaling on train rows only."""
+def fit_window_transform(samples: BenchmarkSamples):
+    """Fit scaling on train rows and return the transform for prepared windows."""
     sensors, scaler = fit_benchmark2_sensor_scaler(samples.train_long)
     # StandardScaler substitutes a scale of one for numerically constant
     # columns. At extreme sensor magnitudes their centering residual can
@@ -83,6 +81,14 @@ def scaled_windows(
         standardized = scaler.transform(frame.loc[:, list(sensors)])
         return standardized[:, resolved].reshape(count, 180, len(selected))
 
+    return transform, selected
+
+
+def scaled_windows(
+    samples: BenchmarkSamples,
+) -> tuple[np.ndarray, np.ndarray, tuple[str, ...]]:
+    """Preserve notebook window IDs and fit scaling on train rows only."""
+    transform, selected = fit_window_transform(samples)
     return (
         transform(samples.train_long, len(samples.train_labels)),
         transform(samples.test_long, len(samples.test_labels)),
@@ -91,19 +97,24 @@ def scaled_windows(
 
 
 def score_candidates(
-    train: np.ndarray, test: np.ndarray, settings: ComparisonSettings,
+    train: np.ndarray, test: np.ndarray, settings: ComparisonSettings, *, device: str = "cpu",
 ) -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], dict[str, Any]]:
     """Fit every candidate on one instance's nominal training windows."""
     sensors = train.shape[-1]
-    pca_train, pca_test, explained, pca_timing = pca_window_scores(train, test)
+    pca_train, pca_test, explained, pca_timing = pca_window_scores(train, test, device=device)
     scores = {PCA_MODEL: (pca_train, pca_test)}
     histories = {}
+    gpu_updates = {}
     timings = {PCA_MODEL: pca_timing}
 
     def train_and_score(
         name: str, model: torch.nn.Module, inputs: torch.Tensor, targets: torch.Tensor,
         *, batch_size: int, forecast: bool, noise_std: float = 0.0,
     ) -> None:
+        model.to(device)
+        parameter = next(model.parameters())
+        if device == "cuda":
+            before = parameter.detach().clone()
         start = perf_counter()
         histories[name] = train_neural_detector(
             model, inputs, targets, settings, batch_size, noise_std
@@ -112,6 +123,10 @@ def score_candidates(
         training_seconds = perf_counter() - start
         start = perf_counter()
         test_score = neural_window_scores(model, test, forecast=forecast)
+        if device == "cuda":
+            if parameter.grad is None or not parameter.grad.is_cuda or torch.equal(before, parameter):
+                raise ValueError(f"No CUDA weight update for {name}")
+            gpu_updates[name] = str(parameter.device)
         testing_seconds = perf_counter() - start
         scores[name] = train_score, test_score
         timings[name] = {"training_seconds": training_seconds, "testing_seconds": testing_seconds}
@@ -149,12 +164,13 @@ def score_candidates(
     return scores, {
         "explained_variance_ratio": explained,
         "training_loss_by_epoch": histories,
+        "verified_cuda_updates": gpu_updates,
         "model_timing_by_instance": timings,
     }
 
 
 def run_comparison(
-    data_root: Path, control_path: Path, settings: ComparisonSettings,
+    data_root: Path, control_path: Path, settings: ComparisonSettings, *, device: str = "cpu",
 ) -> dict[str, Any]:
     """Measure per-instance micro-F1 exactly as in the published experiment."""
     candidates = discover_real_fault_instances(data_root)
@@ -183,7 +199,7 @@ def run_comparison(
         if not np.array_equal(actual, truth):
             raise ValueError(f"Control window labels differ for {path}")
 
-        scores, metadata = score_candidates(train, test, settings)
+        scores, metadata = score_candidates(train, test, settings, device=device)
         fit_details.append({"instance_path": path, "sensors": sensors, **metadata})
         detections: dict[str, tuple[np.ndarray, np.ndarray | None, float | None]] = {
             CONTROL: (predicted, None, None),
@@ -236,6 +252,7 @@ def run_comparison(
         "control_sha256": hashlib.sha256(control_path.read_bytes()).hexdigest(),
         "instances": len(fit_details),
         "settings": asdict(settings),
+        "fit_device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
         "packages": {
             "numpy": np.__version__, "pandas": pd.__version__,
             "scikit_learn": sklearn.__version__, "torch": torch.__version__,

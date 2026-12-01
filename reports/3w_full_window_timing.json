@@ -1,0 +1,28 @@
+{
+  "models": {
+    "Full-window screened cross-sensor ridge": {
+      "median_ms": 2.4664000375196338,
+      "mean_ms": 2.4661833320149324,
+      "p95_ms": 2.8803750028600916
+    }
+  },
+  "legacy_exact_classifier_scoring_ms": {
+    "Dummy": 0.0,
+    "Isolation Forest": 13.445013099246554,
+    "One Class SVM - LINEAR": 0.4245771302117242,
+    "One Class SVM - POLY": 0.19847022162543404,
+    "One Class SVM - RBF": 0.17505221896701387,
+    "One Class SVM - SIGMOID": 0.31154023276435
+  },
+  "protocol": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.5.1+cu124",
+    "sklearn": "1.9.1",
+    "recordings": 36,
+    "windows_in_each_batch": 12,
+    "repeats": 5,
+    "threads": 1,
+    "window_preprocessing_outside_timer": true,
+    "flagship_fit_device": "cuda"
+  }
+}

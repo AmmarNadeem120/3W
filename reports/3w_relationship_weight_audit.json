@@ -1,0 +1,145 @@
+{
+  "eligible_instances": 426,
+  "eligible_by_event_code": {
+    "1": 114,
+    "2": 16,
+    "6": 215,
+    "8": 81
+  },
+  "eligible_data_sha256": "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376ad559",
+  "original_calibration_sha256": "bbaa1cf323029797ff7ba2ecc52aca4b18ef23da02c60e0e6880c39bcceff5ea",
+  "false_positive_rate_budget": 0.0880281690140845,
+  "selected": {
+    "weight": 0.05,
+    "mean_micro_f1": 0.9215571205007824,
+    "false_positive_rate": 0.07785602503912363
+  },
+  "grid": [
+    {
+      "weight": 0.05,
+      "mean_micro_f1": 0.9215571205007824,
+      "false_positive_rate": 0.07785602503912363
+    },
+    {
+      "weight": 0.15,
+      "mean_micro_f1": 0.9215571205007824,
+      "false_positive_rate": 0.07785602503912363
+    },
+    {
+      "weight": 0.3,
+      "mean_micro_f1": 0.9215571205007824,
+      "false_positive_rate": 0.07785602503912363
+    }
+  ],
+  "fixed_settings": {
+    "neighbors": 9,
+    "metric": "euclidean",
+    "pca_weight": 0.05,
+    "forecast_weight": 0.15,
+    "log_threshold": 1.1786549963416462,
+    "suffix_seconds": 30,
+    "suffix_weight": 0.15,
+    "base_cutoff": 3.25,
+    "screen_enabled": false
+  },
+  "fault_windows": 2556,
+  "normal_windows": 2556,
+  "relationship_audit": {
+    "off": {
+      "weight": 0.0,
+      "mean_micro_f1": 0.9166666666666666,
+      "false_positive_rate": 0.08763693270735524,
+      "correct": 4686,
+      "faults_caught": 2354,
+      "false_alarms": 224,
+      "decisions_changed_vs_selected_ridge": 25
+    },
+    "pca": [
+      {
+        "weight": 0.05,
+        "mean_micro_f1": 0.9215571205007824,
+        "false_positive_rate": 0.07785602503912363,
+        "correct": 4711,
+        "faults_caught": 2354,
+        "false_alarms": 199,
+        "decisions_changed_vs_selected_ridge": 0
+      },
+      {
+        "weight": 0.15,
+        "mean_micro_f1": 0.9213615023474179,
+        "false_positive_rate": 0.07785602503912363,
+        "correct": 4710,
+        "faults_caught": 2353,
+        "false_alarms": 199,
+        "decisions_changed_vs_selected_ridge": 1
+      },
+      {
+        "weight": 0.3,
+        "mean_micro_f1": 0.9211658841940532,
+        "false_positive_rate": 0.07785602503912363,
+        "correct": 4709,
+        "faults_caught": 2352,
+        "false_alarms": 199,
+        "decisions_changed_vs_selected_ridge": 2
+      }
+    ],
+    "cross_sensor_ridge": [
+      {
+        "weight": 0.05,
+        "mean_micro_f1": 0.9215571205007824,
+        "false_positive_rate": 0.07785602503912363,
+        "correct": 4711,
+        "faults_caught": 2354,
+        "false_alarms": 199,
+        "decisions_changed_vs_selected_ridge": 0
+      },
+      {
+        "weight": 0.15,
+        "mean_micro_f1": 0.9215571205007824,
+        "false_positive_rate": 0.07785602503912363,
+        "correct": 4711,
+        "faults_caught": 2354,
+        "false_alarms": 199,
+        "decisions_changed_vs_selected_ridge": 0
+      },
+      {
+        "weight": 0.3,
+        "mean_micro_f1": 0.9215571205007824,
+        "false_positive_rate": 0.07785602503912363,
+        "correct": 4711,
+        "faults_caught": 2354,
+        "false_alarms": 199,
+        "decisions_changed_vs_selected_ridge": 0
+      }
+    ]
+  },
+  "forecast_audit": [
+    {
+      "weight": 0.05,
+      "mean_micro_f1": 0.9147104851330203,
+      "false_positive_rate": 0.09428794992175274,
+      "correct": 4676,
+      "faults_caught": 2361,
+      "false_alarms": 241,
+      "decisions_changed_vs_selected_ridge": 49
+    },
+    {
+      "weight": 0.15,
+      "mean_micro_f1": 0.9215571205007824,
+      "false_positive_rate": 0.07785602503912363,
+      "correct": 4711,
+      "faults_caught": 2354,
+      "false_alarms": 199,
+      "decisions_changed_vs_selected_ridge": 0
+    },
+    {
+      "weight": 0.3,
+      "mean_micro_f1": 0.9215571205007824,
+      "false_positive_rate": 0.07785602503912363,
+      "correct": 4711,
+      "faults_caught": 2354,
+      "false_alarms": 199,
+      "decisions_changed_vs_selected_ridge": 0
+    }
+  ]
+}

@@ -89,7 +89,7 @@ def analyze(predictions: Path, calibration: Path, output: Path) -> dict:
             "threshold": float(target["threshold"]), "log_contributions": part_values,
         })
     fig.suptitle("Why two Benchmark 2 windows were misclassified", fontsize=15, fontweight="bold")
-    fig.savefig(output / "sensor_dynamics_failures.png", dpi=165)
+    fig.savefig(output / "3w_sensor_dynamics_failures.png", dpi=165)
     plt.close(fig)
     return {"by_event_code": by_event.to_dict(orient="index"), "examples": examples}
 
@@ -109,3 +109,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

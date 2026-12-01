@@ -44,3 +44,5 @@ def test_sampler_fills_sensor_missing_values_like_notebook() -> None:
 
     assert not samples.train_long.loc[:, SENSOR_COLUMNS].isna().any().any()
     assert not samples.test_long.loc[:, SENSOR_COLUMNS].isna().any().any()
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

@@ -33,3 +33,5 @@ def test_fault_metrics_treat_anomaly_as_positive() -> None:
     assert metrics["fault_f1"] == 0.5
     assert metrics["false_positive_rate"] == 0.5
     assert metrics["event_detected"] is True
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

@@ -21,3 +21,5 @@ def fit_benchmark2_sensor_scaler(
     if not selected:
         raise ValueError("No sensors survive Benchmark 2 feature filtering")
     return selected, StandardScaler().fit(sensor_train.loc[:, list(selected)])
+
+# AI assistance: OpenAI Codex contributed to this file. See ATTRIBUTION.md.

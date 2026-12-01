@@ -86,16 +86,28 @@ class StackedLSTM(nn.Module):
         return context + self.head(sequence)
 
 
-def pca_window_scores(
-    train: np.ndarray, test: np.ndarray
-) -> tuple[np.ndarray, np.ndarray, list[float], dict[str, float]]:
-    """Measure standardized squared reconstruction error for each window."""
+def fit_pca_window_scorer(train: np.ndarray, *, device: str = "cpu", score_on_cpu: bool = False):
+    """Fit the PCA subspace and return the reconstruction error scorer."""
     sensors = train.shape[-1]
-    pca = PCA(n_components=sensors // 2, svd_solver="full")
-    start = perf_counter()
-    pca.fit(train.reshape(-1, sensors))
+    if device == "cuda":
+        nominal = torch.as_tensor(train.reshape(-1, sensors), dtype=torch.float64, device=device)
+        center = nominal.mean(0)
+        _, singular, axes = torch.linalg.svd(nominal - center, full_matrices=False, driver="gesvd")
+        basis = axes[:sensors // 2]
+        variance_ratio = (singular.square() / singular.square().sum())[:sensors // 2].tolist()
+        if score_on_cpu:
+            center, basis = center.cpu().numpy(), basis.cpu().numpy()
+    else:
+        pca = PCA(n_components=sensors // 2, svd_solver="full").fit(train.reshape(-1, sensors))
+        variance_ratio = pca.explained_variance_ratio_.tolist()
 
     def score(windows: np.ndarray) -> np.ndarray:
+        if device == "cuda":
+            if score_on_cpu:
+                centered = windows - center
+                return np.square(centered - (centered @ basis.T) @ basis).mean(axis=(1, 2))
+            centered = torch.as_tensor(windows, dtype=torch.float64, device=device) - center
+            return (centered - (centered @ basis.T) @ basis).square().mean((1, 2)).cpu().numpy()
         values = windows.reshape(-1, sensors)
         # The empty projection for a one-sensor window reconstructs the
         # training mean. Matrix multiplication handles zero components.
@@ -103,11 +115,20 @@ def pca_window_scores(
         reconstructed = (projection @ pca.components_ + pca.mean_).reshape(windows.shape)
         return np.square(windows - reconstructed).mean(axis=(1, 2))
 
+    return score, variance_ratio
+
+
+def pca_window_scores(
+    train: np.ndarray, test: np.ndarray, *, device: str = "cpu",
+) -> tuple[np.ndarray, np.ndarray, list[float], dict[str, float]]:
+    """Measure standardized squared reconstruction error for each window."""
+    start = perf_counter()
+    score, variance_ratio = fit_pca_window_scorer(train, device=device)
     train_scores = score(train)
     training_seconds = perf_counter() - start
     start = perf_counter()
     test_scores = score(test)
-    return train_scores, test_scores, pca.explained_variance_ratio_.tolist(), {
+    return train_scores, test_scores, variance_ratio, {
         "training_seconds": training_seconds,
         "testing_seconds": perf_counter() - start,
     }
@@ -122,7 +143,6 @@ def train_neural_detector(
     noise_std: float = 0.0,
     *,
     noise_generator: torch.Generator | None = None,
-    optimizer_factory=torch.optim.Adam,
 ) -> list[float]:
     """Fit on normal training examples using shuffled minibatches and MSE."""
     random = torch.Generator().manual_seed(settings.seed)
@@ -131,7 +151,7 @@ def train_neural_detector(
         TensorDataset(inputs, targets), batch_size=batch_size, shuffle=True,
         generator=random,
     )
-    optimizer = optimizer_factory(
+    optimizer = torch.optim.Adam(
         model.parameters(), lr=settings.learning_rate, weight_decay=settings.weight_decay
     )
     device = next(model.parameters()).device
