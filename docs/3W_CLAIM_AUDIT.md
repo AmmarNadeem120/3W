@@ -154,7 +154,7 @@ The current self-assessment claims **10 points**. The category cap is 15.
 
 | Rubric item | Points | Evidence |
 | --- | ---: | --- |
-| README clearly articulates a single, unified project goal or research question | 3 | The project asks how different ways of modeling normal oil-well behavior affect which faults are caught, when they are flagged, and how often false alarms occur. [What it Does](../README.md#what-it-does) |
+| README clearly articulates a single, unified project goal or research question | 3 | The opening states the goal of building and testing an oil-well fault detector that learns from normal sensor readings. It explains the benchmark comparison and what the experiments measure. [What it Does](../README.md#what-it-does) |
 | Project addresses a real-world problem or explores a meaningful research question | 3 | The work compares detections on real oil-well recordings with published Vargas and Fernandes notebook results. [Evaluation](../README.md#evaluation) |
 | Evaluation metrics directly measure the stated project objectives | 2 | Fault recall measures faults caught and false-positive rate measures unnecessary alarms. The report also measures when alarms first occur on the sampled windows. [Metrics and timing definitions](../reports/3w_comprehensive_audit.md#full-cohort-results-and-metric-definitions) |
 | Clean codebase with readable code and no extraneous, stale, or unused files | 2 | The setup points to the tested 3W runner, shared sampling and scoring code, and the offline explorer. [Repository structure](../README.md#project-structure) · [Reproduction setup](../SETUP.md) |

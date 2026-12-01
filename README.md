@@ -2,16 +2,14 @@
 
 ## What it Does
 
-How do different ways of modeling normal oil-well behavior change
-which faults we catch, when we first flag them, and how often we raise
-false alarms? We reproduced the published Isolation Forest and Local
-Outlier Factor results on 3W Benchmark 2, then compared reconstruction,
-forecasting, and ensemble methods on the same 432 labeled windows.
-Our final detector learns typical sensor levels, how sensors move
-together, and how readings change over time. It checks for an unusual
-shift before confirming a borderline alarm. We varied the alarm cutoff
-and tested components one at a time to measure how those choices affect
-fault detection and false alarms.
+We built an oil-well fault detector that learns from normal pressure,
+temperature, and flow readings. It uses sensor levels, agreement
+between sensors, and changes over time to decide whether a three-minute
+window warrants an alarm. We reproduced two published results on
+3W Benchmark 2 so we could compare our detector with theirs on the same
+432 test windows. We also tested what happens when we change the alarm
+cutoff or remove a part of the detector. We measured faults caught,
+false alarms, and how early each detector first flagged a fault.
 
 ## Quick Start
 
@@ -153,8 +151,8 @@ the result and the proposed test on wells held out from development.
 | Folder | What to look for |
 | --- | --- |
 | [`demo/`](demo/index.html) | Interactive explorer with saved predictions and ground truth |
-| [`docs/`](docs/3W_REPORT.pdf) | Research report, [rubric evidence](docs/3W_CLAIM_AUDIT.md), and recording guide |
-| [`src/`](src/process_sentinel/three_w) | Sampling, detector fitting, scoring, and metrics |
-| [`scripts/`](SETUP.md#submission-files) | Entry points for reproducing the papers, running the flagship, and rerunning experiments |
+| [`docs/`](docs/) | What we wrote about the project. Start with the [research report](docs/3W_REPORT.pdf) or the [rubric evidence](docs/3W_CLAIM_AUDIT.md). |
+| [`src/`](src/process_sentinel/three_w) | The Python code the runners import. For example, [the detector code](src/process_sentinel/three_w/sensor_change.py) fits the scorer and decides when to alarm. |
+| [`scripts/`](scripts/) | Programs you run from the terminal. The [flagship runner](scripts/run_3w_main_model.py) calls the detector and writes its benchmark results. |
 | [`configs/`](configs/README.md) and [`data/`](data/README.md) | Frozen model settings and instructions for obtaining the benchmark data |
-| [`reports/`](reports/3w_model_inventory.md) | Model inventory, recorded results, and [CUDA fitting evidence](reports/3w_cuda_training.json) |
+| [`reports/`](reports/) | Saved experiment results, including the [model comparison tables](reports/3w_all_model_metrics.md), figures, and machine-readable results. |
