@@ -1,0 +1,66 @@
+{
+  "eligible_instances": 426,
+  "eligible_by_event_code": {
+    "1": 114,
+    "2": 16,
+    "6": 215,
+    "8": 81
+  },
+  "eligible_data_sha256": "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376ad559",
+  "source": "raw_simulations",
+  "device": "cuda",
+  "hardware": "NVIDIA GeForce RTX 3060",
+  "torch": "2.5.1+cu124",
+  "settings_sha256": "231f087335b7ce68a2b3a78b77f1bc8ffde6737e97089ca232a4df2b6e63ae3e",
+  "scores_sha256": "27c762c6ef5c5450c3dc3a3514f9ae27e8d485d3366fe460d6af437f324e13a7",
+  "refitted_recordings": 296,
+  "normal_windows": 2556,
+  "fault_windows": 2556,
+  "false_alarm_budget": 127,
+  "tested": 3197,
+  "relative_cutoff": 124517.02570447962,
+  "selected": {
+    "micro_f1": 0.922339593114241,
+    "fault_precision": 0.9611277231952157,
+    "fault_recall": 0.8802816901408451,
+    "fault_f1": 0.918929957116602,
+    "false_positive_rate": 0.03560250391236307,
+    "event_detected": true,
+    "confusion": {
+      "true_positive": 2250,
+      "false_positive": 91,
+      "false_negative": 306,
+      "true_negative": 2465
+    }
+  },
+  "near_selected": [
+    {
+      "cutoff": 123053.50691054418,
+      "true_positive": 2250,
+      "false_positive": 93,
+      "false_negative": 306,
+      "true_negative": 2463
+    },
+    {
+      "cutoff": 124054.9899983369,
+      "true_positive": 2250,
+      "false_positive": 92,
+      "false_negative": 306,
+      "true_negative": 2464
+    },
+    {
+      "cutoff": 124517.02570447962,
+      "true_positive": 2250,
+      "false_positive": 91,
+      "false_negative": 306,
+      "true_negative": 2465
+    },
+    {
+      "cutoff": 126319.48889478727,
+      "true_positive": 2249,
+      "false_positive": 91,
+      "false_negative": 307,
+      "true_negative": 2465
+    }
+  ]
+}

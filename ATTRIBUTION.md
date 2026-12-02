@@ -133,6 +133,26 @@ ensemble cutoff sweep on the saved scores, reproduced the matched PCA and
 ridge weight trials, and updated the report and self-assessment evidence
 for the 3W project.
 
+Codex consolidated the submission documentation, added the benchmark-results notebook,
+and extended the historical replays to verify the same simulation-only cutoff selection
+on both published detectors and the four-model ensemble.
+
+Codex updated the ZIP launcher, added the pinned Windows notebook-runtime bootstrap,
+and connected the explorer's revision and overlap tables to the regenerated evidence.
+The bootstrap uses CPython's Windows distribution for Python 3.6.8 and Anaconda's
+Windows distribution for Python 3.8.11 with its OpenSSL and SQLite libraries. The
+download URLs and hashes are recorded in
+[`setup_windows.py`](src/replays/setup_windows.py).
+
+Claude (Anthropic) independently re-derived the published sampler's
+train/test overlap from the raw recordings, recomputed the Claim 7 cutoff
+selection from the saved scores, revised the claim evidence text, and
+reorganized the repository into the required src, data, models, notebooks,
+videos and docs layout. Claude also wrote the end-to-end reproduction pipeline
+(`src/reproduce.ps1`, `src/scripts/reporting/publish_results.py`,
+`src/validation/summarize_overlap.py` and the Claim 7 split check) and ran it on a
+clean copy of the repository.
+
 Ammar Nadeem confirmed that this was an individual project.
 The human project owner directed the paper pivot, questioned metric and split
 validity, required branch isolation, corrected the intended definition of an

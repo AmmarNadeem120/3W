@@ -7,7 +7,7 @@ name = "3w-oil-well-fault-detection"
 version = "0.2.0"
 description = "Reproducible anomaly detection on the 3W oil-well dataset"
 readme = "README.md"
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.12,<3.13"
 
 [tool.setuptools.packages.find]
-where = ["benchmark/src"]
+where = ["src"]

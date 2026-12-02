@@ -1,0 +1,83 @@
+{
+  "Vargas Isolation Forest": {
+    "changed_decisions": 20,
+    "original": {
+      "windows": 432,
+      "correct": 314,
+      "mean_micro_f1": 0.7268518518518519,
+      "faults_caught": 154,
+      "false_alarms": 56,
+      "fault_precision": 0.7333333333333333,
+      "fault_recall": 0.7129629629629629,
+      "false_positive_rate": 0.25925925925925924,
+      "fault_f1": 0.7230046948356808,
+      "overlapping_subset_correct": 15
+    },
+    "separated": {
+      "windows": 432,
+      "correct": 304,
+      "mean_micro_f1": 0.7037037037037037,
+      "faults_caught": 151,
+      "false_alarms": 63,
+      "fault_precision": 0.705607476635514,
+      "fault_recall": 0.6990740740740741,
+      "false_positive_rate": 0.2916666666666667,
+      "fault_f1": 0.7023255813953488,
+      "overlapping_subset_correct": 13
+    }
+  },
+  "Fernandes LOF": {
+    "changed_decisions": 8,
+    "original": {
+      "windows": 432,
+      "correct": 376,
+      "mean_micro_f1": 0.8703703703703703,
+      "faults_caught": 198,
+      "false_alarms": 38,
+      "fault_precision": 0.8389830508474576,
+      "fault_recall": 0.9166666666666666,
+      "false_positive_rate": 0.17592592592592593,
+      "fault_f1": 0.8761061946902655,
+      "overlapping_subset_correct": 15
+    },
+    "separated": {
+      "windows": 432,
+      "correct": 370,
+      "mean_micro_f1": 0.8564814814814815,
+      "faults_caught": 199,
+      "false_alarms": 45,
+      "fault_precision": 0.8155737704918032,
+      "fault_recall": 0.9212962962962963,
+      "false_positive_rate": 0.20833333333333334,
+      "fault_f1": 0.8652173913043478,
+      "overlapping_subset_correct": 14
+    }
+  },
+  "Cross-sensor ridge": {
+    "changed_decisions": 14,
+    "original": {
+      "windows": 432,
+      "correct": 378,
+      "mean_micro_f1": 0.875,
+      "faults_caught": 180,
+      "false_alarms": 18,
+      "fault_precision": 0.9090909090909091,
+      "fault_recall": 0.8333333333333334,
+      "false_positive_rate": 0.08333333333333333,
+      "fault_f1": 0.8695652173913043,
+      "overlapping_subset_correct": 16
+    },
+    "separated": {
+      "windows": 432,
+      "correct": 376,
+      "mean_micro_f1": 0.8703703703703703,
+      "faults_caught": 186,
+      "false_alarms": 26,
+      "fault_precision": 0.8773584905660378,
+      "fault_recall": 0.8611111111111112,
+      "false_positive_rate": 0.12037037037037036,
+      "fault_f1": 0.8691588785046729,
+      "overlapping_subset_correct": 13
+    }
+  }
+}

@@ -1,0 +1,2593 @@
+model,fit,instance_path,sample,actual,predicted,original_shared_readings
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,0,1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,0,1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,1,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,1,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,2,1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,2,1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,3,1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,3,1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,4,1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,4,1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,5,1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,5,1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,6,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,7,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,8,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,9,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,10,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170801063614.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170801063614.csv,11,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,0,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,0,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,1,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,1,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,2,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,2,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,3,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,3,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,4,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,4,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,5,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,5,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,6,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,6,-1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,7,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,7,-1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,8,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,8,-1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,9,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,9,-1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,10,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,10,-1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20170802123000.csv,11,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20170802123000.csv,11,-1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,0,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,0,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,1,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,1,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,2,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,2,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,3,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,3,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,4,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,4,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,5,1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,5,1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,6,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,6,-1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,7,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,7,-1,1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,8,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,9,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,10,-1,-1,0
+Vargas Isolation Forest,original,1/WELL-00006_20180618060245.csv,11,-1,1,0
+Vargas Isolation Forest,separated,1/WELL-00006_20180618060245.csv,11,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,0,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,0,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,1,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,1,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,2,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,2,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,3,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,3,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,4,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,4,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,5,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,5,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,6,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00002_20131104014101.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00002_20131104014101.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,0,1,1,22
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,0,1,1,22
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,3,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,6,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,9,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,9,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,10,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,10,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20141122214325.csv,11,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20141122214325.csv,11,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,0,1,1,27
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,0,1,1,27
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,1,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,1,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,6,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00003_20170728150240.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00003_20170728150240.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,0,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,0,1,1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,6,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,6,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00009_20170313160804.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00009_20170313160804.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,0,1,1,29
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,0,1,1,29
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,2,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,2,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,3,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,3,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,4,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,5,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,5,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,6,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00010_20171218200131.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00010_20171218200131.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,0,1,1,107
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,0,1,1,107
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,1,1,1,34
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,1,1,1,34
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,6,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,6,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,7,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,7,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,8,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,8,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,9,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,9,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,10,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,10,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140515110134.csv,11,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140515110134.csv,11,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,0,1,1,58
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,0,1,1,58
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,6,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,9,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,9,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,10,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,10,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140606230115.csv,11,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140606230115.csv,11,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,0,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,0,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,6,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,6,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140720120102.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140720120102.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,0,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,0,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,5,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,5,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,6,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140824000118.csv,11,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140824000118.csv,11,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,0,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,0,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,1,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,1,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,6,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,6,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140916060300.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140916060300.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,0,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,0,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,6,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140928100056.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140928100056.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,0,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,0,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,6,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,6,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20140929220121.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20140929220121.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,0,1,1,37
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,0,1,1,37
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,6,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141005170056.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141005170056.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,0,1,1,1
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,0,1,1,1
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,6,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,6,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,7,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,7,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00011_20141006160121.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00011_20141006160121.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,0,1,1,63
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,0,1,-1,63
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,1,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,1,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,2,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,3,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,3,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,4,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,6,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,6,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00012_20170320143144.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00012_20170320143144.csv,11,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,0,1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,0,1,-1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,1,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,1,1,1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,2,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,2,1,1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,3,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,3,1,1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,4,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,4,1,1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,5,1,1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,5,1,1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,6,-1,1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,6,-1,1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,7,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,8,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,9,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,10,-1,-1,0
+Vargas Isolation Forest,original,2/WELL-00013_20170329020229.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,2/WELL-00013_20170329020229.csv,11,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,0,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,0,1,1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,1,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,1,1,1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,2,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,2,1,1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,3,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,3,1,1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,4,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,4,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,5,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,5,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,6,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,7,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,8,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,9,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,10,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20170620160349.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20170620160349.csv,11,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,0,1,1,68
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,0,1,1,68
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,1,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,1,1,1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,2,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,2,1,1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,3,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,3,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,4,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,4,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,5,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,5,1,1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,6,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,6,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,7,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,8,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,9,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,10,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00015_20171013140047.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00015_20171013140047.csv,11,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,0,1,-1,98
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,0,1,-1,98
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,1,1,1,16
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,1,1,-1,16
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,2,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,2,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,3,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,3,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,4,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,4,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,5,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,5,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,6,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,6,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,7,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,7,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,8,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,8,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,9,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,9,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,10,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,10,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00016_20180517222322.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00016_20180517222322.csv,11,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,0,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,0,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,1,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,1,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,2,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,2,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,3,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,3,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,4,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,4,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,5,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,5,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,6,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,7,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,7,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,8,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,8,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,9,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,10,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140317151743.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140317151743.csv,11,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,0,1,1,74
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,0,1,1,74
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,1,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,1,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,2,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,2,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,3,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,3,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,4,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,4,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,5,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,5,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,6,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,7,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,8,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,9,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,10,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318023141.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318023141.csv,11,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,0,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,0,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,1,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,1,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,2,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,2,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,3,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,3,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,4,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,4,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,5,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,5,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,6,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,7,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,8,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,9,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,10,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140318160220.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140318160220.csv,11,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,0,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,0,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,1,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,1,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,2,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,2,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,3,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,3,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,4,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,4,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,5,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,5,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,6,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,7,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,8,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,9,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,10,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319040453.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319040453.csv,11,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,0,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,0,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,1,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,1,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,2,1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,2,1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,3,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,3,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,4,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,4,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,5,1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,5,1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,6,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,6,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,7,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,8,-1,1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,8,-1,1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,9,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,10,-1,-1,0
+Vargas Isolation Forest,original,5/WELL-00017_20140319141450.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,5/WELL-00017_20140319141450.csv,11,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,0,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,0,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,1,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,1,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,2,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,2,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,3,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,3,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,4,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,4,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,5,1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,5,1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,6,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,7,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,7,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,8,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,8,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,9,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,9,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,10,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,10,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140212170333.csv,11,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140212170333.csv,11,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,0,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,0,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,1,1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,1,1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,2,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,2,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,3,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,3,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,4,1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,4,1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,5,1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,5,1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,6,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,7,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,8,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,9,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,10,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140301151700.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140301151700.csv,11,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,0,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,0,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,1,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,1,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,2,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,2,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,3,1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,3,1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,4,1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,4,1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,5,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,5,1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,6,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,6,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,7,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,7,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,8,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,8,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,9,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,10,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00002_20140325170304.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,6/WELL-00002_20140325170304.csv,11,-1,-1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,0,1,1,6
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,0,1,1,6
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,1,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,1,1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,2,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,2,1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,3,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,3,1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,4,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,4,1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,5,1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,5,1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,6,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,6,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,7,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,7,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,8,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,8,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,9,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,9,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,10,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,10,-1,1,0
+Vargas Isolation Forest,original,6/WELL-00004_20171031181509.csv,11,-1,1,0
+Vargas Isolation Forest,separated,6/WELL-00004_20171031181509.csv,11,-1,1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,0,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,0,1,1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,1,1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,1,1,-1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,2,1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,2,1,-1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,3,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,3,1,1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,4,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,4,1,1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,5,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,5,1,1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,6,-1,1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,6,-1,1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,7,-1,1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,7,-1,1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,8,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,9,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,10,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00001_20170226220309.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00001_20170226220309.csv,11,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,0,1,1,104
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,0,1,1,104
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,1,1,1,28
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,1,1,1,28
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,2,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,2,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,3,1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,3,1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,4,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,4,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,5,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,5,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,6,-1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,7,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,8,-1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,9,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,10,-1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180618110721.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180618110721.csv,11,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,0,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,0,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,1,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,1,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,2,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,2,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,3,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,3,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,4,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,4,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,5,1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,5,1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,6,-1,1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,6,-1,1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,7,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,8,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,9,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,10,-1,-1,0
+Vargas Isolation Forest,original,7/WELL-00006_20180620181348.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,7/WELL-00006_20180620181348.csv,11,-1,-1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,0,1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,0,1,-1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,1,1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,1,1,-1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,2,1,1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,2,1,1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,3,1,1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,3,1,1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,4,1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,4,1,-1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,5,1,1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,5,1,1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,6,-1,1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,6,-1,1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,7,-1,-1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,8,-1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,8,-1,-1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,9,-1,1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,9,-1,1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,10,-1,1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,10,-1,1,0
+Vargas Isolation Forest,original,8/WELL-00019_20170301182317.csv,11,-1,1,0
+Vargas Isolation Forest,separated,8/WELL-00019_20170301182317.csv,11,-1,1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,0,1,1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,0,1,1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,1,1,1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,1,1,1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,2,1,1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,2,1,1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,3,1,1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,3,1,1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,4,1,1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,4,1,1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,5,1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,5,1,-1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,6,-1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,6,-1,-1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,7,-1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,7,-1,-1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,8,-1,1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,8,-1,1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,9,-1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,9,-1,-1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,10,-1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,10,-1,-1,0
+Vargas Isolation Forest,original,8/WELL-00021_20170509013517.csv,11,-1,-1,0
+Vargas Isolation Forest,separated,8/WELL-00021_20170509013517.csv,11,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,0,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,0,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,1,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,1,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,2,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,2,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,3,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,3,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,4,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,4,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,5,1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,5,1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,6,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,6,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,7,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,7,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,8,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,8,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,9,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,9,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,10,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,10,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170801063614.csv,11,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170801063614.csv,11,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,0,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,0,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,1,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,1,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,2,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,2,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,3,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,3,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,4,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,4,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,5,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,5,1,1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,6,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,6,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,7,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,7,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,8,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,8,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,9,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,9,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,10,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,10,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20170802123000.csv,11,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20170802123000.csv,11,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,0,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,0,1,1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,1,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,1,1,1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,2,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,2,1,1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,3,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,3,1,1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,4,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,4,1,1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,5,1,1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,5,1,1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,6,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,6,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,7,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,7,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,8,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,8,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,9,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,9,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,10,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,10,-1,-1,0
+Fernandes LOF,original,1/WELL-00006_20180618060245.csv,11,-1,-1,0
+Fernandes LOF,separated,1/WELL-00006_20180618060245.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,0,1,1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,0,1,1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,3,1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,3,1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,4,1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,4,1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,5,1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,5,1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00002_20131104014101.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00002_20131104014101.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,0,1,1,22
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,0,1,1,22
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20141122214325.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20141122214325.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,0,1,1,27
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,0,1,1,27
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,1,1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,1,1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,2,1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,2,1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,3,1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,3,1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,4,1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,4,1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,5,1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,5,1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00003_20170728150240.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00003_20170728150240.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,0,1,1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,0,1,1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,5,1,-1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,5,1,-1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00009_20170313160804.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00009_20170313160804.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,0,1,1,29
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,0,1,1,29
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,5,1,-1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,5,1,-1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00010_20171218200131.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00010_20171218200131.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,0,1,1,107
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,0,1,1,107
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,1,1,1,34
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,1,1,1,34
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,6,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,6,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,7,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,7,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,8,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,8,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,9,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,9,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,10,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,10,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20140515110134.csv,11,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140515110134.csv,11,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,0,1,1,58
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,0,1,1,58
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140606230115.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140606230115.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,0,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,0,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140720120102.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140720120102.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,0,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,0,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140824000118.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140824000118.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,0,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,0,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,6,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,6,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140916060300.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140916060300.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,0,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,0,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140928100056.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140928100056.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,0,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,0,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,6,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,6,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20140929220121.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20140929220121.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,0,1,1,37
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,0,1,1,37
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141005170056.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141005170056.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,0,1,1,1
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,0,1,1,1
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,6,-1,1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,6,-1,1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00011_20141006160121.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00011_20141006160121.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,0,1,1,63
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,0,1,1,63
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,2,1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,3,1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,3,1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,4,1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,4,1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,5,1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,5,1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,6,-1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,6,-1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00012_20170320143144.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00012_20170320143144.csv,11,-1,-1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,0,1,1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,0,1,1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,1,1,1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,1,1,1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,2,1,1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,2,1,1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,3,1,1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,3,1,1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,4,1,1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,4,1,1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,5,1,1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,5,1,1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,6,-1,1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,6,-1,1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,7,-1,-1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,7,-1,-1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,8,-1,-1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,8,-1,-1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,9,-1,-1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,9,-1,-1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,10,-1,-1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,10,-1,-1,0
+Fernandes LOF,original,2/WELL-00013_20170329020229.csv,11,-1,-1,0
+Fernandes LOF,separated,2/WELL-00013_20170329020229.csv,11,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,0,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,0,1,1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,1,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,1,1,1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,2,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,2,1,1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,3,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,3,1,1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,4,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,4,1,1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,5,1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,5,1,-1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,6,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,6,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,7,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,7,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,8,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,8,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,9,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,9,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,10,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,10,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20170620160349.csv,11,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20170620160349.csv,11,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,0,1,1,68
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,0,1,1,68
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,1,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,1,1,1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,2,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,2,1,1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,3,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,3,1,1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,4,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,4,1,1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,5,1,1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,5,1,1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,6,-1,1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,6,-1,1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,7,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,7,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,8,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,8,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,9,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,9,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,10,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,10,-1,-1,0
+Fernandes LOF,original,5/WELL-00015_20171013140047.csv,11,-1,-1,0
+Fernandes LOF,separated,5/WELL-00015_20171013140047.csv,11,-1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,0,1,1,98
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,0,1,-1,98
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,1,1,-1,16
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,1,1,-1,16
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,2,1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,2,1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,3,1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,3,1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,4,1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,4,1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,5,1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,5,1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,6,-1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,6,-1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,7,-1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,7,-1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,8,-1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,8,-1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,9,-1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,9,-1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,10,-1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,10,-1,-1,0
+Fernandes LOF,original,5/WELL-00016_20180517222322.csv,11,-1,-1,0
+Fernandes LOF,separated,5/WELL-00016_20180517222322.csv,11,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,0,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,0,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,1,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,1,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,2,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,2,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,3,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,3,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,4,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,4,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,5,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,5,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,6,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,6,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,7,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,7,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,8,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,8,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,9,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,9,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,10,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,10,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140317151743.csv,11,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140317151743.csv,11,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,0,1,1,74
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,0,1,1,74
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,1,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,1,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,2,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,2,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,3,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,3,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,4,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,4,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,5,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,5,1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,6,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,6,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,7,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,7,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,8,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,8,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,9,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,9,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,10,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,10,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318023141.csv,11,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318023141.csv,11,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,0,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,0,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,1,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,1,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,2,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,2,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,3,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,3,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,4,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,4,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,5,1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,5,1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,6,-1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,6,-1,1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,7,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,7,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,8,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,8,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,9,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,9,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,10,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,10,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140318160220.csv,11,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140318160220.csv,11,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,0,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,0,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,1,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,1,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,2,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,2,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,3,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,3,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,4,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,4,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,5,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,5,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,6,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,6,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,7,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,7,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,8,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,8,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,9,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,9,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,10,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,10,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319040453.csv,11,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319040453.csv,11,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,0,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,0,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,1,1,1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,1,1,1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,2,1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,2,1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,3,1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,3,1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,4,1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,4,1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,5,1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,5,1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,6,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,6,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,7,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,7,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,8,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,8,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,9,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,9,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,10,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,10,-1,-1,0
+Fernandes LOF,original,5/WELL-00017_20140319141450.csv,11,-1,-1,0
+Fernandes LOF,separated,5/WELL-00017_20140319141450.csv,11,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,0,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,0,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,1,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,1,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,2,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,2,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,3,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,3,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,4,1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,4,1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,5,1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,5,1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,6,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,6,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,7,-1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,7,-1,1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,8,-1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,8,-1,1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,9,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,9,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,10,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,10,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140212170333.csv,11,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140212170333.csv,11,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,0,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,0,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,1,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,1,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,2,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,2,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,3,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,3,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,4,1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,4,1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,5,1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,5,1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,6,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,6,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,7,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,7,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,8,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,8,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,9,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,9,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,10,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,10,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140301151700.csv,11,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140301151700.csv,11,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,0,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,0,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,1,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,1,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,2,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,2,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,3,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,3,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,4,1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,4,1,1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,5,1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,5,1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,6,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,6,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,7,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,7,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,8,-1,1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,8,-1,1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,9,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,9,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,10,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,10,-1,-1,0
+Fernandes LOF,original,6/WELL-00002_20140325170304.csv,11,-1,-1,0
+Fernandes LOF,separated,6/WELL-00002_20140325170304.csv,11,-1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,0,1,1,6
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,0,1,1,6
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,1,1,1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,1,1,1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,2,1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,2,1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,3,1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,3,1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,4,1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,4,1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,5,1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,5,1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,6,-1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,6,-1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,7,-1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,7,-1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,8,-1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,8,-1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,9,-1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,9,-1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,10,-1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,10,-1,-1,0
+Fernandes LOF,original,6/WELL-00004_20171031181509.csv,11,-1,-1,0
+Fernandes LOF,separated,6/WELL-00004_20171031181509.csv,11,-1,-1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,0,1,1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,0,1,1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,1,1,1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,1,1,1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,2,1,1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,2,1,1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,3,1,1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,3,1,1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,4,1,1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,4,1,1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,5,1,1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,5,1,1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,6,-1,1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,6,-1,1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,7,-1,-1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,7,-1,-1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,8,-1,-1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,8,-1,-1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,9,-1,-1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,9,-1,-1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,10,-1,-1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,10,-1,-1,0
+Fernandes LOF,original,7/WELL-00001_20170226220309.csv,11,-1,-1,0
+Fernandes LOF,separated,7/WELL-00001_20170226220309.csv,11,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,0,1,1,104
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,0,1,1,104
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,1,1,1,28
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,1,1,1,28
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,2,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,2,1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,3,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,3,1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,4,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,4,1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,5,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,5,1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,6,-1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,6,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,7,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,7,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,8,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,8,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,9,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,9,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,10,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,10,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180618110721.csv,11,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180618110721.csv,11,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,0,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,0,1,1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,1,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,1,1,1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,2,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,2,1,1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,3,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,3,1,1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,4,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,4,1,1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,5,1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,5,1,1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,6,-1,1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,6,-1,1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,7,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,7,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,8,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,8,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,9,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,9,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,10,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,10,-1,-1,0
+Fernandes LOF,original,7/WELL-00006_20180620181348.csv,11,-1,-1,0
+Fernandes LOF,separated,7/WELL-00006_20180620181348.csv,11,-1,-1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,0,1,1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,0,1,1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,1,1,1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,1,1,1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,2,1,1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,2,1,1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,3,1,1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,3,1,1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,4,1,1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,4,1,1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,5,1,-1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,5,1,-1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,6,-1,-1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,6,-1,-1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,7,-1,-1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,7,-1,-1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,8,-1,-1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,8,-1,-1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,9,-1,-1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,9,-1,-1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,10,-1,-1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,10,-1,-1,0
+Fernandes LOF,original,8/WELL-00019_20170301182317.csv,11,-1,-1,0
+Fernandes LOF,separated,8/WELL-00019_20170301182317.csv,11,-1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,0,1,1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,0,1,1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,1,1,1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,1,1,1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,2,1,1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,2,1,1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,3,1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,3,1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,4,1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,4,1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,5,1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,5,1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,6,-1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,6,-1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,7,-1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,7,-1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,8,-1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,8,-1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,9,-1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,9,-1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,10,-1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,10,-1,-1,0
+Fernandes LOF,original,8/WELL-00021_20170509013517.csv,11,-1,-1,0
+Fernandes LOF,separated,8/WELL-00021_20170509013517.csv,11,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,0,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,0,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,1,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,1,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,2,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,2,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,3,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,3,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,4,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,4,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,5,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,5,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,6,-1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,6,-1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,7,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,7,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,8,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,8,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,9,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,9,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,10,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,10,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170801063614.csv,11,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170801063614.csv,11,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,0,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,0,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,1,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,1,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,2,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,2,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,3,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,3,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,4,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,4,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,5,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,5,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,6,-1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,6,-1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,7,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,7,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,8,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,8,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,9,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,9,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,10,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,10,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20170802123000.csv,11,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20170802123000.csv,11,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,0,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,0,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,1,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,1,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,2,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,2,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,3,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,3,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,4,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,4,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,5,1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,5,1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,6,-1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,6,-1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,7,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,7,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,8,-1,1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,8,-1,1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,9,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,9,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,10,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,10,-1,-1,0
+Cross-sensor ridge,original,1/WELL-00006_20180618060245.csv,11,-1,-1,0
+Cross-sensor ridge,separated,1/WELL-00006_20180618060245.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,0,1,1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,0,1,1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,3,1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,3,1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,4,1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,4,1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,5,1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,5,1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00002_20131104014101.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00002_20131104014101.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,0,1,1,22
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,0,1,1,22
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20141122214325.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20141122214325.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,0,1,1,27
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,0,1,1,27
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00003_20170728150240.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00003_20170728150240.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,0,1,1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,0,1,1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,6,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,6,-1,1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00009_20170313160804.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00009_20170313160804.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,0,1,1,29
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,0,1,1,29
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00010_20171218200131.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00010_20171218200131.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,0,1,1,107
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,0,1,-1,107
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,1,1,1,34
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,1,1,-1,34
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,2,1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,3,1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,4,1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,5,1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,6,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,7,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,8,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,9,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,10,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140515110134.csv,11,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140515110134.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,0,1,1,58
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,0,1,1,58
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140606230115.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140606230115.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,0,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,0,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140720120102.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140720120102.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,0,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,0,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140824000118.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140824000118.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,0,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,0,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,6,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,6,-1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140916060300.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140916060300.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,0,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,0,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140928100056.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140928100056.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,0,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,0,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,6,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,6,-1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20140929220121.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20140929220121.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,0,1,1,37
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,0,1,1,37
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141005170056.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141005170056.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,0,1,1,1
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,0,1,1,1
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,6,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,6,-1,1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00011_20141006160121.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00011_20141006160121.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,0,1,1,63
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,0,1,1,63
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,5,1,-1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,6,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,6,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00012_20170320143144.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00012_20170320143144.csv,11,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,0,1,1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,0,1,1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,1,1,1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,1,1,1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,2,1,1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,2,1,1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,3,1,1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,3,1,1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,4,1,1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,4,1,1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,5,1,1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,5,1,1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,6,-1,1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,6,-1,1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,7,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,7,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,8,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,8,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,9,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,9,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,10,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,10,-1,-1,0
+Cross-sensor ridge,original,2/WELL-00013_20170329020229.csv,11,-1,-1,0
+Cross-sensor ridge,separated,2/WELL-00013_20170329020229.csv,11,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,0,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,0,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,1,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,1,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,2,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,2,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,3,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,3,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,4,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,4,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,5,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,5,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,6,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,6,-1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,7,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,7,-1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,8,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,8,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,9,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,9,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,10,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,10,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20170620160349.csv,11,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20170620160349.csv,11,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,0,1,1,68
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,0,1,1,68
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,1,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,1,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,2,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,2,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,3,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,3,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,4,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,4,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,5,1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,5,1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,6,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,6,-1,1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,7,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,7,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,8,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,8,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,9,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,9,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,10,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,10,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00015_20171013140047.csv,11,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00015_20171013140047.csv,11,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,0,1,1,98
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,0,1,1,98
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,1,1,1,16
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,1,1,-1,16
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,2,1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,2,1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,3,1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,3,1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,4,1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,4,1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,5,1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,5,1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,6,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,6,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,7,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,7,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,8,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,8,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,9,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,9,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,10,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,10,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00016_20180517222322.csv,11,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00016_20180517222322.csv,11,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,0,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,0,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,1,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,1,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,2,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,2,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,3,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,3,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,4,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,4,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,5,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,5,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,6,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,6,-1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,7,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,7,-1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,8,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,8,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,9,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,9,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,10,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,10,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140317151743.csv,11,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140317151743.csv,11,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,0,1,1,74
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,0,1,1,74
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,1,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,1,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,2,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,2,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,3,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,3,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,4,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,4,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,5,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,5,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,6,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,6,-1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,7,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,7,-1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,8,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,8,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,9,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,9,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,10,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,10,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318023141.csv,11,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318023141.csv,11,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,0,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,0,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,1,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,1,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,2,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,2,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,3,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,3,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,4,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,4,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,5,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,5,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,6,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,6,-1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,7,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,7,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,8,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,8,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,9,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,9,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,10,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,10,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140318160220.csv,11,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140318160220.csv,11,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,0,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,0,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,1,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,1,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,2,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,2,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,3,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,3,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,4,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,4,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,5,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,5,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,6,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,6,-1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,7,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,7,-1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,8,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,8,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,9,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,9,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,10,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,10,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319040453.csv,11,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319040453.csv,11,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,0,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,0,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,1,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,1,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,2,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,2,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,3,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,3,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,4,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,4,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,5,1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,5,1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,6,-1,1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,6,-1,1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,7,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,7,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,8,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,8,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,9,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,9,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,10,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,10,-1,-1,0
+Cross-sensor ridge,original,5/WELL-00017_20140319141450.csv,11,-1,-1,0
+Cross-sensor ridge,separated,5/WELL-00017_20140319141450.csv,11,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,0,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,0,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,1,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,1,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,2,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,2,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,3,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,3,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,4,1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,4,1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,5,1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,5,1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,6,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,6,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,7,-1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,7,-1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,8,-1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,8,-1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,9,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,9,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,10,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,10,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140212170333.csv,11,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140212170333.csv,11,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,0,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,0,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,1,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,1,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,2,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,2,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,3,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,3,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,4,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,4,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,5,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,5,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,6,-1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,6,-1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,7,-1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,7,-1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,8,-1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,8,-1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,9,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,9,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,10,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,10,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140301151700.csv,11,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140301151700.csv,11,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,0,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,0,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,1,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,1,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,2,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,2,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,3,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,3,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,4,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,4,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,5,1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,5,1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,6,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,6,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,7,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,7,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,8,-1,1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,8,-1,1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,9,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,9,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,10,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,10,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00002_20140325170304.csv,11,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00002_20140325170304.csv,11,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,0,1,1,6
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,0,1,1,6
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,1,1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,1,1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,2,1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,2,1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,3,1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,3,1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,4,1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,4,1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,5,1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,5,1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,6,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,6,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,7,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,7,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,8,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,8,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,9,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,9,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,10,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,10,-1,-1,0
+Cross-sensor ridge,original,6/WELL-00004_20171031181509.csv,11,-1,-1,0
+Cross-sensor ridge,separated,6/WELL-00004_20171031181509.csv,11,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,0,1,1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,0,1,1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,1,1,1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,1,1,1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,2,1,1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,2,1,1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,3,1,1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,3,1,1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,4,1,1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,4,1,1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,5,1,1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,5,1,1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,6,-1,1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,6,-1,1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,7,-1,1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,7,-1,1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,8,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,8,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,9,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,9,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,10,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,10,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00001_20170226220309.csv,11,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00001_20170226220309.csv,11,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,0,1,1,104
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,0,1,1,104
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,1,1,1,28
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,1,1,1,28
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,2,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,2,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,3,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,3,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,4,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,4,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,5,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,5,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,6,-1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,6,-1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,7,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,7,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,8,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,8,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,9,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,9,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,10,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,10,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180618110721.csv,11,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180618110721.csv,11,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,0,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,0,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,1,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,1,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,2,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,2,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,3,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,3,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,4,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,4,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,5,1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,5,1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,6,-1,1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,6,-1,1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,7,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,7,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,8,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,8,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,9,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,9,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,10,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,10,-1,-1,0
+Cross-sensor ridge,original,7/WELL-00006_20180620181348.csv,11,-1,-1,0
+Cross-sensor ridge,separated,7/WELL-00006_20180620181348.csv,11,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,0,1,1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,0,1,1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,1,1,1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,1,1,1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,2,1,1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,2,1,1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,3,1,1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,3,1,1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,4,1,1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,4,1,1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,5,1,-1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,5,1,-1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,6,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,6,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,7,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,7,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,8,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,8,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,9,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,9,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,10,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,10,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00019_20170301182317.csv,11,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00019_20170301182317.csv,11,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,0,1,1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,0,1,1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,1,1,1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,1,1,1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,2,1,1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,2,1,1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,3,1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,3,1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,4,1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,4,1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,5,1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,5,1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,6,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,6,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,7,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,7,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,8,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,8,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,9,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,9,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,10,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,10,-1,-1,0
+Cross-sensor ridge,original,8/WELL-00021_20170509013517.csv,11,-1,-1,0
+Cross-sensor ridge,separated,8/WELL-00021_20170509013517.csv,11,-1,-1,0

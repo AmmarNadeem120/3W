@@ -1,0 +1,17 @@
+{
+  "validation": {
+    "recordings": 426,
+    "healthy_fitting_windows": 3834,
+    "evaluation_windows": 5112,
+    "moved_recordings": 296,
+    "all_fitting_timestamps_precede_scored_timestamps": true
+  },
+  "test": {
+    "recordings": 36,
+    "healthy_fitting_windows": 324,
+    "evaluation_windows": 432,
+    "moved_recordings": 13,
+    "all_fitting_timestamps_precede_scored_timestamps": true
+  },
+  "shared_raw_recording_files": 0
+}

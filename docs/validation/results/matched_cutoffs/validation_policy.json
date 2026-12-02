@@ -1,0 +1,166 @@
+{
+  "recordings": 426,
+  "windows": 5112,
+  "eligible_data_sha256": "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376ad559",
+  "selection": "Maximize correct decisions under a 5% false-alarm cap, then fewer false alarms, then higher fault F1.",
+  "validation_score_sha256": {
+    "vargas": "ff864ddc3374e1581002a1c203e1b88899e9c2858634f769aff2dd2f6a8517a4",
+    "fernandes": "95bca4b36d877a0f98ad86cd7e2731ccea585fe7c96c01e7b8f2da7d1def9b07",
+    "ensemble": "27c762c6ef5c5450c3dc3a3514f9ae27e8d485d3366fe460d6af437f324e13a7"
+  },
+  "models": {
+    "vargas": {
+      "normal_windows": 2556,
+      "fault_windows": 2556,
+      "false_alarm_budget": 127,
+      "tested": 918,
+      "relative_cutoff": 1.028204120514325,
+      "selected": {
+        "micro_f1": 0.5614241001564946,
+        "fault_precision": 0.7813620071684588,
+        "fault_recall": 0.1705790297339593,
+        "fault_f1": 0.28002569043031467,
+        "false_positive_rate": 0.04773082942097027,
+        "event_detected": true,
+        "confusion": {
+          "true_positive": 436,
+          "false_positive": 122,
+          "false_negative": 2120,
+          "true_negative": 2434
+        }
+      },
+      "near_selected": [
+        {
+          "cutoff": 1.026746419637046,
+          "true_positive": 443,
+          "false_positive": 131,
+          "false_negative": 2113,
+          "true_negative": 2425
+        },
+        {
+          "cutoff": 1.027258372659879,
+          "true_positive": 436,
+          "false_positive": 124,
+          "false_negative": 2120,
+          "true_negative": 2432
+        },
+        {
+          "cutoff": 1.028204120514325,
+          "true_positive": 436,
+          "false_positive": 122,
+          "false_negative": 2120,
+          "true_negative": 2434
+        },
+        {
+          "cutoff": 1.029094128413228,
+          "true_positive": 416,
+          "false_positive": 122,
+          "false_negative": 2140,
+          "true_negative": 2434
+        }
+      ]
+    },
+    "fernandes": {
+      "normal_windows": 2556,
+      "fault_windows": 2556,
+      "false_alarm_budget": 127,
+      "tested": 3135,
+      "relative_cutoff": 1410.2107312188652,
+      "selected": {
+        "micro_f1": 0.8826291079812206,
+        "fault_precision": 0.9453551912568307,
+        "fault_recall": 0.812206572769953,
+        "fault_f1": 0.8737373737373738,
+        "false_positive_rate": 0.046948356807511735,
+        "event_detected": true,
+        "confusion": {
+          "true_positive": 2076,
+          "false_positive": 120,
+          "false_negative": 480,
+          "true_negative": 2436
+        }
+      },
+      "near_selected": [
+        {
+          "cutoff": 1374.6217611244922,
+          "true_positive": 2076,
+          "false_positive": 122,
+          "false_negative": 480,
+          "true_negative": 2434
+        },
+        {
+          "cutoff": 1401.4056258843837,
+          "true_positive": 2076,
+          "false_positive": 121,
+          "false_negative": 480,
+          "true_negative": 2435
+        },
+        {
+          "cutoff": 1410.2107312188652,
+          "true_positive": 2076,
+          "false_positive": 120,
+          "false_negative": 480,
+          "true_negative": 2436
+        },
+        {
+          "cutoff": 1430.0158290473646,
+          "true_positive": 2075,
+          "false_positive": 120,
+          "false_negative": 481,
+          "true_negative": 2436
+        }
+      ]
+    },
+    "ensemble": {
+      "normal_windows": 2556,
+      "fault_windows": 2556,
+      "false_alarm_budget": 127,
+      "tested": 3197,
+      "relative_cutoff": 124517.02570447962,
+      "selected": {
+        "micro_f1": 0.922339593114241,
+        "fault_precision": 0.9611277231952157,
+        "fault_recall": 0.8802816901408451,
+        "fault_f1": 0.918929957116602,
+        "false_positive_rate": 0.03560250391236307,
+        "event_detected": true,
+        "confusion": {
+          "true_positive": 2250,
+          "false_positive": 91,
+          "false_negative": 306,
+          "true_negative": 2465
+        }
+      },
+      "near_selected": [
+        {
+          "cutoff": 123053.50691054418,
+          "true_positive": 2250,
+          "false_positive": 93,
+          "false_negative": 306,
+          "true_negative": 2463
+        },
+        {
+          "cutoff": 124054.9899983369,
+          "true_positive": 2250,
+          "false_positive": 92,
+          "false_negative": 306,
+          "true_negative": 2464
+        },
+        {
+          "cutoff": 124517.02570447962,
+          "true_positive": 2250,
+          "false_positive": 91,
+          "false_negative": 306,
+          "true_negative": 2465
+        },
+        {
+          "cutoff": 126319.48889478727,
+          "true_positive": 2249,
+          "false_positive": 91,
+          "false_negative": 307,
+          "true_negative": 2465
+        }
+      ]
+    }
+  }
+}

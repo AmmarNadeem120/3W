@@ -1,0 +1,268 @@
+"""Export project detector results to the offline benchmark explorer.
+
+AI assistance: OpenAI Codex drafted this exporter.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+from hashlib import sha256
+import json
+from pathlib import Path
+from statistics import mean, stdev
+
+import numpy as np
+import pandas as pd
+from threadpoolctl import threadpool_limits
+
+from process_sentinel.three_w.benchmark2_comparison import (
+    DAE_MODEL, FULL_ENSEMBLE, LSTM, PCA_MODEL, TRANSFORMER, scaled_windows,
+)
+from process_sentinel.three_w.detection_evaluation import benchmark_control_cases
+from process_sentinel.three_w.metrics import fault_classification_metrics
+from process_sentinel.three_w.sensor_change import FULL_WINDOW_SCREEN, SCREEN, ChangeRule
+from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm
+from src.scripts.studies.flagship_ablation import VARIANTS, Variant, decisions
+
+
+PROJECT_NAMES = {
+    "flagship": FULL_WINDOW_SCREEN, "pca": PCA_MODEL, "autoencoder": DAE_MODEL,
+    "lstm": LSTM, "transformer": TRANSFORMER, "ensemble": FULL_ENSEMBLE,
+}
+PUBLISHED_NAMES = {"vargas": "Vargas Isolation Forest", "fernandes": "Fernandes Local Outlier Factor"}
+
+
+def verify_confusion(reference, decisions, expected):
+    counts = dict.fromkeys(("true_positive", "false_positive", "false_negative", "true_negative"), 0)
+    names = {
+        (-1, -1): "true_positive", (1, -1): "false_positive",
+        (-1, 1): "false_negative", (1, 1): "true_negative",
+    }
+    for key, predicted in decisions.items():
+        counts[names[reference[key]["label"], predicted]] += 1
+    if counts != {field: int(expected[field]) for field in counts}:
+        raise ValueError(f"Exported {counts} disagrees with the reported confusion counts")
+
+
+def encode(reference, decisions):
+    return "".join({1: "0", -1: "1"}[decisions[key]] for key in reference)
+
+
+def aligned_trace(path, column, name, reference):
+    rows = pd.read_csv(path)
+    trace = rows.loc[rows[column].eq(name)].set_index(["instance_path", "sample"])
+    if not trace.index.is_unique or set(trace.index) != reference.keys():
+        raise ValueError(f"Incomplete or duplicated window IDs for {name}")
+    trace = trace.reindex(list(reference))
+    if trace["actual"].tolist() != [row["label"] for row in reference.values()] or not trace["predicted"].isin([-1, 1]).all():
+        raise ValueError(f"Invalid window labels or decisions for {name}")
+    return trace
+
+
+def ensemble_tuning_evidence(reference, original, results):
+    calibration_bytes = (results / "validation_policy.json").read_bytes()
+    calibration = json.loads(calibration_bytes)
+    real = json.loads((results / "test_summary.json").read_bytes())
+    if (
+        calibration["source"] != "raw_simulations"
+        or real["validation_policy_sha256"] != sha256(calibration_bytes).hexdigest()
+        or real["validation_multiplier"] != calibration["relative_cutoff"]
+    ):
+        raise ValueError("Expected the frozen cutoff selected on raw simulated recordings")
+    trace = pd.read_csv(
+        results / "test_predictions.csv",
+        converters={"original_score": float, "separated_score": float},
+    ).set_index(["instance_path", "sample"]).sort_index()
+    if (
+        trace.index.tolist() != list(reference)
+        or trace["actual"].tolist() != [row["label"] for row in reference.values()]
+        or trace[["start", "end"]].to_numpy().tolist()
+        != [[row["start"], row["end"]] for row in reference.values()]
+    ):
+        raise ValueError("Ensemble test windows differ from the benchmark")
+
+    results_by_protocol = real["results"]
+    for protocol in ("original", "separated"):
+        scores = trace[f"{protocol}_score"]
+        for rule, cutoff in (("default", 1.0), ("validation_selected", calibration["relative_cutoff"])):
+            predicted = trace[f"{protocol}_{rule}"]
+            if not np.isfinite(scores).all() or not np.array_equal(predicted, np.where(scores > cutoff, -1, 1)):
+                raise ValueError(f"Saved {protocol} ensemble decisions disagree with the {rule} cutoff")
+            metrics = results_by_protocol[protocol][rule]
+            verify_confusion(reference, predicted, metrics["confusion"])
+            if not np.isclose(metrics["micro_f1"], np.mean(predicted == trace["actual"])):
+                raise ValueError(f"Incorrect {protocol} ensemble score in {rule} results")
+    if encode(reference, trace["original_default"]) != original:
+        raise ValueError("Default ensemble decisions differ from the published-protocol run")
+
+    return {
+        "cutoff": calibration["relative_cutoff"],
+        "tested": calibration["tested"],
+        "validationWindows": calibration["normal_windows"] + calibration["fault_windows"],
+        "normalWindows": calibration["normal_windows"],
+        "recordings": calibration["eligible_instances"],
+        "budget": calibration["false_alarm_budget"],
+        "nearSelected": calibration["near_selected"],
+        "testResults": results_by_protocol,
+    }
+
+
+def benchmark_ablations(data_root, flagship_file, config, reference, flagship_predictions):
+    """Compare all component settings at the deployed screen threshold."""
+    earlier = json.loads(Path("models/3w_short_window_reference.json").read_text(encoding="utf-8"))["parent"]
+    recent_settings = {key: earlier[key] for key in ("suffix_seconds", "suffix_weight")}
+    parent = DynamicsAlarm(**(recent_settings | config["parent"]), pca_weight=config["relationship"]["weight"])
+    screen = ChangeRule(**config["screen"])
+    predictions = {variant.name: {} for variant in VARIANTS}
+    with threadpool_limits(limits=1):
+        for _, samples, windows in benchmark_control_cases(data_root, flagship_file):
+            train, test, _ = scaled_windows(samples)
+            keys = list(windows[["instance_path", "sample"]].itertuples(index=False, name=None))
+            for name, alarms in decisions(train, test, parent, screen).items():
+                predictions[name].update(zip(keys, np.where(alarms, -1, 1), strict=True))
+
+    flagship = Variant(
+        recent=bool(config["parent"].get("suffix_seconds")),
+        forecast=bool(parent.forecast_weight),
+        relationship=config["relationship"]["view"] if parent.pca_weight else "none",
+        screened=True,
+    )
+    if encode(reference, predictions[flagship.name]) != flagship_predictions:
+        raise ValueError("The ablation preset must reproduce all exported flagship decisions")
+
+    actual = np.array([row["label"] for row in reference.values()])
+    rows = []
+    for variant in VARIANTS:
+        predicted = predictions[variant.name]
+        if predicted.keys() != reference.keys():
+            raise ValueError(f"Incomplete ablation cohort for {variant.name}")
+        counts = fault_classification_metrics(actual, np.array([predicted[key] for key in reference]))["confusion"]
+        rows.append({
+            **asdict(variant),
+            "caught": counts["true_positive"], "falseAlarms": counts["false_positive"],
+            "correct": counts["true_positive"] + counts["true_negative"],
+        })
+    return {
+        "flagship": asdict(flagship), "variants": rows,
+        "weights": {"forecast": parent.forecast_weight, "relationship": parent.pca_weight, "recent": parent.suffix_weight},
+    }
+
+
+def research_evidence(reference, main, runs):
+    def report(filename):
+        return json.loads((runs / filename).read_text(encoding="utf-8"))
+
+    gpu = report("3w-cuda-training.json")
+    if list(reference) != [(path, sample) for path in gpu["recordings"] for sample in range(12)]:
+        raise ValueError("CUDA and benchmark test windows are ordered differently")
+    for model in gpu["models"].values():
+        decisions = model["decisions"]
+        if len(decisions) != len(reference) or set(decisions) - {"0", "1"}:
+            raise ValueError("Incomplete CUDA predictions")
+        faults, false_alarms = model["faults_caught"], model["false_alarms"]
+        verify_confusion(reference, dict(zip(reference, (-1 if x == "1" else 1 for x in decisions))), {
+            "true_positive": faults, "false_negative": 216 - faults,
+            "false_positive": false_alarms, "true_negative": 216 - false_alarms,
+        })
+    timing = report("3w-prediction-latency.json")["median_ms_per_prediction"]
+    weights = report("3w-weight-audit/weight_audit.json")
+    revisions = []
+    for path, model, description in (
+        ("3w-sensor-dynamics/summary.json", "Sensor-dynamics detector",
+         "Start with full-window levels, PCA, and a 30% forecast weight"),
+        ("3w-sensor-dynamics-multiscale/summary.json", "Sensor-dynamics detector",
+         "Catch more faults by adding a last-30 score and lowering forecast weight to 15%"),
+        ("3w-sensor-change/summary.json", SCREEN, "Check weak alarms for an unusual sensor shift"),
+    ):
+        result = report(path)["models"][model]
+        counts = result["pooled_fault_metrics"]["confusion"]
+        if sum(counts.values()) != len(reference):
+            raise ValueError(f"Revision {path} must use all benchmark windows")
+        revisions.append({
+            "description": description, "correct": counts["true_positive"] + counts["true_negative"],
+            "microF1": result["paper_mean"]["paper_f1"],
+            "faultsCaught": counts["true_positive"], "falseAlarms": counts["false_positive"],
+        })
+    return {
+        "gpu": {"models": gpu["models"]},
+        "timing": {name: timing[name] for name in (*PROJECT_NAMES.values(), *PUBLISHED_NAMES.values())},
+        "screenChanges": main["changed_decisions"],
+        "revisions": revisions,
+        "samplerAudit": report("3w-sampler-overlap/summary.json"),
+        "weightTrials": {"relationship": weights["relationship_audit"], "forecast": weights["forecast_audit"]},
+    }
+
+
+def export(data_root: Path, runs: Path) -> dict:
+    reference = {}
+    flagship_file = runs / "3w-main-model-cuda/predictions_by_window.csv"
+    for _, _, windows in benchmark_control_cases(data_root, flagship_file):
+        for row in windows.to_dict("records"):
+            path = row["instance_path"]
+            reference[path, int(row["sample"])] = {
+                "label": int(row["actual"]),
+                "path": path, "sample": int(row["sample"]), "well": row["well"],
+                "event": int(path.split("/", 1)[0]), "offset": int(row["seconds_after_fault_onset"]),
+                "control": int(row["predicted"]),
+                "start": int(row["start"]), "end": int(row["end"]),
+            }
+    reference = dict(sorted(reference.items()))
+    if len(reference) != 432:
+        raise ValueError("Expected 432 matched Benchmark 2 windows")
+
+    main = json.loads(flagship_file.with_name("summary.json").read_text(encoding="utf-8"))
+    evidence = research_evidence(reference, main, runs)
+    gpu = evidence["gpu"]["models"]
+    evidence["ablation"] = benchmark_ablations(
+        data_root, flagship_file, main["frozen_config"], reference, gpu["flagship"]["decisions"],
+    )
+    models = [
+        {"id": key, "name": name, "study": "Project models", "predictions": gpu[key].pop("decisions")}
+        for key, name in PROJECT_NAMES.items()
+    ]
+    ensemble = next(model for model in models if model["id"] == "ensemble")
+    evidence["ensembleTuning"] = ensemble_tuning_evidence(reference, ensemble["predictions"], runs / "3w-claim-7")
+    legacy = aligned_trace(runs / "3w-benchmark2-legacy/predictions_by_window.csv", "classifier", "Isolation Forest", reference)
+    if legacy.predicted.tolist() != [row["control"] for row in reference.values()]:
+        raise ValueError("Vargas decisions differ from the published replay")
+    fernandes = aligned_trace(runs / "3w-fernandes/predictions.csv", "model", PUBLISHED_NAMES["fernandes"], reference)
+    expected = json.loads(Path("models/3w_fernandes_reference.json").read_text(encoding="utf-8"))
+    scores = fernandes.actual.eq(fernandes.predicted).groupby(level="instance_path").mean()
+    if not all(np.isclose(statistic(scores), expected[field], atol=1e-12, rtol=0) for statistic, field in (
+        (mean, "mean_micro_f1"), (stdev, "micro_f1_sample_sd"),
+    )):
+        raise ValueError("Fernandes replay differs from the published recording scores")
+    models.extend(
+        {"id": key, "name": PUBLISHED_NAMES[key], "study": "Published models", "predictions": encode(reference, trace.predicted)}
+        for key, trace in (("vargas", legacy), ("fernandes", fernandes))
+    )
+    return {
+        "windows": [
+            {k: v for k, v in row.items() if k not in {"label", "control", "start", "end"}}
+            | {"actual": int(row["label"] == -1)}
+            for row in reference.values()
+        ],
+        "models": models,
+        "research": evidence,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("data_root", type=Path)
+    parser.add_argument("--runs", type=Path, default=Path("runs"))
+    parser.add_argument("--output", type=Path, default=Path("docs/explorer/benchmark_data.js"))
+    args = parser.parse_args()
+    data = export(args.data_root, args.runs)
+    payload = json.dumps(data, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        "// Generated by src/scripts/reporting/build_demo.py from the verified benchmark traces.\n"
+        f"const benchmarkData = {payload};\n", encoding="utf-8",
+    )
+    print(f"Exported {len(data['models'])} model runs and {len(data['windows'])} labeled windows")
+
+
+if __name__ == "__main__":
+    main()

@@ -29,8 +29,6 @@ Thumbs.db
 /data/raw/
 /data/interim/
 /data/processed/
-/artifacts/
-/models/
 /runs/
 
 output/

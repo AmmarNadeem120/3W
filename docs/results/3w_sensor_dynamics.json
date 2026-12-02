@@ -1,0 +1,416 @@
+{
+  "fixed_fusion": {
+    "calibration_sha256": "ece87265613b775a44bf420b0f0f206d9916307b5d89f9f4b96fd63a1daa43e2",
+    "real_data_sha256": "d004951f822e71d7360e3b3c13bd316e12ec91583effcfb9bc93d539788cb235",
+    "selected_on_simulation": {
+      "neighbors": 9,
+      "metric": "euclidean",
+      "pca_weight": 0.05,
+      "forecast_weight": 0.3,
+      "log_threshold": 1.1786549963416462,
+      "suffix_seconds": 0,
+      "suffix_weight": 0.0,
+      "mean_micro_f1": 0.9215571205007894,
+      "false_positive_rate": 0.07785602503912363
+    },
+    "models": {
+      "Level prototypes and PCA": {
+        "paper_mean": {
+          "paper_precision": 0.8587962962962963,
+          "paper_recall": 0.8587962962962963,
+          "paper_f1": 0.8587962962962963
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.16763935738549227,
+          "paper_recall": 0.16763935738549227,
+          "paper_f1": 0.16763935738549227
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.8604651162790697,
+          "fault_recall": 0.8564814814814815,
+          "fault_f1": 0.8584686774941995,
+          "false_positive_rate": 0.1388888888888889,
+          "confusion": {
+            "true_positive": 185,
+            "false_positive": 30,
+            "false_negative": 31,
+            "true_negative": 186
+          }
+        },
+        "instances": 36,
+        "events_detected": 36,
+        "detected_without_false_alarm": 25,
+        "macro_event_recall": 0.8541666666666666,
+        "events_detected_at_first_sampled_fault_window": 18,
+        "events_with_false_alarm": 11,
+        "median_first_detected_window_delay_seconds": 43.0
+      },
+      "Level prototypes and forecast": {
+        "paper_mean": {
+          "paper_precision": 0.863425925925926,
+          "paper_recall": 0.863425925925926,
+          "paper_f1": 0.863425925925926
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.12933403561692272,
+          "paper_recall": 0.12933403561692272,
+          "paper_f1": 0.12933403561692272
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.9067357512953368,
+          "fault_recall": 0.8101851851851852,
+          "fault_f1": 0.8557457212713937,
+          "false_positive_rate": 0.08333333333333333,
+          "confusion": {
+            "true_positive": 175,
+            "false_positive": 18,
+            "false_negative": 41,
+            "true_negative": 198
+          }
+        },
+        "instances": 36,
+        "events_detected": 35,
+        "detected_without_false_alarm": 29,
+        "macro_event_recall": 0.7945601851851851,
+        "events_detected_at_first_sampled_fault_window": 15,
+        "events_with_false_alarm": 6,
+        "median_first_detected_window_delay_seconds": 122.0
+      },
+      "Level prototypes only": {
+        "paper_mean": {
+          "paper_precision": 0.8587962962962963,
+          "paper_recall": 0.8587962962962963,
+          "paper_f1": 0.8587962962962963
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.16763935738549227,
+          "paper_recall": 0.16763935738549227,
+          "paper_f1": 0.16763935738549227
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.8604651162790697,
+          "fault_recall": 0.8564814814814815,
+          "fault_f1": 0.8584686774941995,
+          "false_positive_rate": 0.1388888888888889,
+          "confusion": {
+            "true_positive": 185,
+            "false_positive": 30,
+            "false_negative": 31,
+            "true_negative": 186
+          }
+        },
+        "instances": 36,
+        "events_detected": 36,
+        "detected_without_false_alarm": 25,
+        "macro_event_recall": 0.8541666666666666,
+        "events_detected_at_first_sampled_fault_window": 18,
+        "events_with_false_alarm": 11,
+        "median_first_detected_window_delay_seconds": 43.0
+      },
+      "Published Isolation Forest": {
+        "paper_mean": {
+          "paper_precision": 0.7268518518518519,
+          "paper_recall": 0.7268518518518519,
+          "paper_f1": 0.7268518518518519
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.1821510701195,
+          "paper_recall": 0.1821510701195,
+          "paper_f1": 0.1821510701195
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.7333333333333333,
+          "fault_recall": 0.7129629629629629,
+          "fault_f1": 0.7230046948356808,
+          "false_positive_rate": 0.25925925925925924,
+          "confusion": {
+            "true_positive": 154,
+            "false_positive": 56,
+            "false_negative": 62,
+            "true_negative": 160
+          }
+        },
+        "instances": 36,
+        "events_detected": 33,
+        "detected_without_false_alarm": 10,
+        "macro_event_recall": 0.6510416666666666,
+        "events_detected_at_first_sampled_fault_window": 18,
+        "events_with_false_alarm": 23,
+        "median_first_detected_window_delay_seconds": 0.0
+      },
+      "Sensor-dynamics detector": {
+        "paper_mean": {
+          "paper_precision": 0.863425925925926,
+          "paper_recall": 0.863425925925926,
+          "paper_f1": 0.863425925925926
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.12933403561692272,
+          "paper_recall": 0.12933403561692272,
+          "paper_f1": 0.12933403561692272
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.9067357512953368,
+          "fault_recall": 0.8101851851851852,
+          "fault_f1": 0.8557457212713937,
+          "false_positive_rate": 0.08333333333333333,
+          "confusion": {
+            "true_positive": 175,
+            "false_positive": 18,
+            "false_negative": 41,
+            "true_negative": 198
+          }
+        },
+        "instances": 36,
+        "events_detected": 35,
+        "detected_without_false_alarm": 29,
+        "macro_event_recall": 0.7945601851851851,
+        "events_detected_at_first_sampled_fault_window": 15,
+        "events_with_false_alarm": 6,
+        "median_first_detected_window_delay_seconds": 122.0
+      }
+    },
+    "paired_against_reference": {
+      "Published Isolation Forest": {
+        "paper_f1": {
+          "difference": 0.13657407407407407,
+          "paired_well_95_percent_interval": [
+            0.09280303030303028,
+            0.19286027568922304
+          ]
+        },
+        "false_positive_rate": {
+          "difference": -0.17592592592592593,
+          "paired_well_95_percent_interval": [
+            -0.3387240783410138,
+            -0.016666666666666663
+          ]
+        },
+        "fault_f1": {
+          "difference": 0.1564969344381109,
+          "paired_well_95_percent_interval": [
+            0.1028975375233482,
+            0.24385085093159958
+          ]
+        }
+      }
+    },
+    "timing_seconds_including_features": {
+      "training_seconds": {
+        "mean": 0.003076261111548067,
+        "std": 0.001586181206712702
+      },
+      "testing_seconds": {
+        "mean": 0.0016278583336518044,
+        "std": 0.0003692171935442621
+      }
+    }
+  },
+  "short_window": {
+    "calibration_sha256": "bbaa1cf323029797ff7ba2ecc52aca4b18ef23da02c60e0e6880c39bcceff5ea",
+    "real_data_sha256": "d004951f822e71d7360e3b3c13bd316e12ec91583effcfb9bc93d539788cb235",
+    "selected_on_simulation": {
+      "neighbors": 9,
+      "metric": "euclidean",
+      "pca_weight": 0.05,
+      "forecast_weight": 0.15,
+      "log_threshold": 1.1786549963416462,
+      "suffix_seconds": 30,
+      "suffix_weight": 0.15,
+      "mean_micro_f1": 0.9215571205007894,
+      "false_positive_rate": 0.07785602503912363
+    },
+    "models": {
+      "Level prototypes and PCA": {
+        "paper_mean": {
+          "paper_precision": 0.8564814814814815,
+          "paper_recall": 0.8564814814814815,
+          "paper_f1": 0.8564814814814815
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.1732178084697871,
+          "paper_recall": 0.1732178084697871,
+          "paper_f1": 0.1732178084697871
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.8564814814814815,
+          "fault_recall": 0.8564814814814815,
+          "fault_f1": 0.8564814814814815,
+          "false_positive_rate": 0.14351851851851852,
+          "confusion": {
+            "true_positive": 185,
+            "false_positive": 31,
+            "false_negative": 31,
+            "true_negative": 185
+          }
+        },
+        "instances": 36,
+        "events_detected": 36,
+        "detected_without_false_alarm": 25,
+        "macro_event_recall": 0.8564814814814815,
+        "events_detected_at_first_sampled_fault_window": 19,
+        "events_with_false_alarm": 11,
+        "median_first_detected_window_delay_seconds": 0.0
+      },
+      "Level prototypes and forecast": {
+        "paper_mean": {
+          "paper_precision": 0.8680555555555557,
+          "paper_recall": 0.8680555555555557,
+          "paper_f1": 0.8680555555555557
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.12178402689330486,
+          "paper_recall": 0.12178402689330486,
+          "paper_f1": 0.12178402689330486
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.8994974874371859,
+          "fault_recall": 0.8287037037037037,
+          "fault_f1": 0.8626506024096385,
+          "false_positive_rate": 0.09259259259259259,
+          "confusion": {
+            "true_positive": 179,
+            "false_positive": 20,
+            "false_negative": 37,
+            "true_negative": 196
+          }
+        },
+        "instances": 36,
+        "events_detected": 35,
+        "detected_without_false_alarm": 27,
+        "macro_event_recall": 0.8200231481481483,
+        "events_detected_at_first_sampled_fault_window": 16,
+        "events_with_false_alarm": 8,
+        "median_first_detected_window_delay_seconds": 122.0
+      },
+      "Level prototypes only": {
+        "paper_mean": {
+          "paper_precision": 0.8564814814814815,
+          "paper_recall": 0.8564814814814815,
+          "paper_f1": 0.8564814814814815
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.1732178084697871,
+          "paper_recall": 0.1732178084697871,
+          "paper_f1": 0.1732178084697871
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.8564814814814815,
+          "fault_recall": 0.8564814814814815,
+          "fault_f1": 0.8564814814814815,
+          "false_positive_rate": 0.14351851851851852,
+          "confusion": {
+            "true_positive": 185,
+            "false_positive": 31,
+            "false_negative": 31,
+            "true_negative": 185
+          }
+        },
+        "instances": 36,
+        "events_detected": 36,
+        "detected_without_false_alarm": 25,
+        "macro_event_recall": 0.8564814814814815,
+        "events_detected_at_first_sampled_fault_window": 19,
+        "events_with_false_alarm": 11,
+        "median_first_detected_window_delay_seconds": 0.0
+      },
+      "Published Isolation Forest": {
+        "paper_mean": {
+          "paper_precision": 0.7268518518518519,
+          "paper_recall": 0.7268518518518519,
+          "paper_f1": 0.7268518518518519
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.1821510701195,
+          "paper_recall": 0.1821510701195,
+          "paper_f1": 0.1821510701195
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.7333333333333333,
+          "fault_recall": 0.7129629629629629,
+          "fault_f1": 0.7230046948356808,
+          "false_positive_rate": 0.25925925925925924,
+          "confusion": {
+            "true_positive": 154,
+            "false_positive": 56,
+            "false_negative": 62,
+            "true_negative": 160
+          }
+        },
+        "instances": 36,
+        "events_detected": 33,
+        "detected_without_false_alarm": 10,
+        "macro_event_recall": 0.6510416666666666,
+        "events_detected_at_first_sampled_fault_window": 18,
+        "events_with_false_alarm": 23,
+        "median_first_detected_window_delay_seconds": 0.0
+      },
+      "Sensor-dynamics detector": {
+        "paper_mean": {
+          "paper_precision": 0.8703703703703706,
+          "paper_recall": 0.8703703703703706,
+          "paper_f1": 0.8703703703703706
+        },
+        "paper_sample_sd": {
+          "paper_precision": 0.12351409604736859,
+          "paper_recall": 0.12351409604736859,
+          "paper_f1": 0.12351409604736859
+        },
+        "pooled_fault_metrics": {
+          "fault_precision": 0.9040404040404041,
+          "fault_recall": 0.8287037037037037,
+          "fault_f1": 0.8647342995169083,
+          "false_positive_rate": 0.08796296296296297,
+          "confusion": {
+            "true_positive": 179,
+            "false_positive": 19,
+            "false_negative": 37,
+            "true_negative": 197
+          }
+        },
+        "instances": 36,
+        "events_detected": 35,
+        "detected_without_false_alarm": 28,
+        "macro_event_recall": 0.8200231481481483,
+        "events_detected_at_first_sampled_fault_window": 16,
+        "events_with_false_alarm": 7,
+        "median_first_detected_window_delay_seconds": 122.0
+      }
+    },
+    "paired_against_reference": {
+      "Published Isolation Forest": {
+        "paper_f1": {
+          "difference": 0.14351851851851852,
+          "paired_well_95_percent_interval": [
+            0.09523809523809522,
+            0.20062079124579119
+          ]
+        },
+        "false_positive_rate": {
+          "difference": -0.1712962962962963,
+          "paired_well_95_percent_interval": [
+            -0.32812500000000006,
+            -0.01665322580645179
+          ]
+        },
+        "fault_f1": {
+          "difference": 0.16945989740107387,
+          "paired_well_95_percent_interval": [
+            0.11148703524955092,
+            0.25685464657891127
+          ]
+        }
+      }
+    },
+    "timing_seconds_including_features": {
+      "training_seconds": {
+        "mean": 0.003009172216277673,
+        "std": 0.001618635320620687
+      },
+      "testing_seconds": {
+        "mean": 0.0015815944482003236,
+        "std": 0.00029060555383778215
+      }
+    }
+  }
+}
