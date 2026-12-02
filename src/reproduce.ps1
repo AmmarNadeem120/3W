@@ -14,7 +14,6 @@ Every experiment writes under runs/. Before refreshing docs/, the script compare
 output with the committed copy and prints REPRODUCED or DIFFERS for each file (timings and
 file digests excluded). The comparison is also saved in runs/reproduce.log.
 -Resume skips completed steps. -NoOpen leaves the browser closed.
--FullAudit also reruns the auxiliary matched cutoff comparison.
 
 AI assistance: Claude (Anthropic) wrote this pipeline from the project's documented commands.
 #>
@@ -23,7 +22,6 @@ param(
     [string]$Replay = 'external/3w-benchmark2-legacy/python36-replay/python.exe',
     [string]$Fernandes = 'external/3w-fernandes-replay/python.exe',
     [string]$PythonPath = '',
-    [switch]$FullAudit,
     [switch]$Resume,
     [switch]$NoOpen
 )
@@ -208,26 +206,11 @@ Step 'overlap: Vargas' runs/3w-sampler-overlap/vargas.csv $Replay @('src/validat
 Step 'overlap: Fernandes' runs/3w-sampler-overlap/fernandes.csv $Fernandes @('src/validation/audit_sampler_overlap.py', 'fernandes', $fernandesNotebook, $real, 'runs/3w-sampler-overlap/fernandes.csv') ''
 Step 'overlap: flagship' runs/3w-sampler-overlap/flagship.csv $Modern @('-m', 'src.validation.flagship_overlap', $real, 'runs/3w-main-model-cuda/predictions_by_window.csv')
 Step 'overlap: summary' @('runs/3w-sampler-overlap/summary.json', 'runs/3w-sampler-overlap/predictions.csv') $Modern @('-m', 'src.validation.summarize_overlap')
-# 9. Matched cutoff audit: choose all three cutoffs before scoring the real comparison.
-if ($FullAudit) {
-    $matched = 'runs/3w-matched-cutoffs'
-    $ensemble = 'runs/3w-claim-7'
-    $paperAudit = 'src/validation/audit_sampler_overlap.py'
-    Step 'matched cutoff: Vargas simulations' "$matched/vargas_simulation.csv" $Replay @($paperAudit, 'vargas', $vargasNotebook, $sim, "$matched/vargas_simulation.csv", '--scores', '--simulated') ''
-    Step 'matched cutoff: Fernandes simulations' "$matched/fernandes_simulation.csv" $Fernandes @($paperAudit, 'fernandes', $fernandesNotebook, $sim, "$matched/fernandes_simulation.csv", '--scores', '--simulated') ''
-    Step 'matched cutoff: calibrate' "$matched/validation_policy.json" $Modern @('-m', 'src.validation.matched_cutoffs', 'calibrate', $sim, '--ensemble', $ensemble)
-    Step 'matched cutoff: Vargas real' "$matched/vargas_real.csv" $Replay @($paperAudit, 'vargas', $vargasNotebook, $real, "$matched/vargas_real.csv", '--scores') ''
-    Step 'matched cutoff: Fernandes real' "$matched/fernandes_real.csv" $Fernandes @($paperAudit, 'fernandes', $fernandesNotebook, $real, "$matched/fernandes_real.csv", '--scores') ''
-    Step 'matched cutoff: evaluate' @("$matched/test_summary.json", "$matched/test_predictions.csv") $Modern @('-m', 'src.validation.matched_cutoffs', 'evaluate', $real, '--ensemble', $ensemble, '--replay', 'runs/3w-sampler-overlap/predictions.csv')
-}
-
 # ---------------------------------------------------------------- results and explorer
 Say '== results'
-$auditOptions = @()
-if ($FullAudit) { $auditOptions += '--full-audit' }
 Step 'build explorer data' '' $Modern @('-m', 'src.scripts.reporting.build_demo', $real, '--output', 'runs/benchmark_data.js')
-Step 'compare with committed results' '' $Modern (@('-m', 'src.scripts.reporting.publish_results', '--check') + $auditOptions) -Report
-Step 'refresh docs/ results' '' $Modern (@('-m', 'src.scripts.reporting.publish_results') + $auditOptions)
+Step 'compare with committed results' '' $Modern @('-m', 'src.scripts.reporting.publish_results', '--check') -Report
+Step 'refresh docs/ results' '' $Modern @('-m', 'src.scripts.reporting.publish_results')
 Copy-Item -LiteralPath 'runs/benchmark_data.js' -Destination 'docs/explorer/benchmark_data.js'
 Say "finished $(Get-Date)"
 if (-not $NoOpen) { Start-Process (Resolve-Path docs/explorer/index.html).Path }

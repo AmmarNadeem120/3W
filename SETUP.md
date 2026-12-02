@@ -48,8 +48,7 @@ Allow one to two hours for the first run. Local environments, raw recordings, an
 intermediate runs live in Git-ignored folders. The run log is `runs/reproduce.log`.
 Use `git diff docs` to see changes after the script refreshes the saved evidence. Add
 `-Resume` to continue after an interruption without repeating finished steps, or
-`-NoOpen` to skip opening the browser. Add `-FullAudit` to rerun the supporting
-matched cutoff comparison. If an environment already exists elsewhere, pass
+`-NoOpen` to skip opening the browser. If an environment already exists elsewhere, pass
 its interpreter with `-Modern`, `-Replay` or `-Fernandes`.
 
 | Step | Code | Committed result | Claims |
@@ -65,9 +64,8 @@ its interpreter with `-Modern`, `-Replay` or `-Fernandes`.
 | Screen grid and final model | [`flagship_screen_validation`](src/scripts/studies/flagship_screen_validation.py) | [`3w_main_validation.json`](docs/results/3w_main_validation.json) | 2, 9, 11 |
 | Factorial ablation | [`flagship_ablation`](src/scripts/studies/flagship_ablation.py) | [`3w_flagship_ablation.json`](docs/results/3w_flagship_ablation.json) | 9, 13 |
 | Single-window latency | [`prediction_latency`](src/scripts/studies/prediction_latency.py) | [`3w_prediction_latency.json`](docs/results/3w_prediction_latency.json) | 12 |
-| Cutoff tuning | [`ensemble_overlap`](src/validation/ensemble_overlap.py) | [`ensemble_overlap/`](docs/validation/results/ensemble_overlap) | 7 |
+| Four-model ensemble cutoff tuning | [`ensemble_overlap`](src/validation/ensemble_overlap.py) | [`ensemble_overlap/`](docs/validation/results/ensemble_overlap) | 7 |
 | Train/test overlap audit | [`audit_sampler_overlap`](src/validation/audit_sampler_overlap.py), [`flagship_overlap`](src/validation/flagship_overlap.py), [`summarize_overlap`](src/validation/summarize_overlap.py) | [`sampler_overlap/`](docs/validation/results/sampler_overlap) | 1, 2 |
-| Matched cutoff audit (`-FullAudit`) | [`matched_cutoffs`](src/validation/matched_cutoffs.py) | [`matched_cutoffs/`](docs/validation/results/matched_cutoffs) | — |
 | Explorer data | [`build_demo`](src/scripts/reporting/build_demo.py) | [`benchmark_data.js`](docs/explorer/benchmark_data.js) | — |
 
 ## Project Files

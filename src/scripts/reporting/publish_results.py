@@ -41,9 +41,6 @@ SNAPSHOTS = {
     )},
     **{VALIDATION / "sampler_overlap" / name: f"3w-sampler-overlap/{name}" for name in ("summary.json", "predictions.csv")},
 }
-FULL_AUDIT = {VALIDATION / "matched_cutoffs" / name: f"3w-matched-cutoffs/{name}" for name in (
-    "validation_policy.json", "test_summary.json", "test_predictions.csv",
-)}
 VOLATILE = ("seconds", "timing", "latency", "_ms", "median_ms", "memory", "elapsed")
 
 
@@ -102,11 +99,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, default=Path("runs"))
     parser.add_argument("--check", action="store_true", help="Compare with the saved copies instead of overwriting them")
-    parser.add_argument("--full-audit", action="store_true", help="Include the auxiliary matched cutoff audit")
     args = parser.parse_args()
-    snapshots = SNAPSHOTS | FULL_AUDIT if args.full_audit else SNAPSHOTS
     failures = 0
-    for target, source in snapshots.items():
+    for target, source in SNAPSHOTS.items():
         text = fresh_text(args.runs, source)
         if not args.check:
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -125,9 +120,9 @@ def main():
             print(f"    {line}")
         failures += bool(problems)
     if args.check:
-        print(f"{len(snapshots) - failures} of {len(snapshots)} saved results reproduced")
+        print(f"{len(SNAPSHOTS) - failures} of {len(SNAPSHOTS)} saved results reproduced")
         sys.exit(1 if failures else 0)
-    print(f"Refreshed {len(snapshots)} result files from {args.runs}")
+    print(f"Refreshed {len(SNAPSHOTS)} result files from {args.runs}")
 
 
 if __name__ == "__main__":

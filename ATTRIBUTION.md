@@ -134,8 +134,7 @@ ridge weight trials, and updated the report and self-assessment evidence
 for the 3W project.
 
 Codex consolidated the submission documentation, added the benchmark-results notebook,
-and extended the historical replays to verify the same simulation-only cutoff selection
-on both published detectors and the four-model ensemble.
+and implemented the overlap-free calibration of the four-model ensemble's alarm cutoff.
 
 Codex updated the ZIP launcher, added the pinned Windows notebook-runtime bootstrap,
 and connected the explorer's revision and overlap tables to the regenerated evidence.
