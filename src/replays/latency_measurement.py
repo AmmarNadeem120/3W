@@ -5,17 +5,21 @@ from statistics import median
 from time import perf_counter
 
 
+WARMUP_PREDICTIONS = 1
 REPEATS = 3
 KEEP_RAW_SAMPLE = "    df_samples_test[good_vars] = scaler.transform(df_samples_test[good_vars])"
 
 
 def timed_prediction(predict, window, repeats=REPEATS):
-    prediction = predict(window)
+    for _ in range(WARMUP_PREDICTIONS):
+        prediction = predict(window)
     measurements = []
     for _ in range(repeats):
         start = perf_counter()
-        predict(window)
+        observed = predict(window)
         measurements.append(1000 * (perf_counter() - start))
+        if observed != prediction:
+            raise ValueError("A timed prediction differs from its warm-up prediction")
     return prediction, median(measurements)
 
 
@@ -46,6 +50,7 @@ def notebook_latencies(scope, classifier, prepared, expected, instance_path):
 def write_notebook_latencies(output, rows):
     if len(rows) != 432:
         raise ValueError("Expected all 432 timed prediction requests")
+    output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["instance_path", "sample", "latency_ms"])
         writer.writeheader()

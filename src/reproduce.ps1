@@ -13,7 +13,8 @@ environments are set up locally under external/ on the first run.
 Every experiment writes under runs/. Before refreshing docs/, the script compares each fresh
 output with the committed copy and prints REPRODUCED or DIFFERS for each file (timings and
 file digests excluded). The comparison is also saved in runs/reproduce.log.
--Resume skips completed steps. -NoOpen leaves the browser closed.
+-Resume skips completed steps. -Retime refreshes the timings even with -Resume.
+-NoOpen leaves the browser closed.
 
 AI assistance: Claude (Anthropic) wrote this pipeline from the project's documented commands.
 #>
@@ -23,6 +24,7 @@ param(
     [string]$Fernandes = 'external/3w-fernandes-replay/python.exe',
     [string]$PythonPath = '',
     [switch]$Resume,
+    [switch]$Retime,
     [switch]$NoOpen
 )
 $ErrorActionPreference = 'Stop'
@@ -85,7 +87,8 @@ function Sha256([string]$path) {
 
 # ---------------------------------------------------------------- setup (first run only)
 Say '== setup'
-if (-not (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { throw 'An NVIDIA GPU with a CUDA driver is required (nvidia-smi not found).' }
+$cudaRequired = 'Full reproduction requires an NVIDIA GPU and a driver compatible with CUDA 12.4. To view the saved results without CUDA, open docs/explorer/index.html.'
+if (-not (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { throw $cudaRequired }
 
 if (-not (Test-Path $Modern)) {
     if (-not $localModern) { throw "Modern environment not found at $Modern" }
@@ -100,7 +103,7 @@ if ($localModern -and (-not (Test-Path $modernReady) -or (Get-Content $modernRea
     Set-Content -Path $modernReady -Value $requirementsHash -Encoding ascii
 }
 $env:PYTHONPATH = $PythonPath
-Native $Modern @('-c', "import torch, sys; assert torch.cuda.is_available(), 'PyTorch cannot see a CUDA GPU'; print('modern python', sys.version.split()[0], 'torch', torch.__version__, torch.cuda.get_device_name(0))")
+Native $Modern @('-c', "import torch, sys; assert torch.cuda.is_available(), '$cudaRequired'; print('modern python', sys.version.split()[0], 'torch', torch.__version__, torch.cuda.get_device_name(0))")
 
 $source = Get-Content data/3w_source.json -Raw | ConvertFrom-Json
 $upstream = ($source.repository -replace '\.git$', '' -replace 'github.com', 'raw.githubusercontent.com') + "/$($source.commit)"
@@ -154,8 +157,8 @@ function OutputsPresent([string[]]$outputs) {
     return $true
 }
 
-function Step([string]$name, [string[]]$done, [string]$python, [string[]]$arguments, [string]$path = $PythonPath, [switch]$Report) {
-    if ($Resume -and $done -and (OutputsPresent $done)) { Say "SKIP  $name"; return }
+function Step([string]$name, [string[]]$done, [string]$python, [string[]]$arguments, [string]$path = $PythonPath, [switch]$Report, [switch]$Force) {
+    if ($Resume -and -not $Force -and $done -and (OutputsPresent $done)) { Say "SKIP  $name"; return }
     Say "[$(Get-Date -Format 'HH:mm:ss')] START $name"
     $env:PYTHONPATH = $path; $env:PYTHONIOENCODING = 'utf-8'
     $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
@@ -169,7 +172,7 @@ Say '== experiments'
 # 1. Vargas replay (Claim 1); it also times its decisions (Claim 12).
 Step 'Vargas published replay (historical CPU)' @(
     'runs/3w-benchmark2-legacy/summary.json', 'runs/3w-benchmark2-legacy/predictions_by_window.csv', 'runs/3w-prediction-latency/vargas.csv'
-) $Replay @('src/replays/replay_vargas.py', '--latency-output', 'runs/3w-prediction-latency/vargas.csv') ''
+) $Replay @('src/replays/replay_vargas.py', '--latency-output', 'runs/3w-prediction-latency/vargas.csv') '' -Force:$Retime
 # 2. Neural comparison and ensemble, then the flagship (Claims 2, 5, 6, 8, 14, 15).
 Step 'project comparison (CUDA fit)' @(
     'runs/3w-benchmark2-comparison-cuda/summary.json', 'runs/3w-benchmark2-comparison-cuda/predictions_by_window.csv', 'runs/3w-benchmark2-comparison-cuda/training.json'
@@ -181,7 +184,7 @@ Step 'GPU training summary' runs/3w-cuda-training.json $Modern @('-m', 'src.scri
 # 3. Fernandes replay against the 36 published scores (Claim 1), also timed (Claim 12).
 Step 'Fernandes published replay (historical CPU)' @('runs/3w-fernandes/predictions.csv', 'runs/3w-prediction-latency/fernandes.csv') $Fernandes @(
     'src/replays/replay_fernandes.py', $real, '--notebook', $fernandesNotebook, '--scores', $fernandesScores, '--output', 'runs/3w-fernandes/predictions.csv', '--latency-output', 'runs/3w-prediction-latency/fernandes.csv'
-) ''
+) '' -Force:$Retime
 # 4. Flagship development history: tuned on simulations, then scored on the real benchmark (Claim 9).
 Step 'revision 0: calibrate' runs/3w-sensor-dynamics/calibration.json $Modern @('-m', 'src.scripts.models.run_sensor_dynamics', 'calibrate', $sim)
 Step 'revision 0: evaluate' runs/3w-sensor-dynamics/summary.json $Modern @('-m', 'src.scripts.models.run_sensor_dynamics', 'evaluate', $real)
@@ -196,7 +199,9 @@ Step 'screen grid: evaluate' runs/3w-main-validation/summary.json $Modern @('-m'
 Step 'ablation reference' runs/3w-short-window-reference/predictions_by_window.csv $Modern @('-m', 'src.scripts.models.run_flagship', $real, '--config', 'models/3w_short_window_reference.json', '--output', 'runs/3w-short-window-reference')
 Step 'ablation' runs/3w-flagship-ablation/summary.json $Modern @('-m', 'src.scripts.studies.flagship_ablation', $real, $sim)
 # 6. Single-window latency for all eight models (Claim 12).
-Step 'latency (CUDA fit, single-thread CPU prediction)' runs/3w-prediction-latency.json $Modern @('-m', 'src.scripts.studies.prediction_latency', $real, '--output', 'runs/3w-prediction-latency.json')
+Step 'latency (CUDA fit, single-thread CPU prediction)' runs/3w-prediction-latency.json $Modern @(
+    '-m', 'src.scripts.studies.prediction_latency', $real, '--output', 'runs/3w-prediction-latency.json'
+) -Force:$Retime
 # 7. Claim 7: overlap-free cutoff tuning on simulations, frozen, then tested on real windows.
 Step 'Claim 7: split check' runs/3w-claim-7/raw_split_check.json $Modern @('-m', 'src.validation.ensemble_overlap', 'split-check', $sim, $real, '--output', 'runs/3w-claim-7')
 Step 'Claim 7: calibrate' @('runs/3w-claim-7/validation_policy.json', 'runs/3w-claim-7/validation_scores.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'calibrate', $sim, '--output', 'runs/3w-claim-7')

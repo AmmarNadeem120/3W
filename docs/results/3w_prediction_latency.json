@@ -2,6 +2,7 @@
   "windows_per_model": 432,
   "sensor_readings_per_window": 180,
   "warmed_repeats": 3,
+  "warmup_predictions_per_window": 1,
   "cpu_threads": 1,
   "cpu_inference": true,
   "project_fit_device": "NVIDIA GeForce RTX 3060",

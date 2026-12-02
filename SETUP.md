@@ -12,6 +12,15 @@ The neural networks, PCA, and ridge models all fit on CUDA. The timing study
 measures prediction on a single CPU thread after fitting. Vargas and Fernandes
 run in their original CPU model implementations to reproduce their published results.
 
+Python 3.12 is the only Python version you install. The launcher sets up the historical
+interpreters inside the extracted repository. Python 3.14 can coexist with Python 3.12.
+The pinned PyTorch build provides a Windows wheel for Python 3.12.
+[PyTorch CUDA wheel index](https://download.pytorch.org/whl/cu124/torch/)
+
+On a machine without CUDA, open [the benchmark explorer](docs/explorer/index.html)
+to review the saved predictions and timings. Full reproduction needs the GPU because
+it refits the project models. The launcher checks that PyTorch can use CUDA.
+
 ## One-Step Reproduction
 
 Download the source ZIP from GitLab, extract it, and double-click
@@ -99,3 +108,27 @@ against the saved notebook.
 
 Open [`docs/explorer/index.html`](docs/explorer/index.html) in a browser. It runs offline
 from `benchmark_data.js` and needs no Python.
+
+## Reproduce Inference Timing
+
+After a successful run, refresh the timing study with:
+
+```powershell
+.\reproduce.bat -Resume -Retime -NoOpen
+```
+
+This reruns the two published replay timings and refits the project models on CUDA
+for the timing study. Each detector then predicts the same 432 windows on a single
+CPU thread. Each window contains 180 readings. The harness runs one warm-up prediction
+and takes the median of three timed predictions. The table reports the median of
+those 432 window medians for each model. Each timed decision is checked against the
+warm-up and the benchmark decision.
+
+The timer covers standardization, feature extraction, scoring, and the alarm decision.
+It starts after the recording is loaded, the window is sliced, and the model is fitted.
+Keep other workloads idle while measuring. The timing procedure is repeatable, and
+measured milliseconds vary with the CPU and system load.
+
+The fresh [summary](docs/results/3w_prediction_latency.json) includes the CPU, OS,
+Python and PyTorch versions, and the configured PyTorch CPU thread count. Per-window
+medians are saved to `runs/3w-prediction-latency/all_windows.csv`.

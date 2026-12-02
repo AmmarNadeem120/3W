@@ -3,12 +3,14 @@
 import argparse
 import json
 from pathlib import Path
+import platform
 
+import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 import torch
 
-from src.replays.latency_measurement import REPEATS, timed_prediction
+from src.replays.latency_measurement import REPEATS, WARMUP_PREDICTIONS, timed_prediction
 from process_sentinel.three_w.benchmark2_comparison import CONTROL, fit_window_transform
 from process_sentinel.three_w.benchmark2_models import (
     CausalTransformer, ComparisonSettings, DenoisingAutoencoder, StackedLSTM,
@@ -89,6 +91,25 @@ def project_latencies(data_root, runs):
     return pd.DataFrame(rows)
 
 
+def timing_environment():
+    cpu = platform.processor()
+    if platform.system() == "Windows":
+        import winreg
+
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                cpu = winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()
+        except OSError:
+            pass
+    return {
+        "cpu": cpu or platform.machine(),
+        "os": platform.platform(),
+        "python": platform.python_version(),
+        "pytorch": torch.__version__,
+        "torch_cpu_threads": torch.get_num_threads(),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data_root", type=Path)
@@ -110,11 +131,15 @@ def main():
             raise ValueError(f"Unmatched timing windows for {name}")
     if timings.model.nunique() != 8:
         raise ValueError("Expected all eight explorer models")
+    if not np.isfinite(timings.latency_ms).all() or not timings.latency_ms.gt(0).all():
+        raise ValueError("Each benchmark window needs a finite, positive latency")
     timings.to_csv(directory / "all_windows.csv", index=False)
     summary = timings.groupby("model").latency_ms.median().to_dict()
     report = {
         "windows_per_model": len(keys), "sensor_readings_per_window": 180, "warmed_repeats": REPEATS,
+        "warmup_predictions_per_window": WARMUP_PREDICTIONS,
         "cpu_threads": 1, "cpu_inference": True, "project_fit_device": torch.cuda.get_device_name(0),
+        "timing_environment": timing_environment(),
         "includes": ["standardization", "feature extraction", "scoring", "decision threshold"],
         "excludes": ["loading CSV files", "slicing recordings into windows", "model fitting"],
         "median_ms_per_prediction": summary,

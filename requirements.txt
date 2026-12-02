@@ -1,4 +1,6 @@
 # Exact versions that produced the committed results (Python 3.12, Windows, CUDA 12.4).
+# Full reproduction requires a CUDA-capable NVIDIA GPU and a compatible NVIDIA driver.
+# The launcher checks this hardware prerequisite. See SETUP.md.
 # The extra index supplies the CUDA build of PyTorch; the default PyPI wheel is CPU-only.
 --extra-index-url https://download.pytorch.org/whl/cu124
 -e .
