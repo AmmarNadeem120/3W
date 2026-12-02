@@ -11,21 +11,21 @@ from threadpoolctl import threadpool_limits
 import torch
 
 from src.replays.latency_measurement import REPEATS, WARMUP_PREDICTIONS, timed_prediction
-from process_sentinel.three_w.benchmark2_comparison import CONTROL, fit_window_transform
-from process_sentinel.three_w.benchmark2_models import (
+from oil_well_fault_detection.three_w.benchmark2_comparison import CONTROL, fit_window_transform
+from oil_well_fault_detection.three_w.benchmark2_models import (
     CausalTransformer, ComparisonSettings, DenoisingAutoencoder, StackedLSTM,
     equal_weight_ensemble, fit_pca_window_scorer, neural_window_scores, train_neural_detector,
 )
-from process_sentinel.three_w.detection_evaluation import benchmark_control_cases
-from process_sentinel.three_w.sensor_change import FULL_WINDOW_SCREEN, ChangeRule, fit_change_scorer
-from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm
+from oil_well_fault_detection.three_w.detection_evaluation import benchmark_control_cases
+from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN, ChangeRule, fit_change_scorer
+from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
 
 
 def neural_scorers(train, recipe, *, fit_device="cuda"):
     """Fit the four neural/reconstruction models and return per-window CPU scorers."""
     nominal = torch.as_tensor(train, dtype=torch.float32)
     width = train.shape[-1]
-    pca_scores, _ = fit_pca_window_scorer(train, device=fit_device, score_on_cpu=True)
+    pca_scores = fit_pca_window_scorer(train, device=fit_device, score_on_cpu=True)
     scorers = {"PCA reconstruction": pca_scores}
     cutoffs = {"PCA reconstruction": pca_scores(train)}
     for name, model_type, forecast in (

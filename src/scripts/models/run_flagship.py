@@ -10,10 +10,10 @@ from pathlib import Path
 from threadpoolctl import threadpool_limits
 import torch
 
-from process_sentinel.three_w.sensor_change import (
+from oil_well_fault_detection.three_w.sensor_change import (
     BASE, FULL_WINDOW_BASE, FULL_WINDOW_SCREEN, SCREEN, ChangeRule, evaluate_change_rules,
 )
-from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm
+from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
 
 
 def main() -> None:

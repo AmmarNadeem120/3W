@@ -14,10 +14,10 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 
 from src.validation.audit_sampler_overlap import separated_fit
-from process_sentinel.three_w.benchmark2_comparison import fit_training_window_transform
-from process_sentinel.three_w.detection_evaluation import aligned_benchmark_cases
-from process_sentinel.three_w.sensor_change import FULL_WINDOW_SCREEN, ChangeRule, fit_change_scorer
-from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm
+from oil_well_fault_detection.three_w.benchmark2_comparison import fit_training_window_transform
+from oil_well_fault_detection.three_w.detection_evaluation import aligned_benchmark_cases
+from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN, ChangeRule, fit_change_scorer
+from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
 
 
 def replay(data_root, saved_predictions, config, device):

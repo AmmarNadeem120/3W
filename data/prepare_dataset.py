@@ -10,9 +10,9 @@ from pathlib import Path
 import multivolumefile
 import py7zr
 
-from process_sentinel.three_w.data import (
-    audit_instance,
+from oil_well_fault_detection.three_w.data import (
     discover_real_fault_instances,
+    is_benchmark_eligible,
     load_instance,
 )
 
@@ -51,7 +51,7 @@ def extract_benchmark_data(archive_prefix: Path, destination: Path) -> Path:
     data_root = _extract_members(archive_prefix, destination, BENCHMARK_MEMBER, EXPECTED_CANDIDATES)
     records = discover_real_fault_instances(data_root)
     eligible = sum(
-        audit_instance(load_instance(record), record.event_code)["eligible"]
+        is_benchmark_eligible(load_instance(record))
         for record in records
     )
     if len(records) != EXPECTED_CANDIDATES or eligible != EXPECTED_ELIGIBLE:

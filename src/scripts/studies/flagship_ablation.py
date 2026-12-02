@@ -13,13 +13,13 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-from process_sentinel.three_w.benchmark2_comparison import scaled_windows
-from process_sentinel.three_w.detection_evaluation import (
+from oil_well_fault_detection.three_w.benchmark2_comparison import scaled_windows
+from oil_well_fault_detection.three_w.detection_evaluation import (
     benchmark_control_cases, instance_metrics, paired_well_intervals, simulation_components, summarize_models,
 )
-from process_sentinel.three_w.metrics import fault_classification_metrics
-from process_sentinel.three_w.sensor_change import SCREEN, ChangeRule, fit_change_scorer
-from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm
+from oil_well_fault_detection.three_w.metrics import fault_classification_metrics
+from oil_well_fault_detection.three_w.sensor_change import SCREEN, ChangeRule, fit_change_scorer
+from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
 
 
 @dataclass(frozen=True)
@@ -110,7 +110,7 @@ def main():
     with threadpool_limits(limits=1):
         windows, real, intervals, differences = evaluate_real(args.data, args.control, args.flagship, parent, screen)
         simulation, provenance = simulation_components(
-            args.simulations, lambda train, test: (decisions(train, test, parent, screen), 0, 0),
+            args.simulations, lambda train, test: decisions(train, test, parent, screen),
         )
     if provenance["eligible_data_sha256"] != config["provenance"]["simulation_data_sha256"]:
         raise ValueError("Simulation data differ from the original calibration pool")

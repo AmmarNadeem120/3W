@@ -130,9 +130,9 @@ output line.
 ### 0:45–1:40 · Reproduce before comparing
 
 **On screen.** [Replay validation](../docs/results/3w_benchmark2_legacy.json),
-then [the sampler](../src/process_sentinel/three_w/sampling.py#L66).
+then [the sampler](../src/oil_well_fault_detection/three_w/sampling.py#L66).
 Point to the training and test windows, then to the
-[alignment check](../src/process_sentinel/three_w/detection_evaluation.py#L69).
+[alignment check](../src/oil_well_fault_detection/three_w/detection_evaluation.py#L69).
 
 > The first question was whether I could reproduce the original result.
 > I isolated the notebook in Python three point six point eight with the
@@ -150,11 +150,11 @@ Point to the training and test windows, then to the
 
 ### 1:40–3:25 · Fit on normal data and combine three scores
 
-**On screen.** [Scaler fit](../src/process_sentinel/three_w/features.py#L11)
-and [train/test transforms](../src/process_sentinel/three_w/benchmark2_comparison.py#L66).
-Open [causal inputs](../src/process_sentinel/three_w/sensor_dynamics.py#L36),
-[cross-sensor ridge](../src/process_sentinel/three_w/sensor_dynamics.py#L67),
-then [score fusion](../src/process_sentinel/three_w/sensor_dynamics.py#L191)
+**On screen.** [Scaler fit](../src/oil_well_fault_detection/three_w/features.py#L11)
+and [train/test transforms](../src/oil_well_fault_detection/three_w/benchmark2_comparison.py#L70).
+Open [causal inputs](../src/oil_well_fault_detection/three_w/sensor_dynamics.py#L31),
+[cross-sensor ridge](../src/oil_well_fault_detection/three_w/sensor_dynamics.py#L94),
+then [score fusion](../src/oil_well_fault_detection/three_w/sensor_dynamics.py#L195)
 beside the [frozen settings](../models/3w_main_model.json).
 
 > The first step for each recording is to fit a standard scaler on its
@@ -182,7 +182,7 @@ beside the [frozen settings](../models/3w_main_model.json).
 
 ### 3:25–4:35 · Trace one decision
 
-**On screen.** [Decision rule](../src/process_sentinel/three_w/sensor_change.py#L109)
+**On screen.** [Decision rule](../src/oil_well_fault_detection/three_w/sensor_change.py#L89)
 and the worked window under **Flagship model iterations** in **Experiments**.
 Highlight `3.277` and `0.872` while reading them. The display
 command at the end shows the same values from the saved decisions.

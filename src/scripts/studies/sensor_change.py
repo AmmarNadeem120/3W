@@ -9,8 +9,8 @@ from pathlib import Path
 
 from threadpoolctl import threadpool_limits
 
-from process_sentinel.three_w.detection_evaluation import simulation_components
-from process_sentinel.three_w.sensor_change import (
+from oil_well_fault_detection.three_w.detection_evaluation import simulation_components
+from oil_well_fault_detection.three_w.sensor_change import (
     VIEWS,
     ChangeRule,
     evaluate_change_rules,

@@ -10,7 +10,6 @@ import hashlib
 from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
-from time import perf_counter
 from typing import Any
 
 import numpy as np
@@ -25,10 +24,10 @@ from .benchmark2_models import (
     StackedLSTM,
     equal_weight_ensemble,
     neural_window_scores,
-    pca_window_scores,
+    fit_pca_window_scorer,
     train_neural_detector,
 )
-from .data import audit_instance, dataset_fingerprint, discover_real_fault_instances, load_instance
+from .data import dataset_fingerprint, discover_real_fault_instances, is_benchmark_eligible, load_instance
 from .features import fit_benchmark2_sensor_scaler
 from .metrics import fault_classification_metrics, paper_micro_metrics
 from .sampling import BenchmarkSamples, extract_benchmark2_samples
@@ -108,11 +107,10 @@ def score_candidates(
     if device != "cuda" or not torch.cuda.is_available():
         raise RuntimeError("Detector training runs on a CUDA GPU")
     sensors = train.shape[-1]
-    pca_train, pca_test, explained, pca_timing = pca_window_scores(train, test, device=device)
-    scores = {PCA_MODEL: (pca_train, pca_test)}
+    pca_score = fit_pca_window_scorer(train, device=device)
+    scores = {PCA_MODEL: (pca_score(train), pca_score(test))}
     histories = {}
     gpu_updates = {}
-    timings = {PCA_MODEL: pca_timing}
 
     def train_and_score(
         name: str, model: torch.nn.Module, inputs: torch.Tensor, targets: torch.Tensor,
@@ -121,20 +119,15 @@ def score_candidates(
         model.to(device)
         parameter = next(model.parameters())
         before = parameter.detach().clone()
-        start = perf_counter()
         histories[name] = train_neural_detector(
             model, inputs, targets, settings, batch_size, noise_std
         )
         train_score = neural_window_scores(model, train, forecast=forecast)
-        training_seconds = perf_counter() - start
-        start = perf_counter()
         test_score = neural_window_scores(model, test, forecast=forecast)
         if parameter.grad is None or not parameter.grad.is_cuda or torch.equal(before, parameter):
             raise ValueError(f"No CUDA weight update for {name}")
         gpu_updates[name] = str(parameter.device)
-        testing_seconds = perf_counter() - start
         scores[name] = train_score, test_score
-        timings[name] = {"training_seconds": training_seconds, "testing_seconds": testing_seconds}
 
     nominal = torch.as_tensor(train, dtype=torch.float32)
     rows = nominal.reshape(-1, sensors)
@@ -158,19 +151,10 @@ def score_candidates(
 
     members = (PCA_MODEL, DAE_MODEL, TRANSFORMER, LSTM)
     train_scores, test_scores = zip(*(scores[member] for member in members))
-    start = perf_counter()
     scores[FULL_ENSEMBLE] = equal_weight_ensemble(list(train_scores), list(test_scores))
-    fusion_seconds = perf_counter() - start
-    timings[FULL_ENSEMBLE] = {
-        "training_seconds": sum(timings[member]["training_seconds"] for member in members),
-        "testing_seconds": fusion_seconds
-        + sum(timings[member]["testing_seconds"] for member in members),
-    }
     return scores, {
-        "explained_variance_ratio": explained,
         "training_loss_by_epoch": histories,
         "verified_cuda_updates": gpu_updates,
-        "model_timing_by_instance": timings,
     }
 
 
@@ -191,7 +175,7 @@ def run_comparison(
     fit_details = []
     for record in candidates:
         frame = load_instance(record)
-        if not audit_instance(frame, record.event_code)["eligible"]:
+        if not is_benchmark_eligible(frame):
             continue
         path = record.path.relative_to(data_root.resolve()).as_posix()
         samples = extract_benchmark2_samples(frame, record.event_code)

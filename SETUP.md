@@ -81,7 +81,7 @@ its interpreter with `-Modern`, `-Replay` or `-Fernandes`.
 
 | Folder | Contents |
 | --- | --- |
-| [`src/`](src) | Detector implementation, command-line entry points, published notebook replays, audit code, and explorer JavaScript and styles. |
+| [`src/`](src) | The [`oil_well_fault_detection` package](src/oil_well_fault_detection), command-line entry points, published notebook replays, audit code, and explorer assets. |
 | [`data/`](data) | Pinned source manifest and dataset extraction script. |
 | [`models/`](models) | Frozen configurations for the project detectors and the Fernandes replay. Models fit separately on each recording at run time. |
 | [`notebooks/`](notebooks) | A reproducible analysis of the saved benchmark decisions. The historical replays download their published notebooks at pinned revisions. |

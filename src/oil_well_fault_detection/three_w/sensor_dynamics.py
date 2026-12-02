@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
 from itertools import product
-from time import perf_counter
 
 import numpy as np
 import pandas as pd
@@ -178,12 +177,9 @@ def component_scores(
     train: np.ndarray, test: np.ndarray,
     settings: tuple[tuple[int, str], ...] = DISTANCE_SETTINGS,
     *, suffix_lengths: tuple[int, ...] = (), relationship_view: str = "pca",
-) -> tuple[pd.DataFrame, float, float]:
-    start = perf_counter()
+) -> pd.DataFrame:
     score = fit_component_scorer(train, settings, suffix_lengths=suffix_lengths, relationship_view=relationship_view)
-    fitted = perf_counter()
-    scores = score(test)
-    return scores, fitted - start, perf_counter() - fitted
+    return score(test)
 
 
 @dataclass(frozen=True)

@@ -16,12 +16,12 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from threadpoolctl import threadpool_limits
 
-from process_sentinel.three_w.benchmark2_comparison import CONTROL, scaled_windows
-from process_sentinel.three_w.detection_evaluation import (
+from oil_well_fault_detection.three_w.benchmark2_comparison import CONTROL, scaled_windows
+from oil_well_fault_detection.three_w.detection_evaluation import (
     benchmark_control_cases, instance_metrics, paired_well_intervals, simulation_components, summarize_models,
 )
-from process_sentinel.three_w.sensor_change import ChangeRule, score_change_components
-from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm
+from oil_well_fault_detection.three_w.sensor_change import ChangeRule, score_change_components
+from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
 
 
 MAIN = "Frozen main model"
@@ -70,7 +70,7 @@ def evaluate(root, control, parent, rule, selected):
     for _, samples, reference in benchmark_control_cases(root, control):
         rows.append(reference)
         train, test, _ = scaled_windows(samples)
-        components, _, _ = score_change_components(train, test, parent, relationship_view="cross_sensor")
+        components = score_change_components(train, test, parent, relationship_view="cross_sensor")
         for name, candidate in ((MAIN, rule), ("Validation-selected screen", screen)):
             rows.append(reference.assign(model=name, predicted=np.where(candidate.predict(components), -1, 1)))
     windows = pd.concat(rows, ignore_index=True)

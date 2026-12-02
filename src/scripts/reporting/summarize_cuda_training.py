@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from process_sentinel.three_w.benchmark2_comparison import DAE_MODEL, FULL_ENSEMBLE, LSTM, PCA_MODEL, TRANSFORMER
-from process_sentinel.three_w.sensor_change import FULL_WINDOW_SCREEN
+from oil_well_fault_detection.three_w.benchmark2_comparison import DAE_MODEL, FULL_ENSEMBLE, LSTM, PCA_MODEL, TRANSFORMER
+from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN
 
 
 def read_json(path):
@@ -33,16 +33,13 @@ def main():
             if fit["verified_cuda_updates"][model] != "cuda:0" or len(fit["training_loss_by_epoch"][model]) != epochs:
                 raise ValueError(f"Missing GPU training evidence for {model}")
 
-    losses = {}
     for model in (DAE_MODEL, LSTM, TRANSFORMER):
         histories = np.asarray([fit["training_loss_by_epoch"][model] for fit in fits])
         if not np.isfinite(histories).all() or (histories <= 0).any():
             raise ValueError(f"Invalid training losses for {model}")
-        losses[model] = np.quantile(histories, [0.25, 0.50, 0.75], axis=0).tolist()
 
     report = {"gpu": summary["fit_device"], "torch": summary["packages"]["torch"],
-              "epochs": epochs, "updated_neural_fits": 3 * len(fits), "recordings": paths,
-              "training_loss_quartiles": losses, "models": {}}
+              "epochs": epochs, "updated_neural_fits": 3 * len(fits), "recordings": paths, "models": {}}
     for directory, names in [
         ("3w-benchmark2-comparison", {"pca": PCA_MODEL, "autoencoder": DAE_MODEL, "lstm": LSTM,
                                       "transformer": TRANSFORMER, "ensemble": FULL_ENSEMBLE}),

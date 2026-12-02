@@ -2,8 +2,8 @@
 
 from .data import (
     InstanceRecord,
-    audit_instance,
     discover_real_fault_instances,
+    is_benchmark_eligible,
     load_instance,
 )
 from .metrics import fault_classification_metrics, paper_micro_metrics
@@ -16,10 +16,10 @@ __all__ = [
     "InstanceRecord",
     "REAL_ANOMALY_CODES",
     "SENSOR_COLUMNS",
-    "audit_instance",
     "discover_real_fault_instances",
     "extract_benchmark2_samples",
     "fault_classification_metrics",
+    "is_benchmark_eligible",
     "load_instance",
     "paper_micro_metrics",
 ]

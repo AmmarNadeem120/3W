@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from .benchmark2_comparison import CONTROL, PUBLISHED_DATA_SHA256, load_control, scaled_windows
-from .data import InstanceRecord, dataset_fingerprint, discover_real_fault_instances, load_instance
+from .data import InstanceRecord, dataset_fingerprint, discover_real_fault_instances, is_benchmark_eligible, load_instance
 from .metrics import fault_classification_metrics, paper_micro_metrics
 from .sampling import extract_benchmark2_samples
 from .schema import REAL_ANOMALY_CODES, transition_code
@@ -94,7 +94,7 @@ def benchmark_control_cases(data_root: Path, predictions: Path):
 def simulation_cases(data_root: Path):
     """Yield each eligible simulated recording and its Benchmark 2 windows."""
     records = [
-        InstanceRecord(path, event, "simulation", path.stem)
+        InstanceRecord(path, event, "simulation")
         for event in REAL_ANOMALY_CODES
         for path in sorted((data_root.resolve() / str(event)).glob("SIMULATED*.csv"))
     ]
@@ -103,7 +103,7 @@ def simulation_cases(data_root: Path):
     eligible = 0
     for record in records:
         frame = load_instance(record)
-        if int(frame["class"].eq(0).sum()) < 1200:
+        if not is_benchmark_eligible(frame):
             continue
         samples = extract_benchmark2_samples(frame, record.event_code)
         if (len(samples.train_labels), len(samples.test_labels)) != (9, 12):
@@ -120,7 +120,7 @@ def simulation_components(data_root: Path, score_windows) -> tuple[pd.DataFrame,
     eligible = []
     for record, _, samples in simulation_cases(data_root):
         train, test, _ = scaled_windows(samples)
-        scores, _, _ = score_windows(train, test)
+        scores = score_windows(train, test)
         rows.append(scores.assign(
             instance_path=record.path.relative_to(data_root.resolve()).as_posix(),
             actual=np.where(samples.test_labels == 0, 1, -1),

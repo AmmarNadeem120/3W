@@ -7,7 +7,6 @@ them with the Benchmark 2 windows.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from time import perf_counter
 
 import numpy as np
 import torch
@@ -92,9 +91,8 @@ def fit_pca_window_scorer(train: np.ndarray, *, device: str = "cuda", score_on_c
     sensors = train.shape[-1]
     nominal = torch.as_tensor(train.reshape(-1, sensors), dtype=torch.float64, device=device)
     center = nominal.mean(0)
-    _, singular, axes = torch.linalg.svd(nominal - center, full_matrices=False, driver="gesvd")
+    _, _, axes = torch.linalg.svd(nominal - center, full_matrices=False, driver="gesvd")
     basis = axes[:sensors // 2]
-    variance_ratio = (singular.square() / singular.square().sum())[:sensors // 2].tolist()
     if score_on_cpu:
         center, basis = center.cpu().numpy(), basis.cpu().numpy()
 
@@ -105,23 +103,7 @@ def fit_pca_window_scorer(train: np.ndarray, *, device: str = "cuda", score_on_c
         centered = torch.as_tensor(windows, dtype=torch.float64, device=device) - center
         return (centered - (centered @ basis.T) @ basis).square().mean((1, 2)).cpu().numpy()
 
-    return score, variance_ratio
-
-
-def pca_window_scores(
-    train: np.ndarray, test: np.ndarray, *, device: str = "cuda",
-) -> tuple[np.ndarray, np.ndarray, list[float], dict[str, float]]:
-    """Measure standardized squared reconstruction error for each window."""
-    start = perf_counter()
-    score, variance_ratio = fit_pca_window_scorer(train, device=device)
-    train_scores = score(train)
-    training_seconds = perf_counter() - start
-    start = perf_counter()
-    test_scores = score(test)
-    return train_scores, test_scores, variance_ratio, {
-        "training_seconds": training_seconds,
-        "testing_seconds": perf_counter() - start,
-    }
+    return score
 
 
 def train_neural_detector(

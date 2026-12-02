@@ -95,12 +95,12 @@ if (-not (Test-Path $Modern)) {
     Say 'creating .venv (Python 3.12)'
     Native (Find-ModernPython) @('-m', 'venv', '.venv')
 }
-$requirementsHash = Sha256 'requirements.txt'
+$installFingerprint = "$(Sha256 'requirements.txt'):$(Sha256 'pyproject.toml')"
 $modernReady = '.venv/.requirements-sha256'
-if ($localModern -and (-not (Test-Path $modernReady) -or (Get-Content $modernReady -Raw).Trim() -ne $requirementsHash)) {
+if ($localModern -and (-not (Test-Path $modernReady) -or (Get-Content $modernReady -Raw).Trim() -ne $installFingerprint)) {
     Say 'installing requirements.txt (CUDA build of PyTorch)'
     Native $Modern @('-m', 'pip', 'install', '-r', 'requirements.txt')
-    Set-Content -Path $modernReady -Value $requirementsHash -Encoding ascii
+    Set-Content -Path $modernReady -Value $installFingerprint -Encoding ascii
 }
 $env:PYTHONPATH = $PythonPath
 Native $Modern @('-c', "import torch, sys; assert torch.cuda.is_available(), '$cudaRequired'; print('modern python', sys.version.split()[0], 'torch', torch.__version__, torch.cuda.get_device_name(0))")

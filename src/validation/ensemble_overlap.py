@@ -19,13 +19,13 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 import torch
 
-from process_sentinel.three_w.benchmark2_comparison import (
+from oil_well_fault_detection.three_w.benchmark2_comparison import (
     FULL_ENSEMBLE, PUBLISHED_DATA_SHA256, fit_training_window_transform, score_candidates,
 )
-from process_sentinel.three_w.benchmark2_models import ComparisonSettings
-from process_sentinel.three_w.data import dataset_fingerprint
-from process_sentinel.three_w.detection_evaluation import aligned_benchmark_cases, simulation_cases
-from process_sentinel.three_w.operating_points import cutoff_sweep, summarize_decisions, threshold_for_budget
+from oil_well_fault_detection.three_w.benchmark2_models import ComparisonSettings
+from oil_well_fault_detection.three_w.data import dataset_fingerprint
+from oil_well_fault_detection.three_w.detection_evaluation import aligned_benchmark_cases, simulation_cases
+from oil_well_fault_detection.three_w.operating_points import cutoff_sweep, summarize_decisions, threshold_for_budget
 from src.validation.audit_sampler_overlap import separated_fit
 
 

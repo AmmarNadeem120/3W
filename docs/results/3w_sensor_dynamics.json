@@ -194,16 +194,6 @@
           ]
         }
       }
-    },
-    "timing_seconds_including_features": {
-      "training_seconds": {
-        "mean": 0.003076261111548067,
-        "std": 0.001586181206712702
-      },
-      "testing_seconds": {
-        "mean": 0.0016278583336518044,
-        "std": 0.0003692171935442621
-      }
     }
   },
   "short_window": {
@@ -400,16 +390,6 @@
             0.25685464657891127
           ]
         }
-      }
-    },
-    "timing_seconds_including_features": {
-      "training_seconds": {
-        "mean": 0.003009172216277673,
-        "std": 0.001618635320620687
-      },
-      "testing_seconds": {
-        "mean": 0.0015815944482003236,
-        "std": 0.00029060555383778215
       }
     }
   }

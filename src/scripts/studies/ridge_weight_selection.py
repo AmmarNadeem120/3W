@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from process_sentinel.three_w.detection_evaluation import simulation_components
-from process_sentinel.three_w.sensor_dynamics import (
+from oil_well_fault_detection.three_w.detection_evaluation import simulation_components
+from oil_well_fault_detection.three_w.sensor_dynamics import (
     WEIGHTS,
     DynamicsAlarm,
     component_scores,
@@ -22,13 +22,13 @@ from process_sentinel.three_w.sensor_dynamics import (
 
 def score_components(train: np.ndarray, test: np.ndarray, alarm: DynamicsAlarm):
     settings = ((alarm.neighbors, alarm.metric),)
-    components, fit_seconds, test_seconds = component_scores(
+    components = component_scores(
         train, test, settings, suffix_lengths=(alarm.suffix_seconds,),
     )
     components[f"cross_sensor_{alarm.neighbors}_{alarm.metric}"] = cross_sensor_scores(
         train, test, alarm.neighbors, alarm.metric,
     )
-    return components, fit_seconds, test_seconds
+    return components
 
 
 def audit(simulation_root: Path, source: bytes):

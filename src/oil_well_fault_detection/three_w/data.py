@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
-from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from .schema import EXPECTED_COLUMNS, NORMAL_CLASS, REAL_ANOMALY_CODES, SENSOR_COLUMNS
@@ -20,24 +18,16 @@ class InstanceRecord:
     path: Path
     event_code: int
     well: str
-    instance_id: str
-
-    def serializable(self, root: Path | None = None) -> dict[str, Any]:
-        values = asdict(self)
-        values["path"] = str(
-            self.path.relative_to(root) if root is not None else self.path
-        ).replace("\\", "/")
-        return values
 
 
 def _parse_instance(path: Path, event_code: int) -> InstanceRecord:
     try:
-        well, instance_id = path.stem.split("_", maxsplit=1)
+        well, _ = path.stem.split("_", maxsplit=1)
     except ValueError as error:
         raise ValueError(f"Invalid 3W instance filename: {path.name}") from error
     if not well.startswith("WELL-"):
         raise ValueError(f"Invalid 3W well identifier: {well}")
-    return InstanceRecord(path.resolve(), event_code, well, instance_id)
+    return InstanceRecord(path.resolve(), event_code, well)
 
 
 def discover_real_fault_instances(root: Path) -> list[InstanceRecord]:
@@ -74,29 +64,9 @@ def load_instance(record: InstanceRecord | Path) -> pd.DataFrame:
     return frame
 
 
-def audit_instance(frame: pd.DataFrame, event_code: int) -> dict[str, Any]:
-    """Summarize eligibility and the preprocessing challenges we must handle."""
-    if tuple(frame.columns) != EXPECTED_COLUMNS:
-        raise ValueError("Instance must use the canonical 3W schema")
-    labels = frame["class"].to_numpy(dtype=float, copy=False)
-    normal_observations = int(np.count_nonzero(labels == NORMAL_CLASS))
-    transition_observations = int(np.count_nonzero(labels == event_code + 100))
-    in_regime_observations = int(np.count_nonzero(labels == event_code))
-    missing = frame.loc[:, SENSOR_COLUMNS].isna().mean()
-    observed = frame.loc[:, SENSOR_COLUMNS].notna().sum()
-    return {
-        "rows": int(len(frame)),
-        "normal_observations": normal_observations,
-        "transition_observations": transition_observations,
-        "in_regime_observations": in_regime_observations,
-        "eligible": normal_observations >= 20 * 60,
-        "missing_fraction_by_sensor": {
-            name: float(missing[name]) for name in SENSOR_COLUMNS
-        },
-        "observed_values_by_sensor": {
-            name: int(observed[name]) for name in SENSOR_COLUMNS
-        },
-    }
+def is_benchmark_eligible(frame: pd.DataFrame) -> bool:
+    """Require 20 minutes of normal readings at one observation per second."""
+    return bool(frame["class"].eq(NORMAL_CLASS).sum() >= 20 * 60)
 
 
 def dataset_fingerprint(records: list[InstanceRecord], root: Path) -> str:

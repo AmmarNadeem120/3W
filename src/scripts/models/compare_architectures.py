@@ -13,8 +13,8 @@ from pathlib import Path
 import pandas as pd
 import torch
 
-from process_sentinel.three_w.benchmark2_comparison import run_comparison
-from process_sentinel.three_w.benchmark2_models import ComparisonSettings
+from oil_well_fault_detection.three_w.benchmark2_comparison import run_comparison
+from oil_well_fault_detection.three_w.benchmark2_models import ComparisonSettings
 
 
 def main() -> None:

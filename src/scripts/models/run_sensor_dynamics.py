@@ -13,15 +13,15 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-from process_sentinel.three_w.benchmark2_comparison import CONTROL, PUBLISHED_DATA_SHA256, scaled_windows
-from process_sentinel.three_w.detection_evaluation import (
+from oil_well_fault_detection.three_w.benchmark2_comparison import CONTROL, PUBLISHED_DATA_SHA256, scaled_windows
+from oil_well_fault_detection.three_w.detection_evaluation import (
     benchmark_control_cases,
     instance_metrics,
     paired_well_intervals,
     simulation_components,
     summarize_models,
 )
-from process_sentinel.three_w.sensor_dynamics import (
+from oil_well_fault_detection.three_w.sensor_dynamics import (
     FULL,
     SUFFIX_LENGTHS,
     DynamicsAlarm,
@@ -38,17 +38,15 @@ def write_json(path: Path, data: dict) -> None:
 
 def evaluate(
     data_root: Path, baseline_path: Path, alarm: DynamicsAlarm,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+) -> pd.DataFrame:
     predictions = []
-    timings = []
     variants = alarm.ablations()
     distance_settings = ((alarm.neighbors, alarm.metric),)
     suffix_lengths = (alarm.suffix_seconds,) if alarm.suffix_seconds else ()
     for _, samples, expected in benchmark_control_cases(data_root, baseline_path):
         predictions.append(expected)
-        path = expected["instance_path"].iloc[0]
         train, test, _ = scaled_windows(samples)
-        scores, fit, score = component_scores(train, test, distance_settings, suffix_lengths=suffix_lengths)
+        scores = component_scores(train, test, distance_settings, suffix_lengths=suffix_lengths)
         k, distance = distance_settings[0]
         column_suffix = f"{k}_{distance}"
         component_columns = {
@@ -59,9 +57,6 @@ def evaluate(
             component_columns["suffix_log_distance"] = scores[
                 f"level{suffix_lengths[0]}_{column_suffix}"
             ].to_numpy()
-        timings.append({
-            "instance_path": path, "training_seconds": fit, "testing_seconds": score,
-        })
         for name, variant in variants.items():
             margins = variant.scores(scores)
             predictions.append(expected.assign(
@@ -69,7 +64,7 @@ def evaluate(
                 score=np.exp(margins), threshold=np.exp(variant.log_threshold),
                 **component_columns,
             ))
-    return pd.concat(predictions, ignore_index=True), pd.DataFrame(timings)
+    return pd.concat(predictions, ignore_index=True)
 
 
 def main() -> None:
@@ -90,7 +85,6 @@ def main() -> None:
             scorer = partial(component_scores, suffix_lengths=SUFFIX_LENGTHS if args.multiscale else ())
             components, provenance = simulation_components(args.data_root, scorer)
             result = {**provenance, **select_alarm(components, SIMULATED_BUDGET, multiscale=args.multiscale)}
-        components.to_csv(args.output / "simulation_components.csv", index=False)
         write_json(freeze, result)
         print(json.dumps(result["selected"], indent=2))
         return
@@ -100,7 +94,7 @@ def main() -> None:
         key: selection[key] for key in DynamicsAlarm.__dataclass_fields__ if key in selection
     })
     with threadpool_limits(limits=1):
-        windows, timings = evaluate(args.data_root, args.baseline, alarm)
+        windows = evaluate(args.data_root, args.baseline, alarm)
     cases = instance_metrics(windows)
     if not windows.groupby("model").size().eq(432).all() or len(cases) != 36 * 5:
         raise ValueError("Expected 432 fixed windows for each reference and ablation")
@@ -113,12 +107,9 @@ def main() -> None:
         "paired_against_reference": {
             CONTROL: paired_well_intervals(cases)[primary],
         },
-        "timing_seconds_including_features": timings[["training_seconds", "testing_seconds"]]
-        .agg(["mean", "std"]).to_dict(),
     }
     windows.to_csv(args.output / "predictions_by_window.csv", index=False)
     cases.to_csv(args.output / "metrics_by_instance.csv", index=False)
-    timings.to_csv(args.output / "timing_by_instance.csv", index=False)
     write_json(args.output / "summary.json", report)
     for model, result in report["models"].items():
         fault = result["pooled_fault_metrics"]

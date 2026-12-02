@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from itertools import product
-from time import perf_counter
 
 import numpy as np
 import pandas as pd
@@ -74,12 +73,9 @@ def fit_change_scorer(
 def score_change_components(
     train: np.ndarray, test: np.ndarray, parent: DynamicsAlarm, *,
     relationship_view: str = "pca", device: str = "cuda",
-):
-    start = perf_counter()
+) -> pd.DataFrame:
     predict = fit_change_scorer(train, parent, relationship_view=relationship_view, device=device)
-    fitted = perf_counter()
-    scores = predict(test)
-    return scores, fitted - start, perf_counter() - fitted
+    return predict(test)
 
 
 @dataclass(frozen=True)
@@ -117,7 +113,7 @@ def evaluate_change_rules(
     for _, samples, control_rows in benchmark_control_cases(data_root, control):
         rows.append(control_rows)
         train, test, _ = scaled_windows(samples)
-        scores, _, _ = score_change_components(
+        scores = score_change_components(
             train, test, parent, relationship_view=relationship_view, device=device,
         )
         original = scores["base"].to_numpy() > parent.log_threshold

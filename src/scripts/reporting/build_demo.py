@@ -16,13 +16,13 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-from process_sentinel.three_w.benchmark2_comparison import (
+from oil_well_fault_detection.three_w.benchmark2_comparison import (
     DAE_MODEL, FULL_ENSEMBLE, LSTM, PCA_MODEL, TRANSFORMER, scaled_windows,
 )
-from process_sentinel.three_w.detection_evaluation import benchmark_control_cases
-from process_sentinel.three_w.metrics import fault_classification_metrics
-from process_sentinel.three_w.sensor_change import FULL_WINDOW_SCREEN, SCREEN, ChangeRule
-from process_sentinel.three_w.sensor_dynamics import DynamicsAlarm
+from oil_well_fault_detection.three_w.detection_evaluation import benchmark_control_cases
+from oil_well_fault_detection.three_w.metrics import fault_classification_metrics
+from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN, SCREEN, ChangeRule
+from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
 from src.scripts.studies.flagship_ablation import VARIANTS, Variant, decisions
 
 
