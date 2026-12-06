@@ -49,7 +49,13 @@ New-Item -ItemType Directory -Force runs, runs/3w-prediction-latency, runs/3w-sa
 $log = 'runs/reproduce.log'
 if (-not $Resume) { Set-Content -Path $log -Value "started $(Get-Date)" -Encoding utf8 }
 
-function Say([string]$text) { Write-Host $text; Add-Content $log $text -Encoding utf8 }
+function Say([string]$text) {
+    Write-Host $text
+    # Retry briefly if another program is reading the log at the same moment.
+    for ($attempt = 0; $attempt -lt 50; $attempt++) {
+        try { Add-Content $log $text -Encoding utf8 -ErrorAction Stop; return } catch { Start-Sleep -Milliseconds 200 }
+    }
+}
 
 function Native([string]$exe, [string[]]$arguments) {
     $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
