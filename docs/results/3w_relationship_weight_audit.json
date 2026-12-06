@@ -141,5 +141,257 @@
       "false_alarms": 199,
       "decisions_changed_vs_selected_ridge": 0
     }
-  ]
+  ],
+  "flagship_sensitivity": {
+    "config": {
+      "parent": {
+        "neighbors": 9,
+        "metric": "euclidean",
+        "forecast_weight": 0.15,
+        "log_threshold": 1.1786549963416462
+      },
+      "relationship": {
+        "view": "cross_sensor",
+        "weight": 0.05
+      },
+      "screen": {
+        "kind": "Short-window detector with borderline alarm screening",
+        "view": "block_shift",
+        "band_or_weight": 0.025,
+        "evidence": 0.4054651081081644,
+        "threshold": 1.1786549963416462
+      },
+      "provenance": {
+        "simulation_instances": 426,
+        "simulation_data_sha256": "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376ad559",
+        "original_pca_screen_calibration_sha256": "311b7153454964a386a8ced1ddb43cf6d66b68a91a922c839344b72a360ba708"
+      }
+    },
+    "grid": [
+      {
+        "relationship": "none",
+        "relationship_weight": 0.0,
+        "forecast_weight": 0.0,
+        "correct": 4678,
+        "faults_caught": 2365,
+        "false_alarms": 243
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.05,
+        "forecast_weight": 0.0,
+        "correct": 4684,
+        "faults_caught": 2363,
+        "false_alarms": 235
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.15,
+        "forecast_weight": 0.0,
+        "correct": 4687,
+        "faults_caught": 2361,
+        "false_alarms": 230
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.3,
+        "forecast_weight": 0.0,
+        "correct": 4686,
+        "faults_caught": 2357,
+        "false_alarms": 227
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.05,
+        "forecast_weight": 0.0,
+        "correct": 4679,
+        "faults_caught": 2365,
+        "false_alarms": 242
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.15,
+        "forecast_weight": 0.0,
+        "correct": 4685,
+        "faults_caught": 2365,
+        "false_alarms": 236
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.3,
+        "forecast_weight": 0.0,
+        "correct": 4688,
+        "faults_caught": 2359,
+        "false_alarms": 227
+      },
+      {
+        "relationship": "none",
+        "relationship_weight": 0.0,
+        "forecast_weight": 0.05,
+        "correct": 4688,
+        "faults_caught": 2361,
+        "false_alarms": 229
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.05,
+        "forecast_weight": 0.05,
+        "correct": 4690,
+        "faults_caught": 2361,
+        "false_alarms": 227
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.15,
+        "forecast_weight": 0.05,
+        "correct": 4697,
+        "faults_caught": 2361,
+        "false_alarms": 220
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.3,
+        "forecast_weight": 0.05,
+        "correct": 4693,
+        "faults_caught": 2350,
+        "false_alarms": 213
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.05,
+        "forecast_weight": 0.05,
+        "correct": 4690,
+        "faults_caught": 2361,
+        "false_alarms": 227
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.15,
+        "forecast_weight": 0.05,
+        "correct": 4697,
+        "faults_caught": 2361,
+        "false_alarms": 220
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.3,
+        "forecast_weight": 0.05,
+        "correct": 4695,
+        "faults_caught": 2352,
+        "false_alarms": 213
+      },
+      {
+        "relationship": "none",
+        "relationship_weight": 0.0,
+        "forecast_weight": 0.15,
+        "correct": 4711,
+        "faults_caught": 2354,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.05,
+        "forecast_weight": 0.15,
+        "correct": 4711,
+        "faults_caught": 2354,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.15,
+        "forecast_weight": 0.15,
+        "correct": 4707,
+        "faults_caught": 2350,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.3,
+        "forecast_weight": 0.15,
+        "correct": 4707,
+        "faults_caught": 2350,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.05,
+        "forecast_weight": 0.15,
+        "correct": 4711,
+        "faults_caught": 2354,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.15,
+        "forecast_weight": 0.15,
+        "correct": 4709,
+        "faults_caught": 2352,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.3,
+        "forecast_weight": 0.15,
+        "correct": 4708,
+        "faults_caught": 2351,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "none",
+        "relationship_weight": 0.0,
+        "forecast_weight": 0.3,
+        "correct": 4709,
+        "faults_caught": 2352,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.05,
+        "forecast_weight": 0.3,
+        "correct": 4708,
+        "faults_caught": 2351,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.15,
+        "forecast_weight": 0.3,
+        "correct": 4707,
+        "faults_caught": 2343,
+        "false_alarms": 192
+      },
+      {
+        "relationship": "pca",
+        "relationship_weight": 0.3,
+        "forecast_weight": 0.3,
+        "correct": 4705,
+        "faults_caught": 2339,
+        "false_alarms": 190
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.05,
+        "forecast_weight": 0.3,
+        "correct": 4709,
+        "faults_caught": 2352,
+        "false_alarms": 199
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.15,
+        "forecast_weight": 0.3,
+        "correct": 4708,
+        "faults_caught": 2344,
+        "false_alarms": 192
+      },
+      {
+        "relationship": "cross_sensor",
+        "relationship_weight": 0.3,
+        "forecast_weight": 0.3,
+        "correct": 4704,
+        "faults_caught": 2339,
+        "false_alarms": 191
+      }
+    ]
+  }
 }

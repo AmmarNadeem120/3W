@@ -19,10 +19,11 @@
 \begin{abstract}
 The original 3W anomaly detection benchmark tests whether a model fitted
 on normal oil-well readings can identify windows that contain a fault.
-I reproduced the Vargas and Fernandes benchmark models and evaluated a detector that uses
-sensor levels, same-time cross-sensor ridge residuals, and causal ridge
-forecast errors. A separate block-shift score confirms borderline alarms.
-On the original 432 real test windows, the detector achieved
+I reproduced the Vargas and Fernandes benchmark models and evaluated
+reconstruction models, sequence forecasters, an ensemble, and screened ridge.
+The ridge detector combines sensor levels with cross-sensor and forecast
+errors, then double-checks borderline alarms. On the 432 original real
+test windows it achieved
 \textbf{87.50\% mean micro-F1}, compared with \textbf{72.69\%} for
 Vargas Isolation Forest and \textbf{87.04\%} for Fernandes Local Outlier
 Factor (LOF). The detector caught 180 fault windows and raised 18 false
@@ -33,13 +34,13 @@ fault windows.
 \end{abstract}
 
 \section{Research question and evaluation protocol}
-False alarms cost operators time, and a fault detector also needs to react
-early enough to be useful. Can a detector that scores normal sensor
-levels, relationships, and short-term changes make more correct decisions
-with fewer false alarms than the published 3W Benchmark 2 models? I compare
-the flagship with reproduced Vargas Isolation Forest and Fernandes LOF
-on the same test windows and report how their fault coverage differs.
-The data come from the original public 3W release \cite{vargas}.
+Can we improve on the published 3W Benchmark 2 results by building and
+comparing different machine learning models for oil-well fault detection?
+I reproduce Vargas Isolation Forest and Fernandes LOF, then evaluate
+reconstruction, forecasting, ensemble, and ridge detectors on the same
+test windows. I compare mean micro-F1 and report fault recall and
+false-positive rates to show how the detectors' errors differ. The data
+come from the original public 3W release \cite{vargas}.
 
 The pinned authors' notebook considered 52 real recordings and retained
 36 from 15 wells. It fits a separate model for each recording using nine
@@ -96,24 +97,27 @@ score to raise an alarm.
 The cutoff study uses two cohorts from 3W. For each of the 426 simulated
 recordings, I fitted the four models on nine earlier healthy windows and
 scored 12 later windows. Fitting and validation timestamps were disjoint.
-The 5,112 labeled simulated windows determined the cutoff. I tested 3,197
-multipliers, maximizing correct decisions with at most 127 false alarms
-among 2,556 normal validation windows. This is a 5\% budget rounded down
-to a whole window. Ties favor fewer false alarms, then higher fault F1.
-Table~\ref{tab:validation} shows four of the tested configurations.
+The 5,112 labeled simulated windows determined the cutoff. I tested all
+3,197 cutoffs that changed the set of alarms, including the starting case
+that flags every window. Candidate 856 was the unique accuracy maximum
+at 4,715 correct decisions (92.23\%). An earlier selection rule required a
+validation false-positive rate of at most 5\%. Rechecking the saved
+simulation scores with accuracy as the sole objective returned the same
+cutoff. The \href{\projectrepo/docs/explorer/index.html}{benchmark explorer}
+plots the full sweep and marks 5\% as a visual reference.
 
 \begin{table}[H]
 \centering
-\caption{Candidate cutoff multipliers on 5,112 simulated validation windows.}
+\caption{The original cutoff and candidates near the validation accuracy maximum.}
 \label{tab:validation}
 \begin{tabularx}{\linewidth}{@{}Yrrr@{}}
 \toprule
-Multiplier \(\tau\) & Correct / 5,112 & Faults caught / 2,556 & False alarms / 2,556 \\
+Cutoff (looser to stricter) & Correct / 5,112 & Faults caught / 2,556 & False alarms / 2,556 \\
 \midrule
-123,053.507 & 4,713 & 2,250 & 93 \\
-124,054.990 & 4,714 & 2,250 & 92 \\
-\metric{124,517.026 (selected)} & \metric{4,715} & \metric{2,250} & \metric{91} \\
-126,319.489 & 4,714 & 2,249 & 91 \\
+Original (same decisions as 185) & 3,140 & 2,513 & 1,929 \\
+Candidate 855 & 4,714 & 2,250 & 92 \\
+\metric{Candidate 856 (selected)} & \metric{4,715} & \metric{2,250} & \metric{91} \\
+Candidate 857 & 4,714 & 2,249 & 91 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -215,22 +219,22 @@ on 107 recordings drawn from the existing simulation calibration pool.
 
 \begin{table}[H]
 \centering
-\caption{Selected results on the original 432 windows. Fault precision, recall,
-and F1 use the pooled fault-positive class.}
+\caption{Selected results on the original 432 windows. Precision and recall
+treat faults as the positive class. FPR is the false-positive rate.}
 \label{tab:results}
-\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
 \toprule
-Detector & Micro-F1 & Precision & Recall & Fault F1 & FPR \\
+Detector & Mean micro-F1 & Precision & Recall & FPR \\
 \midrule
-Vargas Isolation Forest, exact replay & 72.69\% & 73.33\% & 71.30\% & 72.30\% & 25.93\% \\
-Fernandes LOF, notebook rerun & 87.04\% & 83.90\% & 91.67\% & 87.61\% & 17.59\% \\
-PCA reconstruction & 66.44\% & 60.11\% & 97.69\% & 74.43\% & 64.81\% \\
-Denoising autoencoder & 59.03\% & 55.04\% & 98.61\% & 70.65\% & 80.56\% \\
-Stacked LSTM & 76.16\% & 72.16\% & 85.19\% & 78.13\% & 32.87\% \\
-Causal Transformer & 72.45\% & 74.62\% & 68.06\% & 71.19\% & 23.15\% \\
-Four-model ensemble, original cutoff & 62.50\% & 57.26\% & 98.61\% & 72.45\% & 73.61\% \\
-Ensemble, simulation-selected cutoff & 69.44\% & 98.84\% & 39.35\% & 56.29\% & 0.46\% \\
-\metric{Full-window screened ridge} & \metric{87.50\%} & \metric{90.91\%} & \metric{83.33\%} & \metric{86.96\%} & \metric{8.33\%} \\
+Vargas Isolation Forest, exact replay & 72.69\% & 73.33\% & 71.30\% & 25.93\% \\
+Fernandes LOF, notebook rerun & 87.04\% & 83.90\% & 91.67\% & 17.59\% \\
+PCA reconstruction & 66.44\% & 60.11\% & 97.69\% & 64.81\% \\
+Denoising autoencoder & 59.03\% & 55.04\% & 98.61\% & 80.56\% \\
+Stacked LSTM & 76.16\% & 72.16\% & 85.19\% & 32.87\% \\
+Causal Transformer & 72.45\% & 74.62\% & 68.06\% & 23.15\% \\
+Four-model ensemble, original cutoff & 62.50\% & 57.26\% & 98.61\% & 73.61\% \\
+Ensemble, simulation-selected cutoff & 69.44\% & 98.84\% & 39.35\% & 0.46\% \\
+\metric{Full-window screened ridge} & \metric{87.50\%} & \metric{90.91\%} & \metric{83.33\%} & \metric{8.33\%} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -307,8 +311,6 @@ changes near onset more influence, I added a level score for the final
 30 readings and lowered the forecast weight from 30\% to 15\%.
 The combined change caught four additional faults and added one false
 alarm. The short-window model matched Fernandes's published aggregate.
-A follow-up with PCA disabled found that the lower forecast weight
-accounted for most of the gain in the two-branch comparison.
 
 \textbf{Revision 2.}
 I used the block-shift screen to corroborate alarms just above the
@@ -339,11 +341,6 @@ Final: full-window screened ridge & 378 & 87.50\% & 180 & 18 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-The separate two-signal rescue experiment added four fault detections
-and four false alarms. It left micro-F1 at 87.27\%, increased first
-sampled detections from 16 to 18 of 36, and reduced the median delay
-among the same 35 detected episodes from 122 seconds to zero.
 
 \section{Limitations and conclusion}
 The benchmark measures sampled-window behavior on recordings with known

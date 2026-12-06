@@ -1,0 +1,155 @@
+<!doctype html>
+<!-- AI assistance: OpenAI Codex adapted the project scripts for browser reading. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recording guide | 3W Oil-Well Fault Detection</title>
+  <style>
+    :root { color-scheme: dark; font: 17px/1.65 "Segoe UI", system-ui, sans-serif; background: #111319; color: #e7ebf3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #9bc8ff; text-underline-offset: .22em; }
+    a:focus-visible { outline: 2px solid #f4ce8d; outline-offset: 4px; }
+    nav { position: sticky; top: 0; z-index: 1; background: #181c25; border-bottom: 1px solid #343e52; }
+    nav div { max-width: 55rem; margin: auto; padding: .65rem 1.25rem; display: flex; gap: .35rem 1.35rem; flex-wrap: wrap; }
+    nav a { font-size: .9rem; font-weight: 650; }
+    main { max-width: 55rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1, h2, h3 { line-height: 1.18; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.65rem); margin: 0 0 1rem; letter-spacing: -.02em; }
+    h2 { font-size: 1.5rem; margin: 2.6rem 0 1rem; padding-top: 1.15rem; border-top: 1px solid #343e52; }
+    h3 { font-size: 1.15rem; margin: 1.85rem 0 .6rem; }
+    :target { scroll-margin-top: 5.5rem; }
+    p, ol, ul { margin: 0 0 .9rem; }
+    li { margin-bottom: .38rem; }
+    .cue { color: #c0cadb; font-size: .94rem; }
+    .cue strong { color: #f2cf93; }
+    .time { color: #a9c7ee; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    blockquote { margin: 0 0 1.25rem; padding: .85rem 1rem; border-left: 3px solid #80b4f4; border-radius: 0 .45rem .45rem 0; background: #1b2230; }
+    blockquote p:last-child { margin-bottom: 0; }
+    code { font-size: .87em; overflow-wrap: anywhere; }
+    pre { padding: .85rem 1rem; background: #1b2230; border-radius: .45rem; overflow: auto; }
+    pre code { overflow-wrap: normal; }
+    @media print {
+      :root { color-scheme: light; background: white; color: black; font-size: 11pt; }
+      nav { display: none; }
+      main { max-width: none; padding: 0; }
+      h2, h3, .cue { break-after: avoid; }
+      blockquote, pre { background: white; }
+      blockquote { border-left: 2px solid #6a6a6a; }
+      .cue, .cue strong, .time, a { color: inherit; }
+      pre { white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Recording guide sections">
+    <div>
+      <a href="#before-recording">Setup</a>
+      <a href="#demo">Project demo</a>
+      <a href="#walkthrough">Technical walkthrough</a>
+      <a href="#after-recording">After recording</a>
+    </div>
+  </nav>
+  <main>
+    <h1>3W Oil-Well Fault Detection Recording Guide</h1>
+    <p>Record two videos. Read the blockquotes aloud and use the on-screen cues to show the evidence as you talk. Aim for about <strong>4 minutes</strong> for the demo and <strong>8 minutes</strong> for the technical walkthrough, including clicks and pauses. The <a href="https://sites.duke.edu/cs372s26/20-2/#submission-requirements">Spring 2026 assignment page</a> gives ranges of 3–5 and 5–10 minutes. Check the <a href="https://www-ece386-f16-359885.pages.oit.duke.edu/content/project/project.html">current assignment instructions</a> for this term's limits and upload instructions.</p>
+    <h2 id="before-recording">Before recording</h2>
+    <ul>
+      <li>Open the <a href="../docs/explorer/index.html">Benchmark Explorer</a> locally in Chrome or Edge. It works with the saved predictions. Run the <a href="../SETUP.md#one-step-reproduction">setup</a> ahead of time if you want a terminal showing the reproduction results.</li>
+      <li>Make a brief test clip. Use 16:9 capture, enlarge the browser and editor text, and check that small labels and spoken numbers are clear.</li>
+      <li>Capture the browser for the demo. Preset <strong>Cross-sensor ridge</strong> and <strong>Vargas Isolation Forest</strong>, and dry-run both selections and the recording replay.</li>
+      <li>For the walkthrough, preload the linked code and explorer sections. Use the display command below or the saved example at the end of <a href="../docs/explorer/index.html#iterations">Flagship model iterations</a>.</li>
+    </ul>
+    <h2 id="demo">Project demo</h2>
+    <h3><span class="time">0:00–0:45</span> Why the alarms matter</h3>
+    <p class="cue"><strong>On screen.</strong> Start on the <a href="../docs/explorer/index.html">Benchmark Explorer</a>. Briefly point to the project and published model selectors.</p>
+    <blockquote>
+      <p>Hi, I’m Ammar Nadeem. An oil well produces a stream of pressure, temperature, and flow readings. When those readings change, someone has to decide whether the change is routine or worth investigating. A missed alarm can leave a problem unchecked. Too many false alarms can send people to investigate equipment that’s working normally. I built several ways to detect faults and tested them on the same recordings as two published studies to see if I could improve on their results.</p>
+    </blockquote>
+    <h3><span class="time">0:45–1:30</span> What the detector looks for</h3>
+    <p class="cue"><strong>On screen.</strong> Choose <strong>Cross-sensor ridge</strong> and <strong>Vargas Isolation Forest</strong>, then click <strong>Run evaluation</strong>. Pause on the architecture card.</p>
+    <blockquote>
+      <p>I give the detector examples of healthy readings from the same recording so it can learn what’s usual. Then it looks at three minutes of readings at a time. It checks whether the readings are at unusual levels, whether sensors disagree, or whether the readings change in a surprising way. For example, a flow reading can look fine on its own but be unusually low for the pressure at that moment. If the detector is just barely about to raise an alarm, it double-checks whether the readings shifted unusually during that stretch.</p>
+    </blockquote>
+    <h3><span class="time">1:30–2:45</span> What happened on real recordings</h3>
+    <p class="cue"><strong>On screen.</strong> Show the two confusion matrices. Point to <strong>Fault caught</strong> and <strong>False alarm</strong> for each model. Switch the published model to <strong>Fernandes Local Outlier Factor</strong>, then click <strong>Run evaluation</strong> again.</p>
+    <blockquote>
+      <p>I reran two published detectors and compared all three on the same four hundred and thirty-two snapshots from real recordings. Half were labeled normal and half showed a fault. Each detector had to decide whether to raise an alarm on each snapshot.</p>
+      <p>My detector caught one hundred and eighty of the fault windows and gave eighteen false alarms. The Vargas detector caught one hundred and fifty-four and gave fifty-six false alarms. So on these recordings, mine caught more faults and gave fewer false alarms.</p>
+      <p>The Fernandes detector caught one hundred and ninety-eight fault windows and gave thirty-eight false alarms. That’s a different tradeoff. My detector gave operators twenty fewer false alarms than Fernandes, while Fernandes caught eighteen more fault windows.</p>
+    </blockquote>
+    <h3><span class="time">2:45–3:35</span> Show one event</h3>
+    <p class="cue"><strong>On screen.</strong> Switch back to Vargas, run the evaluation, and scroll to <strong>Recording decisions</strong>. Select <code>WELL-00006_20170801063614</code>. Click <strong>Window 6</strong>, then <strong>Window 7</strong> and <strong>Window 8</strong>.</p>
+    <blockquote>
+      <p>Here’s one of the actual recordings. The top row shows what was happening in the data, and the next rows show each detector’s decisions. The fault started six minutes and fifty-two seconds after Window Six ended. My detector cleared that normal window. It missed the first sampled window labeled as a fault, then raised an alarm on the next sampled window. This is what the overall score can hide. A detector can be better across the whole benchmark and still miss an important early warning.</p>
+    </blockquote>
+    <h3><span class="time">3:35–4:00</span> What the result supports</h3>
+    <p class="cue"><strong>On screen.</strong> Return to <strong>Evaluation results</strong> with ridge and Vargas selected.</p>
+    <blockquote>
+      <p>These results show the tradeoff on recorded data. The next thing I’d want to measure is how early an alarm comes in a continuous recording and how many false alarms it raises over an hour of normal operation. That’s the information an operator would need to decide whether to rely on it.</p>
+    </blockquote>
+    <h2 id="walkthrough">Technical walkthrough</h2>
+    <h3><span class="time">0:00–0:45</span> Research question and repository</h3>
+    <p class="cue"><strong>On screen.</strong> Show the <a href="../README.md">README</a>, then <a href="../SETUP.md#project-files">Project Files in SETUP</a>. Point to the <a href="../src/scripts/models/run_flagship.py#L18">flagship runner</a> and <a href="../models/3w_main_model.json">its configuration</a>.</p>
+    <blockquote>
+      <p>Can we improve on the published 3W Benchmark 2 results by building and comparing different machine learning models for oil-well fault detection? I reproduced Vargas and Fernandes, then built and tested reconstruction models, sequence forecasters, an ensemble, and a ridge detector. The reproduction launcher gets the pinned data and runs the studies. The source directory contains the detector code, paper replays, and evaluation. The models directory stores the frozen settings, and the docs directory contains the numerical results and offline explorer. I’ll follow one window through the best-performing model and show the experiments that shaped it.</p>
+    </blockquote>
+    <h3><span class="time">0:45–1:45</span> Reproduce and align the benchmark</h3>
+    <p class="cue"><strong>On screen.</strong> Show <a href="../src/replays/replay_vargas.py#L245">Vargas replay verification</a>, <a href="../src/replays/replay_fernandes.py#L82">Fernandes replay verification</a>, and <a href="../src/oil_well_fault_detection/three_w/detection_evaluation.py#L31">the alignment check</a>.</p>
+    <blockquote>
+      <p>I first reran the published notebooks using their historical package versions. Vargas matched all two thousand five hundred and ninety-two saved decisions across six models. The Fernandes notebook matched its thirty-six published recording scores, including the eighty-seven point zero four percent mean. This gave me two references I could compare window by window.</p>
+      <p>Benchmark Two uses thirty-six recordings from fifteen wells. Each recording supplies nine healthy fitting windows and twelve scored windows, six normal and six fault. Each window contains one hundred and eighty one-second readings. The alignment check verifies the window IDs and labels before any detector is compared. This is a within-recording task. Every detector gets healthy history from the recording it is scoring.</p>
+    </blockquote>
+    <h3><span class="time">1:45–3:25</span> Trace the three score components</h3>
+    <p class="cue"><strong>On screen.</strong> Open the <a href="../src/oil_well_fault_detection/three_w/features.py#L11">training-only scaler</a>, <a href="../src/oil_well_fault_detection/three_w/sensor_dynamics.py#L31">forecast inputs</a>, <a href="../src/oil_well_fault_detection/three_w/sensor_dynamics.py#L68">ridge fit</a>, and <a href="../src/oil_well_fault_detection/three_w/sensor_dynamics.py#L195">score formula</a>. Keep the <a href="../models/3w_main_model.json">configuration</a> handy.</p>
+    <blockquote>
+      <p>I standardize each sensor using statistics from healthy fitting readings, then apply the same transform to the test window. That puts sensors into comparable units. The detector then compares three kinds of evidence against the healthy windows.</p>
+      <p>First it summarizes each sensor's level and spread over the full window. Second it predicts each sensor from the others at the same instant. The difference between the prediction and the measured reading tells me whether those sensors agree as they usually do. Third, it forecasts the next change using current readings and changes over the past one, five, and fifteen readings. That gives a separate score for behavior over time. Both prediction branches use ridge regression, which adds an L2 penalty to limit large coefficients.</p>
+      <p>Each score is a distance to healthy references divided by a typical distance among those references. I combine the logs of those ratios. Full-window levels get eighty percent, the forecast gets fifteen percent, and cross-sensor ridge gets five percent. That single score now depends on sensor levels, agreement, and motion. The alarm rule uses it to decide whether a second check is needed.</p>
+    </blockquote>
+    <h3><span class="time">3:25–4:25</span> Show how the pieces change one decision</h3>
+    <p class="cue"><strong>On screen.</strong> Show the <a href="../src/oil_well_fault_detection/three_w/sensor_change.py#L89">alarm rule</a> and the example under <a href="../docs/explorer/index.html#iterations">Flagship model iterations</a>. Point to <strong>3.277</strong> and <strong>0.872</strong>.</p>
+    <blockquote>
+      <p>On the ratio scale, a base score at or below three point two five clears the window. Above about three point three three two, it raises an alarm directly. Between those values, the screen requires a second signal. It checks how much the sensor medians change between thirty-second blocks and requires a shift ratio above one point five.</p>
+      <p>This normal window from Well Seventeen is a concrete example. Its base ratio was three point two seven seven, just inside the band. Its shift ratio was zero point eight seven two, so the second check cleared it. Turning on the screen at the final settings cleared this one false alarm and preserved all one hundred and eighty fault detections. You can trace the decision from the score formula through the screen to the saved output.</p>
+    </blockquote>
+    <h3><span class="time">4:25–5:35</span> Compare alternatives and tune one cutoff</h3>
+    <p class="cue"><strong>On screen.</strong> Show the <a href="../docs/3W_REPORT.pdf#page=4">standalone-model results</a>, then the <a href="../docs/explorer/index.html#ensemble-tuning">Claim 7 sweep</a>. Move the slider to a nearby candidate, then click <strong>Go to selected cutoff</strong>.</p>
+    <blockquote>
+      <p>PCA and the denoising autoencoder test reconstruction. The stacked LSTM and causal Transformer test sequence forecasting. I combined their normalized scores to test whether those four ways of scoring a window complement one another. The LSTM led the standalone models in benchmark accuracy, and the Transformer had the fewest false alarms of those four.</p>
+      <p>For the ensemble, I held its four scores and weights fixed and swept three thousand one hundred and ninety-seven cutoff candidates on windows from four hundred and twenty-six simulated recordings. Candidate eight hundred and fifty-six correctly classified ninety-two point two three percent of the validation windows. On the separate real recordings, with fitting overlap removed, correct decisions rose from two hundred and sixty-seven to three hundred. False alarms fell from one hundred and sixty-one to one, while fault detections fell from two hundred and twelve to eighty-five. The thresholds trade off different errors. That’s why I look at both counts.</p>
+    </blockquote>
+    <h3><span class="time">5:35–6:45</span> Explain the ridge revisions and ablation</h3>
+    <p class="cue"><strong>On screen.</strong> Point to the <a href="../docs/explorer/index.html#iterations">revision table</a>. Open the <a href="../docs/explorer/index.html#ablation-study">ablation</a>, reset to <strong>Flagship settings</strong>, turn off <strong>Forecast the next reading</strong>, then reset and try <strong>PCA</strong>, and reset and turn on <strong>Give the last 30 seconds extra weight</strong>.</p>
+    <blockquote>
+      <p>The ridge detector developed from three hundred and seventy-three to three hundred and seventy-eight correct decisions. I first added a recent-level score and reduced the forecast weight, then added the screen, then dropped the recent-level score and tightened the screen.</p>
+      <p>To test these decisions at the final settings, I tested all twenty-four combinations on the same windows and kept the base cutoff fixed. Turning off the forecast caught four more faults and added eleven false alarms. Restoring the separate thirty-second level score cost one detection. Swapping ridge for PCA or turning the relationship branch off gave the same totals at these settings. On the earlier short-window detector, the relationship check removed twenty-five false alarms in simulation. At the final settings it left the totals unchanged, in simulation and on the real windows. I kept ridge because it shows each sensor’s prediction error, and I don’t claim an accuracy gain from it.</p>
+    </blockquote>
+    <h3><span class="time">6:45–8:00</span> Results, timing, and limits</h3>
+    <p class="cue"><strong>On screen.</strong> Show <a href="../README.md#evaluation">the benchmark results</a>, <a href="../docs/explorer/index.html#prediction-latency">Claim 12 timing</a>, and <a href="../docs/validation/OVERLAP_AUDIT.md#original-432-window-benchmark">the overlap audit</a>.</p>
+    <blockquote>
+      <p>On the original benchmark, the flagship scored eighty-seven point five percent, compared with seventy-two point six nine for Vargas and eighty-seven point zero four for Fernandes. The flagship reduced false alarms against both. It caught more faults than Vargas, and Fernandes caught more than the flagship. Mean micro-F1 is the published headline metric. Here it equals the share of correct decisions because every window has one label and each recording supplies twelve decisions. Recall and false-positive rate explain where the errors are.</p>
+      <p>The project models fit on CUDA. I measured prediction separately on one CPU thread, starting with the window already in memory. Median time was two point five three milliseconds for ridge, twenty-eight for Vargas, and nine point four two for Fernandes on this machine.</p>
+      <p>I found that sixteen normal test windows reused some fitting readings in the published sampler. After I moved the affected fitting windows earlier, ridge scored eighty-seven point zero four percent on the same test windows. For a follow-up, I’d freeze the settings, fit from early healthy readings, and measure alarms on later readings that share no samples with fitting. I’d use full traces to measure time to first alarm and false alarms per hour.</p>
+    </blockquote>
+    <h2 id="display-command">Optional walkthrough display command</h2>
+    <p>Run from the repository root after reproducing the results. Here <code>1</code> is normal or clear and <code>-1</code> is fault or alarm.</p>
+    <pre><code>Import-Csv ./runs/3w-main-model-cuda/predictions_by_window.csv |
+    Where-Object {
+        $_.instance_path -eq &#x27;5/WELL-00017_20140319141450.csv&#x27; -and
+        $_.sample -eq &#x27;5&#x27; -and
+        $_.model -eq &#x27;Full-window screened cross-sensor ridge&#x27;
+    } |
+    Select-Object model, actual, predicted, base_ratio, auxiliary_ratio |
+    Format-List</code></pre>
+    <h2 id="after-recording">After recording</h2>
+    <ol>
+      <li>Replay both videos and check their lengths, audio, text size, and final numbers.</li>
+      <li>Save the recordings as <code>videos/demo.mp4</code> and <code>videos/technical-walkthrough.mp4</code>. Once the files are in place, add direct links under <strong>Video Links</strong> in the README. Check the requirements for hosting and grader access in the current assignment.</li>
+      <li>With the videos available, check the two video items and the README video-links item in Category 2. Check the demo motivation and technical integration items in Category 3. Update the capped totals.</li>
+      <li>Submit the GitLab repository link and the editable <code>3W_Self_Assessment.docx</code> through Gradescope.</li>
+    </ol>
+  </main>
+</body>
+</html>

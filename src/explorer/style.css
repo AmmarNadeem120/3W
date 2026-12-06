@@ -17,6 +17,8 @@
   --success-bg: #20332c;
   --error: #ffb3ac;
   --error-bg: #3a2629;
+  --cutoff-original: #c5abff;
+  --cutoff-selected: #f1c87a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -92,8 +94,6 @@ thead { color: var(--muted); font-size: .88rem; }
 .matrix td span { color: var(--muted); font-size: .82rem; }
 .matrix .hit { background: var(--success-bg); color: var(--success); }
 .matrix .error { background: var(--error-bg); color: var(--error); }
-.matrix-note { font-size: .86rem; color: var(--muted); text-align: left; }
-.matrix .matrix-note td { padding-inline: 0; }
 #benchmark > .panel:not(.controls) { margin-bottom: 17px; }
 .recording-picker { max-width: 470px; margin-bottom: 12px; }
 .timeline { min-width: 780px; font-size: .86rem; border-spacing: 3px; border-collapse: separate; }
@@ -133,7 +133,21 @@ dd { margin: 2px 0 0; color: var(--muted); }
 .reading-view tbody th { font-weight: 600; }
 .key-row { background: var(--inset); }
 .key-row th, .key-row td { color: var(--accent); }
-.selected-setting { margin-left: 8px; color: var(--muted); font-size: .8rem; }
+.cutoff-explorer { margin-top: 16px; padding: 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--inset); }
+.cutoff-explorer .section-head { flex-wrap: wrap; margin-bottom: 4px; }
+.cutoff-figure { margin: 8px 0 12px; }
+.cutoff-figure canvas { display: block; width: 100%; height: 250px; }
+.cutoff-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 6px; padding: 0; list-style: none; color: var(--muted); font-size: .85rem; }
+.cutoff-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.cutoff-legend :where(li > span:first-child) { width: 18px; border-top: 2px solid; }
+.cutoff-legend .cutoff-caught { color: var(--success); }
+.cutoff-legend .cutoff-alarms { color: var(--error); }
+.cutoff-legend .cutoff-reference { border-top: 1px dashed; }
+.cutoff-legend .cutoff-original { color: var(--cutoff-original); border-top: 2px dotted; }
+.cutoff-legend .cutoff-selected { color: var(--cutoff-selected); }
+.cutoff-explorer input { width: 100%; margin-inline: 0; accent-color: var(--accent); }
+.cutoff-labels { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .85rem; }
+.cutoff-labels span:last-child { text-align: right; }
 .ablation-explorer { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 16px; margin-top: 16px; }
 .ablation-controls { min-width: 0; margin: 0; padding: 0 14px 3px; border: 1px solid var(--rule); border-radius: 8px; background: var(--inset); }
 .ablation-controls legend { padding-inline: 5px; font-weight: 700; }
@@ -153,6 +167,7 @@ dd { margin: 2px 0 0; color: var(--muted); }
 .ablation-mix span { color: var(--muted); }
 .weight-audit { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 10px; }
 .weight-audit h5 { margin: 18px 0 0; font-size: 1rem; }
+.weight-audit .inline-filter { margin-top: 12px; }
 .reading-view .ablation-metrics { min-width: 0; margin-top: 8px; font-size: .9rem; }
 .ablation-metrics th, .ablation-metrics td { padding-inline: 5px; }
 .ablation-metrics th:not(:first-child), .ablation-metrics td { text-align: right; }
