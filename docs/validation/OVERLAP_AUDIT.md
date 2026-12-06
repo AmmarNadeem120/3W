@@ -111,7 +111,9 @@ The split check confirms the fitting windows precede the scored windows in all
 462 recordings and that the two cohorts share no files. The sweep compares 3,197
 cutoff values on 5,112 windows from 426 simulated recordings and freezes the selected
 value before applying it to the 432 real windows. The ensemble's architecture and weights
-are fixed. [Validation scores](results/ensemble_overlap/validation_scores.csv) ·
+are fixed. Candidate 856 makes the most correct decisions, 4,715 of 5,112, across the entire sweep.
+The earlier 5% false-alarm constraint gave the same winner. The explorer marks 5% for reference.
+[Validation scores](results/ensemble_overlap/validation_scores.csv) ·
 [Frozen cutoff](results/ensemble_overlap/validation_policy.json)
 
 [`src/reproduce.ps1`](../../src/reproduce.ps1) runs these steps after the CUDA neural comparison.

@@ -25,7 +25,7 @@ from oil_well_fault_detection.three_w.benchmark2_comparison import (
 from oil_well_fault_detection.three_w.benchmark2_models import ComparisonSettings
 from oil_well_fault_detection.three_w.data import dataset_fingerprint
 from oil_well_fault_detection.three_w.detection_evaluation import aligned_benchmark_cases, simulation_cases
-from oil_well_fault_detection.three_w.operating_points import cutoff_sweep, summarize_decisions, threshold_for_budget
+from oil_well_fault_detection.three_w.operating_points import cutoff_sweep, summarize_decisions
 from src.validation.audit_sampler_overlap import separated_fit
 
 
@@ -34,6 +34,7 @@ SIMULATION_SHA256 = "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376
 RESULTS = Path("runs/3w-claim-7")
 REAL_TRACE = Path("runs/3w-benchmark2-comparison-cuda/predictions_by_window.csv")
 INDEX = ["instance_path", "sample"]
+SELECTION_RULE = "highest_accuracy_then_fewest_false_alarms"
 
 
 def relative_scores(score, cutoff):
@@ -59,19 +60,24 @@ def write_report(path, report):
 
 
 def select_cutoff(trace):
-    """Most correct validation decisions with at most 5% false alarms."""
+    """Maximize validation accuracy, breaking ties by fewer false alarms."""
     scores, truth = trace.relative_score.to_numpy(), trace.actual.to_numpy()
     normal = int(np.count_nonzero(truth == 1))
     fault = int(np.count_nonzero(truth == -1))
     if (normal, fault) != (2556, 2556):
         raise ValueError("Expected six normal and six fault windows per simulated recording")
-    budget = normal // 20
-    cutoff, selected = threshold_for_budget(scores, truth, budget)
-    grid = [{"cutoff": threshold, **metrics["confusion"]} for threshold, metrics in cutoff_sweep(scores, truth)]
-    index = next(i for i, candidate in enumerate(grid) if candidate["cutoff"] == cutoff)
+    candidates = list(cutoff_sweep(scores, truth))
+
+    def ranking(index):
+        _, metrics = candidates[index]
+        return metrics["micro_f1"], -metrics["confusion"]["false_positive"]
+
+    index = max(range(len(candidates)), key=ranking)
+    cutoff, selected = candidates[index]
+    grid = [{"cutoff": threshold, **metrics["confusion"]} for threshold, metrics in candidates]
     start = min(max(0, index - 2), len(grid) - 4)
     return {
-        "normal_windows": normal, "fault_windows": fault, "false_alarm_budget": budget,
+        "normal_windows": normal, "fault_windows": fault, "selection_rule": SELECTION_RULE,
         "tested": len(grid), "relative_cutoff": cutoff, "selected": selected,
         "near_selected": grid[start:start + 4],
     }
@@ -191,7 +197,7 @@ def calibrate(root, device, output):
 def evaluate(root, predictions, output):
     frozen = (output / "validation_policy.json").read_bytes()
     policy = json.loads(frozen)
-    if policy.get("source") != "raw_simulations":
+    if policy.get("source") != "raw_simulations" or policy.get("selection_rule") != SELECTION_RULE:
         raise ValueError("Run calibration on raw simulations before evaluating the real recordings")
     if sha256((output / "validation_scores.csv").read_bytes()).hexdigest() != policy["scores_sha256"]:
         raise ValueError("The validation scores changed after selecting the cutoff")

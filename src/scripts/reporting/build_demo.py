@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 from statistics import mean, stdev
@@ -21,9 +22,11 @@ from oil_well_fault_detection.three_w.benchmark2_comparison import (
 )
 from oil_well_fault_detection.three_w.detection_evaluation import benchmark_control_cases
 from oil_well_fault_detection.three_w.metrics import fault_classification_metrics
+from oil_well_fault_detection.three_w.operating_points import cutoff_sweep
 from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN, SCREEN, ChangeRule
 from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
 from src.scripts.studies.flagship_ablation import VARIANTS, Variant, decisions
+from src.validation.ensemble_overlap import SELECTION_RULE
 
 
 PROJECT_NAMES = {
@@ -61,11 +64,13 @@ def aligned_trace(path, column, name, reference):
 
 
 def ensemble_tuning_evidence(reference, original, results):
+    """Verify the cutoff study and return its evidence and tuned benchmark decisions."""
     calibration_bytes = (results / "validation_policy.json").read_bytes()
     calibration = json.loads(calibration_bytes)
     real = json.loads((results / "test_summary.json").read_bytes())
     if (
         calibration["source"] != "raw_simulations"
+        or calibration.get("selection_rule") != SELECTION_RULE
         or real["validation_policy_sha256"] != sha256(calibration_bytes).hexdigest()
         or real["validation_multiplier"] != calibration["relative_cutoff"]
     ):
@@ -96,16 +101,50 @@ def ensemble_tuning_evidence(reference, original, results):
     if encode(reference, trace["original_default"]) != original:
         raise ValueError("Default ensemble decisions differ from the published-protocol run")
 
-    return {
-        "cutoff": calibration["relative_cutoff"],
-        "tested": calibration["tested"],
+    validation_bytes = (results / "validation_scores.csv").read_bytes()
+    if sha256(validation_bytes).hexdigest() != calibration["scores_sha256"]:
+        raise ValueError("Validation scores differ from the frozen cutoff sweep")
+    validation = pd.read_csv(BytesIO(validation_bytes), converters={"relative_score": float})
+    truth = validation["actual"].to_numpy()
+    scores = validation["relative_score"].to_numpy()
+    if (
+        not np.isfinite(scores).all()
+        or (truth == 1).sum() != calibration["normal_windows"]
+        or (truth == -1).sum() != calibration["fault_windows"]
+        or not np.isin(truth, [1, -1]).all()
+    ):
+        raise ValueError("Invalid ensemble validation windows")
+    default_counts = fault_classification_metrics(truth, np.where(scores > 1, -1, 1))["confusion"]
+    def counts_pair(counts):
+        return [counts["true_positive"], counts["false_positive"]]
+
+    candidates = []
+    original_index = selected = None
+    for threshold, metrics in cutoff_sweep(scores, truth):
+        if threshold <= 1.0:
+            original_index = len(candidates)
+        if threshold == calibration["relative_cutoff"]:
+            if metrics["confusion"] != calibration["selected"]["confusion"]:
+                raise ValueError("Selected validation cutoff does not reproduce the frozen results")
+            selected = len(candidates)
+        candidates.append(counts_pair(metrics["confusion"]))
+    if selected is None or len(candidates) != calibration["tested"]:
+        raise ValueError("Validation sweep does not reproduce the frozen candidates")
+    if original_index is None or candidates[original_index] != counts_pair(default_counts):
+        raise ValueError("Original cutoff does not match the sweep")
+    if selected != max(range(len(candidates)), key=lambda i: (candidates[i][0] - candidates[i][1], -candidates[i][1])):
+        raise ValueError("Selected cutoff does not maximize validation accuracy")
+
+    evidence = {
         "validationWindows": calibration["normal_windows"] + calibration["fault_windows"],
         "normalWindows": calibration["normal_windows"],
         "recordings": calibration["eligible_instances"],
-        "budget": calibration["false_alarm_budget"],
-        "nearSelected": calibration["near_selected"],
-        "testResults": results_by_protocol,
+        "validationCandidates": candidates,
+        "originalIndex": original_index,
+        "selectedIndex": selected,
+        "testResults": results_by_protocol["separated"],
     }
+    return evidence, encode(reference, trace["original_validation_selected"])
 
 
 def benchmark_ablations(data_root, flagship_file, config, reference, flagship_predictions):
@@ -132,12 +171,12 @@ def benchmark_ablations(data_root, flagship_file, config, reference, flagship_pr
         raise ValueError("The ablation preset must reproduce all exported flagship decisions")
 
     actual = np.array([row["label"] for row in reference.values()])
+    if any(predicted.keys() != reference.keys() for predicted in predictions.values()):
+        raise ValueError("Incomplete ablation cohort")
     rows = []
     for variant in VARIANTS:
-        predicted = predictions[variant.name]
-        if predicted.keys() != reference.keys():
-            raise ValueError(f"Incomplete ablation cohort for {variant.name}")
-        counts = fault_classification_metrics(actual, np.array([predicted[key] for key in reference]))["confusion"]
+        decisions_by_window = np.array([predictions[variant.name][key] for key in reference])
+        counts = fault_classification_metrics(actual, decisions_by_window)["confusion"]
         rows.append({
             **asdict(variant),
             "caught": counts["true_positive"], "falseAlarms": counts["false_positive"],
@@ -170,10 +209,10 @@ def research_evidence(reference, main, runs):
     revisions = []
     for path, model, description in (
         ("3w-sensor-dynamics/summary.json", "Sensor-dynamics detector",
-         "Start with full-window levels, PCA, and a 30% forecast weight"),
+         "Starting model · Full-window levels, PCA, and forecast"),
         ("3w-sensor-dynamics-multiscale/summary.json", "Sensor-dynamics detector",
-         "Catch more faults by adding a last-30 score and lowering forecast weight to 15%"),
-        ("3w-sensor-change/summary.json", SCREEN, "Check weak alarms for an unusual sensor shift"),
+         "Revision 1 · Add a recent level score and downweight the forecast"),
+        ("3w-sensor-change/summary.json", SCREEN, "Revision 2 · Add the borderline check and switch to ridge"),
     ):
         result = report(path)["models"][model]
         counts = result["pooled_fault_metrics"]["confusion"]
@@ -189,8 +228,12 @@ def research_evidence(reference, main, runs):
         "timing": {name: timing[name] for name in (*PROJECT_NAMES.values(), *PUBLISHED_NAMES.values())},
         "screenChanges": main["changed_decisions"],
         "revisions": revisions,
-        "samplerAudit": report("3w-sampler-overlap/summary.json"),
-        "weightTrials": {"relationship": weights["relationship_audit"], "forecast": weights["forecast_audit"]},
+        "weightTrials": {
+            "relationship": weights["relationship_audit"],
+            "forecast": weights["forecast_audit"],
+            "sensitivity": weights["flagship_sensitivity"]["grid"],
+            "falseAlarmBudget": int(round(weights["normal_windows"] * weights["false_positive_rate_budget"])),
+        },
     }
 
 
@@ -222,7 +265,9 @@ def export(data_root: Path, runs: Path) -> dict:
         for key, name in PROJECT_NAMES.items()
     ]
     ensemble = next(model for model in models if model["id"] == "ensemble")
-    evidence["ensembleTuning"] = ensemble_tuning_evidence(reference, ensemble["predictions"], runs / "3w-claim-7")
+    evidence["ensembleTuning"], ensemble["predictions"] = ensemble_tuning_evidence(
+        reference, ensemble["predictions"], runs / "3w-claim-7",
+    )
     legacy = aligned_trace(runs / "3w-benchmark2-legacy/predictions_by_window.csv", "classifier", "Isolation Forest", reference)
     if legacy.predicted.tolist() != [row["control"] for row in reference.values()]:
         raise ValueError("Vargas decisions differ from the published replay")

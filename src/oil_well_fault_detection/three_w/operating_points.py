@@ -23,25 +23,6 @@ def cutoff_sweep(scores: np.ndarray, truth: np.ndarray):
         yield float(threshold), {"micro_f1": float(np.mean(truth == labels)), **fault_classification_metrics(truth, labels)}
 
 
-def threshold_for_budget(
-    scores: np.ndarray, truth: np.ndarray, max_false_positives: int
-) -> tuple[float, dict[str, Any]]:
-    """Maximize paper micro-F1 within a validation false-positive budget."""
-    if not (0 <= max_false_positives <= np.count_nonzero(truth == 1)):
-        raise ValueError("False-positive budget exceeds the number of normal windows")
-    best_key = (-1.0, -np.inf, -1.0)
-    for threshold, metrics in cutoff_sweep(scores, truth):
-        false_positives = metrics["confusion"]["false_positive"]
-        if false_positives > max_false_positives:
-            continue
-        key = (metrics["micro_f1"], -false_positives, metrics["fault_f1"])
-        if key > best_key:
-            best_key = key
-            best_threshold = threshold
-            best_metrics = metrics
-    return best_threshold, best_metrics
-
-
 def summarize_decisions(
     data: pd.DataFrame, predictions: np.ndarray,
 ) -> dict[str, Any]:

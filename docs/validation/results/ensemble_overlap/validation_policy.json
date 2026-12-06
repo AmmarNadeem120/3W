@@ -16,7 +16,7 @@
   "refitted_recordings": 296,
   "normal_windows": 2556,
   "fault_windows": 2556,
-  "false_alarm_budget": 127,
+  "selection_rule": "highest_accuracy_then_fewest_false_alarms",
   "tested": 3197,
   "relative_cutoff": 124517.02570447962,
   "selected": {

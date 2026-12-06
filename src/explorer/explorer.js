@@ -33,10 +33,10 @@ const architectures = {
   ],
   ensemble: [
     "The PCA, denoising autoencoder, LSTM and Transformer each produce a score. The ensemble divides each score by that model’s largest normal training score and averages the four with equal weights.",
-    "A window alarms when its ensemble score exceeds the default cutoff, derived from the nine healthy fitting windows in that same recording.",
+    "We chose a multiplier on 426 simulated recordings and applied it to the cutoff derived from each recording’s nine healthy fitting windows. A window raises an alarm when its score exceeds that adjusted cutoff.",
   ],
 };
-const nameOf = (model) => ({ flagship: "Cross-sensor ridge", ensemble: "Four-model ensemble (default cutoff)" })[model.id] ?? model.name;
+const nameOf = (model) => ({ flagship: "Cross-sensor ridge", ensemble: "Four-model ensemble (tuned cutoff)" })[model.id] ?? model.name;
 const percent = (number) => number === null ? "—" : `${(number * 100).toFixed(2)}%`;
 const divide = (numerator, denominator) => denominator ? numerator / denominator : null;
 const secondsLabel = (seconds) => `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
@@ -93,7 +93,7 @@ function measure(recordings, field) {
   return {
     ...counts, micro: divide(recordingAccuracy, recordings.size),
     recall: divide(tp, tp + fn), precision: divide(tp, tp + fp),
-    fpr: divide(fp, fp + tn), f1: divide(2 * tp, 2 * tp + fp + fn),
+    fpr: divide(fp, fp + tn),
   };
 }
 
@@ -139,11 +139,6 @@ function renderMatrix(table, title, metrics) {
       cell.append(element("strong", metrics[key]), element("span", outcomeLabels[key]));
     }
   }
-  const details = element("tr", "", "matrix-note");
-  const cell = details.insertCell();
-  cell.colSpan = 3;
-  cell.textContent = `Fault F1 ${percent(metrics.f1)}`;
-  matrix.append(details);
 }
 
 function stopReplay() {
@@ -316,18 +311,29 @@ function renderIterations() {
     ]);
   }
   const current = gpu.models.flagship;
-  tableRow("ridge-revisions", ["Remove the last-30 score and recheck screening",
-    current.faults_caught + 216 - current.false_alarms,
+  const normalWindows = windows.filter((window) => !window.actual).length;
+  tableRow("ridge-revisions", ["Revision 3 · Remove the recent score and tighten the check",
+    current.faults_caught + normalWindows - current.false_alarms,
     percent(current.micro_f1), current.faults_caught, current.false_alarms]).classList.add("key-row");
-  const differences = screenChanges.map((row) =>
-    `Window ${row.sample + 1} of ${row.instance_path.split("/").at(-1)} ended ${windowEndLabel(row.seconds_after_fault_onset).toLowerCase()}. Its normal label, base score (${row.base_ratio.toFixed(3)}) and shift ratio (${row.auxiliary_ratio.toFixed(3)}) explain why the screen cleared the alarm.`
-  );
+  const differences = screenChanges.map((row) => {
+    const recording = row.instance_path.split("/").at(-1).replace(".csv", "");
+    const offset = row.seconds_after_fault_onset;
+    const timing = offset < 0
+      ? `The fault started ${secondsLabel(-offset)} after the window ended.`
+      : `The window ended ${windowEndLabel(offset).toLowerCase()}.`;
+    return `With the final rule, window ${row.sample + 1} of ${recording} was flagged by its base score of ${row.base_ratio.toFixed(3)}. Its shift ratio of ${row.auxiliary_ratio.toFixed(3)} fell below the required 1.50, so the check cleared it. ${timing}`;
+  });
   byId("changed-window").textContent = differences.join(" ");
 }
 
-function renderWeightTrials({ forecast, relationship }, weights) {
+const relationshipLabel = {
+  none: "Off", pca: "PCA", cross_sensor: "Cross-sensor ridge",
+};
+
+function renderWeightTrials({ forecast, relationship, sensitivity, falseAlarmBudget }, weights) {
+  const number = (value) => value.toLocaleString("en-US");
   const counts = ({ correct, faults_caught, false_alarms }) =>
-    [correct, faults_caught, false_alarms].map((value) => value.toLocaleString("en-US"));
+    [correct, faults_caught, false_alarms].map(number);
   const weightLabel = (weight) => `${Math.round(weight * 100)}%`;
   for (const row of forecast) {
     const entry = tableRow("forecast-weight-grid", [weightLabel(row.weight), ...counts(row)]);
@@ -340,6 +346,38 @@ function renderWeightTrials({ forecast, relationship }, weights) {
       entry.classList.toggle("key-row", method === "Cross-sensor ridge" && row.weight === weights.relationship);
     }
   }
+  const picker = byId("sensitivity-forecast");
+  for (const weight of new Set(sensitivity.map((row) => row.forecast_weight))) {
+    picker.append(option(weight, weightLabel(weight)));
+  }
+  const isDeployed = (row) => row.forecast_weight === weights.forecast
+    && row.relationship === "cross_sensor" && row.relationship_weight === weights.relationship;
+  const deployed = sensitivity.find(isDeployed);
+  const withinBudget = sensitivity.filter((row) => row.false_alarms <= falseAlarmBudget);
+  const bestCorrect = Math.max(...withinBudget.map((row) => row.correct));
+  const leaders = withinBudget.filter((row) => row.correct === bestCorrect);
+  const summary = `The deployed weights got ${number(deployed.correct)} correct with ${number(deployed.false_alarms)} false alarms.`;
+  const best = `Within the ${number(falseAlarmBudget)}-false-alarm budget, the best result was ${number(bestCorrect)} correct across ${leaders.length} ${leaders.length === 1 ? "setting" : "settings"}.`;
+  const sameTotals = sensitivity.filter((row) => row !== deployed && row.forecast_weight === weights.forecast
+    && row.faults_caught === deployed.faults_caught && row.false_alarms === deployed.false_alarms);
+  const alternatives = sameTotals.map((row) => row.relationship === "none"
+    ? "relationship off" : `${weightLabel(row.relationship_weight)} ${relationshipLabel[row.relationship]}`);
+  const comparison = alternatives.length
+    ? `With the forecast fixed at ${weightLabel(weights.forecast)}, ${alternatives.join(" and ")} gave the same totals.` : "";
+  byId("sensitivity-summary").textContent = [summary, best, comparison].filter(Boolean).join(" ");
+
+  function showWeights() {
+    byId("sensitivity-grid").replaceChildren();
+    for (const row of sensitivity.filter((item) => item.forecast_weight === Number(picker.value))) {
+      const entry = tableRow("sensitivity-grid", [
+        relationshipLabel[row.relationship], weightLabel(row.relationship_weight), ...counts(row),
+      ]);
+      entry.classList.toggle("key-row", isDeployed(row));
+    }
+  }
+  picker.value = weights.forecast;
+  picker.addEventListener("change", showWeights);
+  showWeights();
 }
 
 function tableRow(id, values) {
@@ -351,28 +389,135 @@ function tableRow(id, values) {
   return row;
 }
 
-function renderEnsembleTuning({ cutoff, tested, validationWindows, recordings, normalWindows, budget, nearSelected, testResults }) {
-  const number = (value) => value.toLocaleString("en-US");
-  const multiplier = (value) => `${value.toLocaleString("en-US", { maximumFractionDigits: 3 })}×`;
-  byId("tuning-count").textContent = number(tested);
-  byId("tuning-validation").textContent = `${number(validationWindows)} labeled windows from ${recordings} simulated recordings`;
-  byId("tuning-cutoff").textContent = multiplier(cutoff);
-  byId("tuning-budget").textContent = `${number(budget)} false alarms in ${number(normalWindows)} simulated normal windows`;
-  for (const candidate of nearSelected) {
-    const row = tableRow("ensemble-grid", [
-      multiplier(candidate.cutoff),
-      `${number(candidate.true_positive + candidate.true_negative)} / ${number(validationWindows)}`,
-      number(candidate.true_positive),
-      number(candidate.false_positive),
-    ]);
-    if (candidate.cutoff === cutoff) {
-      row.classList.add("key-row");
-      row.firstChild.append(element("span", "Selected", "selected-setting"));
+function drawCutoffSweep(canvas, candidates, normalWindows, originalIndex, selectedIndex, activeIndex) {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (width === 0 || height === 0) return;
+
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext("2d");
+  context.scale(scale, scale);
+  const styles = getComputedStyle(canvas);
+  const color = (name) => styles.getPropertyValue(`--${name}`).trim();
+  const left = 52;
+  const right = width - 20;
+  const top = 30;
+  const bottom = height - 28;
+  const maximum = Math.max(...candidates[0]);
+  const x = (index) => left + index / (candidates.length - 1) * (right - left);
+  const y = (count) => bottom - count / maximum * (bottom - top);
+
+  function line(x1, y1, x2, y2, stroke, weight = 1, dash = []) {
+    context.beginPath();
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
+    context.strokeStyle = stroke;
+    context.lineWidth = weight;
+    context.setLineDash(dash);
+    context.stroke();
+  }
+
+  context.font = "12px Segoe UI, system-ui, sans-serif";
+  context.fillStyle = color("muted");
+  context.textAlign = "right";
+  for (let count = 0; count <= maximum; count += 500) {
+    context.fillText(count.toLocaleString("en-US"), left - 9, y(count) + 4);
+    line(left, y(count), right, y(count), color("rule"));
+  }
+  context.textAlign = "left";
+  context.fillText("Validation windows", left, 16);
+  context.fillText("1", left, height - 8);
+  context.textAlign = "right";
+  context.fillText(candidates.length.toLocaleString("en-US"), right, height - 8);
+  context.textAlign = "center";
+  context.fillText("Cutoff candidate", (left + right) / 2, height - 8);
+
+  line(left, y(normalWindows * 0.05), right, y(normalWindows * 0.05), color("muted"), 1, [6, 5]);
+  line(x(originalIndex), top, x(originalIndex), bottom, color("cutoff-original"), 1.5, [3, 4]);
+  line(x(selectedIndex), top, x(selectedIndex), bottom, color("cutoff-selected"), 1.5);
+  if (activeIndex !== originalIndex && activeIndex !== selectedIndex) {
+    line(x(activeIndex), top, x(activeIndex), bottom, color("muted"), 1, [2, 3]);
+  }
+
+  for (const [series, variable] of ["success", "error"].entries()) {
+    context.beginPath();
+    context.moveTo(x(0), y(candidates[0][series]));
+    for (let index = 1; index < candidates.length; index++) {
+      context.lineTo(x(index), y(candidates[index - 1][series]));
+      context.lineTo(x(index), y(candidates[index][series]));
+    }
+    context.strokeStyle = color(variable);
+    context.lineWidth = 2;
+    context.setLineDash([]);
+    context.stroke();
+    for (const index of new Set([originalIndex, selectedIndex, activeIndex])) {
+      context.beginPath();
+      context.arc(x(index), y(candidates[index][series]), index === activeIndex ? 5 : 3.5, 0, 2 * Math.PI);
+      context.fillStyle = color(variable);
+      context.fill();
     }
   }
-  const { default: baseline, validation_selected: tuned } = testResults.separated;
+}
+
+function renderEnsembleTuning({
+  validationWindows, recordings, normalWindows, validationCandidates, originalIndex, selectedIndex, testResults,
+}) {
+  const number = (value) => value.toLocaleString("en-US");
+  const count = validationCandidates.length;
+  const selected = validationCandidates[selectedIndex];
+  const correctValidation = ([caught, falseAlarms]) => caught + normalWindows - falseAlarms;
+  const selectedCorrect = correctValidation(selected);
+  const winnerCount = validationCandidates.filter((pair) => correctValidation(pair) === selectedCorrect).length;
+  byId("tuning-count").textContent = number(count);
+  byId("tuning-validation").textContent = `${number(validationWindows)} labeled windows from ${recordings} simulated recordings`;
+  byId("tuning-winner").textContent = "False alarms and missed faults each count as one mistake. "
+    + `Candidate ${number(selectedIndex + 1)} got ${number(selectedCorrect)} of ${number(validationWindows)} validation decisions right (${percent(selectedCorrect / validationWindows)}), the highest accuracy in the sweep.`
+    + (winnerCount > 1 ? " Among candidates tied for accuracy, it raised the fewest false alarms." : "");
+  byId("tuning-original-key").textContent = `Original cutoff (candidate ${number(originalIndex + 1)})`;
+  byId("tuning-selected-key").textContent = `Selected cutoff (candidate ${number(selectedIndex + 1)})`;
+  const picker = byId("tuning-candidate");
+  const chart = byId("tuning-chart");
+  const draw = () => drawCutoffSweep(chart, validationCandidates, normalWindows, originalIndex, selectedIndex, Number(picker.value) - 1);
+  picker.max = count;
+  picker.value = selectedIndex + 1;
+
+  function validationRow(label, counts) {
+    const [caught, falseAlarms] = counts;
+    const correct = correctValidation(counts);
+    return tableRow("ensemble-grid", [
+      label, `${number(correct)} / ${number(validationWindows)} (${percent(correct / validationWindows)})`,
+      number(caught), number(falseAlarms),
+    ]);
+  }
+
+  function showCandidate() {
+    const index = Number(picker.value) - 1;
+    const candidate = validationCandidates[index];
+    const viewingSelected = index === selectedIndex;
+    const accuracy = percent(correctValidation(candidate) / validationWindows);
+    const indexLabel = `Candidate ${number(index + 1)} of ${number(count)} · ${accuracy} accuracy`;
+    const status = viewingSelected ? `${indexLabel} · Selected cutoff` : indexLabel;
+    byId("tuning-candidate-status").textContent = status;
+    picker.setAttribute("aria-valuetext", status);
+    byId("ensemble-grid").replaceChildren();
+    validationRow("Original cutoff", validationCandidates[originalIndex]);
+    validationRow("Selected cutoff", selected).classList.add("key-row");
+    if (!viewingSelected) validationRow(`Candidate ${number(index + 1)}`, candidate);
+    draw();
+  }
+
+  picker.addEventListener("input", showCandidate);
+  byId("tuning-reset").addEventListener("click", () => {
+    picker.value = selectedIndex + 1;
+    showCandidate();
+  });
+  showCandidate();
+  new ResizeObserver(draw).observe(chart);
+
+  const { default: baseline, validation_selected: tuned } = testResults;
   const correct = ({ confusion: { true_positive, true_negative } }) => true_positive + true_negative;
-  for (const [label, result] of [["Before tuning (default cutoff)", baseline], ["After tuning (selected cutoff)", tuned]]) {
+  for (const [label, result] of [["Original cutoff", baseline], ["Selected cutoff", tuned]]) {
     tableRow("ensemble-real-grid", [
       label, `${correct(result)} / ${windows.length}`, percent(result.micro_f1), result.confusion.true_positive,
       `${result.confusion.false_positive} (${percent(result.false_positive_rate)})`,
@@ -391,7 +536,9 @@ function renderAblation({ variants, flagship, weights }) {
     Object.entries(choices).every(([key, choice]) => row[key] === choice),
   );
   const flagshipVariant = findVariant(flagship);
+  const settings = Object.keys(flagship);
   const weightFormat = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
+  const signedCount = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero" });
   const faults = windows.filter((window) => window.actual).length;
   const normal = windows.length - faults;
   const measures = [
@@ -424,6 +571,17 @@ function renderAblation({ variants, flagship, weights }) {
     for (const [label, value] of measures) {
       tableRow("ablation-metrics", [label, value(selected)]);
     }
+    byId("ablation-paired").replaceChildren();
+    for (const other of variants.filter((row) => settings.filter((key) => row[key] !== selected[key]).length === 1)) {
+      let label;
+      if (other.forecast !== selected.forecast) label = other.forecast ? "Add forecast" : "Remove forecast";
+      else if (other.relationship !== selected.relationship) label = `Relationship score → ${relationshipLabel[other.relationship]}`;
+      else if (other.screened !== selected.screened) label = other.screened ? "Enable borderline check" : "Disable borderline check";
+      else label = other.recent ? "Add last-30-second level score" : "Remove last-30-second level score";
+      tableRow("ablation-paired", [
+        label, ...["correct", "caught", "falseAlarms"].map((metric) => signedCount.format(other[metric] - selected[metric])),
+      ]);
+    }
     byId("ablation-status").textContent = `${selected.correct} of ${windows.length} correct, ${selected.caught} faults caught, and ${selected.falseAlarms} false alarms.`;
   }
 
@@ -442,24 +600,14 @@ function renderAblation({ variants, flagship, weights }) {
 }
 
 function renderResearch() {
-  const { ablation, timing, weightTrials, ensembleTuning, samplerAudit } = benchmarkData.research;
+  const { ablation, timing, weightTrials, ensembleTuning } = benchmarkData.research;
   renderEnsembleTuning(ensembleTuning);
-  const formatAudit = (result) => `${result.correct} (${percent(result.mean_micro_f1)})`;
-  for (const name of ["Cross-sensor ridge", "Fernandes LOF", "Vargas Isolation Forest"]) {
-    const { original, separated } = samplerAudit[name];
-    tableRow("overlap-grid", [name, formatAudit(original), formatAudit(separated)]);
-  }
-  const formatEnsemble = ({ confusion, micro_f1 }) =>
-    `${confusion.true_positive + confusion.true_negative} (${percent(micro_f1)})`;
-  const { original, separated } = ensembleTuning.testResults;
-  tableRow("overlap-grid", [
-    "Four-model ensemble, default cutoff", formatEnsemble(original.default), formatEnsemble(separated.default),
-  ]);
   renderAblation(ablation);
   renderWeightTrials(weightTrials, ablation.weights);
   for (const [name, median] of Object.entries(timing).sort((left, right) => left[1] - right[1])) {
     const model = models.find((model) => model.name === name);
-    tableRow("timing-models", [nameOf(model), median.toFixed(3)]);
+    const label = model.id === "ensemble" ? `${model.name} (original cutoff)` : nameOf(model);
+    tableRow("timing-models", [label, median.toFixed(3)]);
   }
 }
 

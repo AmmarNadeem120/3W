@@ -192,7 +192,12 @@ Step 'revision 1: calibrate' runs/3w-sensor-dynamics-multiscale/calibration.json
 Step 'revision 1: evaluate' runs/3w-sensor-dynamics-multiscale/summary.json $Modern @('-m', 'src.scripts.models.run_sensor_dynamics', 'evaluate', $real, '--output', 'runs/3w-sensor-dynamics-multiscale')
 Step 'revision 2: calibrate' runs/3w-sensor-change/calibration.json $Modern @('-m', 'src.scripts.studies.sensor_change', 'calibrate', $sim)
 Step 'revision 2: evaluate' runs/3w-sensor-change/summary.json $Modern @('-m', 'src.scripts.studies.sensor_change', 'evaluate', $real)
-Step 'score-weight audit' runs/3w-weight-audit/weight_audit.json $Modern @('-m', 'src.scripts.studies.ridge_weight_selection', $sim)
+$weightAudit = 'runs/3w-weight-audit/weight_audit.json'
+$weightAuditCurrent = (
+    (Test-Path -LiteralPath $weightAudit) -and
+    (Select-String -LiteralPath $weightAudit -SimpleMatch '"flagship_sensitivity"' -Quiet)
+)
+Step 'score-weight audit' $weightAudit $Modern @('-m', 'src.scripts.studies.ridge_weight_selection', $sim) -Force:(-not $weightAuditCurrent)
 Step 'screen grid: calibrate' runs/3w-main-validation/frozen.json $Modern @('-m', 'src.scripts.studies.flagship_screen_validation', 'calibrate', $sim)
 Step 'screen grid: evaluate' runs/3w-main-validation/summary.json $Modern @('-m', 'src.scripts.studies.flagship_screen_validation', 'evaluate', $real)
 # 5. Factorial ablation of the flagship on both cohorts (Claims 9 and 13).
@@ -204,8 +209,13 @@ Step 'latency (CUDA fit, single-thread CPU prediction)' runs/3w-prediction-laten
 ) -Force:$Retime
 # 7. Claim 7: overlap-free cutoff tuning on simulations, frozen, then tested on real windows.
 Step 'Claim 7: split check' runs/3w-claim-7/raw_split_check.json $Modern @('-m', 'src.validation.ensemble_overlap', 'split-check', $sim, $real, '--output', 'runs/3w-claim-7')
-Step 'Claim 7: calibrate' @('runs/3w-claim-7/validation_policy.json', 'runs/3w-claim-7/validation_scores.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'calibrate', $sim, '--output', 'runs/3w-claim-7')
-Step 'Claim 7: evaluate' @('runs/3w-claim-7/test_summary.json', 'runs/3w-claim-7/test_predictions.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'evaluate', $real, '--output', 'runs/3w-claim-7')
+$claim7Policy = 'runs/3w-claim-7/validation_policy.json'
+$claim7Summary = 'runs/3w-claim-7/test_summary.json'
+$claim7Current = (Test-Path $claim7Policy) -and (Select-String -Path $claim7Policy -SimpleMatch 'highest_accuracy_then_fewest_false_alarms' -Quiet)
+Step 'Claim 7: calibrate' @($claim7Policy, 'runs/3w-claim-7/validation_scores.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'calibrate', $sim, '--output', 'runs/3w-claim-7') -Force:(-not $claim7Current)
+$policyHash = (Get-FileHash -LiteralPath $claim7Policy -Algorithm SHA256).Hash
+$claim7TestCurrent = (Test-Path $claim7Summary) -and (Select-String -Path $claim7Summary -SimpleMatch $policyHash -Quiet)
+Step 'Claim 7: evaluate' @($claim7Summary, 'runs/3w-claim-7/test_predictions.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'evaluate', $real, '--output', 'runs/3w-claim-7') -Force:(-not $claim7TestCurrent)
 # 8. Train/test overlap audit: published fit vs. overlap-removed fit (Claims 1 and 2).
 Step 'overlap: Vargas' runs/3w-sampler-overlap/vargas.csv $Replay @('src/validation/audit_sampler_overlap.py', 'vargas', $vargasNotebook, $real, 'runs/3w-sampler-overlap/vargas.csv') ''
 Step 'overlap: Fernandes' runs/3w-sampler-overlap/fernandes.csv $Fernandes @('src/validation/audit_sampler_overlap.py', 'fernandes', $fernandesNotebook, $real, 'runs/3w-sampler-overlap/fernandes.csv') ''
