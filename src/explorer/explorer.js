@@ -145,11 +145,12 @@ function renderMatrix(table, title, metrics) {
 function renderProtocol() {
   const { affectedWindows, affectedFaultWindows, affectedRecordings, mostSharedReadings } = benchmarkData.overlap;
   const normalWindows = affectedWindows - affectedFaultWindows;
+  const setup = "Each detector studies nine healthy windows from a recording, then judges 12 other windows from that same recording, six normal and six faulty (432 across all 36 recordings).";
   const fitting = protocolPicker.value === "separated"
-    ? `In the ${affectedRecordings} affected recordings, the nine healthy fitting windows are placed before the first test reading.`
-    : `The published sampler reuses fitting readings in ${normalWindows} normal test windows across ${affectedRecordings} recordings. The largest overlap is ${mostSharedReadings} of 180 readings.`;
-  byId("protocol-title").textContent = run.protocol;
-  byId("protocol-fit").textContent = `Each detector learns from nine healthy windows in the recording it scores. ${fitting}`;
+    ? ` In the ${affectedRecordings} recordings where the published windows overlapped, the healthy windows are moved earlier, so no test window shares a reading with what the detector studied.`
+    : ` In the published setup, ${normalWindows} normal test windows across ${affectedRecordings} recordings partly repeat readings the detector already studied (up to ${mostSharedReadings} of 180), which tends to make false alarms on them less likely. Choose Overlap removed to rerun without it.`;
+  byId("protocol-title").textContent = `How it was fit and tested · ${run.protocol}`;
+  byId("protocol-fit").textContent = setup + fitting;
 }
 
 function stopReplay() {

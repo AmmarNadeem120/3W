@@ -118,6 +118,7 @@ thead { color: var(--muted); font-size: .88rem; }
 .architecture { margin-top: 12px; }
 .architecture h2 { font-size: 1.18rem; }
 .architecture dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; margin: 12px 0 0; }
+.architecture .full-row { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 4px; }
 dt { font-weight: 700; }
 dd { margin: 2px 0 0; color: var(--muted); }
 .reading-view { margin-bottom: 32px; }
