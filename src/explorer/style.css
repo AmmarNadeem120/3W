@@ -68,9 +68,7 @@ button:disabled { cursor: default; opacity: .45; }
 .primary:hover { background: var(--accent-hover); }
 .secondary { color: var(--accent); background: var(--inset); border: 1px solid var(--rule); padding: 6px 13px; }
 .secondary:hover:enabled { background: var(--raised); }
-.control-note { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
-.control-note summary { color: var(--accent); cursor: pointer; }
-.control-note p { margin-top: 5px; }
+#training-mix-picker { grid-column: 1 / -1; width: min(100%, 360px); margin-top: 4px; }
 .results { margin-block: 25px 20px; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 13px; }
 .section-head > a { white-space: nowrap; align-self: end; font-size: .9rem; }

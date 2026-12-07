@@ -28,19 +28,22 @@ BLEND = "Short-window detector with change score fusion"
 VIEWS = ("block_shift", "persistent_level", "increment")
 
 
-def _change_features(windows: np.ndarray) -> dict[str, np.ndarray]:
-    """Represent ordered changes, persistent levels, and short-term increments."""
-    block_medians = np.median(windows.reshape(len(windows), 6, 30, windows.shape[-1]), axis=2)
+def block_shift_features(windows: np.ndarray, block_readings: int) -> np.ndarray:
+    """Summarize the ordered shifts between consecutive blocks of readings."""
+    block_medians = np.median(windows.reshape(len(windows), -1, block_readings, windows.shape[-1]), axis=2)
     shifts = np.diff(block_medians, axis=1)
-    # Keep the final two changes and the displacement across the entire window.
-    block_shift = np.concatenate([
+    return np.concatenate([
         shifts[:, -1], shifts[:, -2], block_medians[:, -1] - block_medians[:, 0],
         np.abs(shifts).max(axis=1),
     ], axis=1)
+
+
+def _change_features(windows: np.ndarray) -> dict[str, np.ndarray]:
+    """Represent ordered changes, persistent levels, and short-term increments."""
     quantiles = np.quantile(windows[:, -60:], (0.10, 0.25, 0.50, 0.75, 0.90), axis=1)
     recent_increment = windows[:, -45:] - windows[:, -50:-5]
     return {
-        "block_shift": block_shift,
+        "block_shift": block_shift_features(windows, 30),
         "persistent_level": quantiles.transpose(1, 0, 2).reshape(len(windows), -1),
         "increment": window_features(recent_increment),
     }

@@ -7,6 +7,10 @@
     "sha256": "a30a062c00c94f865c588446feb7536b8afcfe7f51150b87f570cf2bb908254a",
     "python_version": "3.6.8"
   },
+  "benchmark1_notebook": {
+    "path": "demo_1_benchmark_impact_of_using_simulated_and_hand-drawn_instances.ipynb",
+    "sha256": "19affe1d089ed4649e993b5f4316137321c17122a965a2abf1d9f238a6979924"
+  },
   "archive_volumes": [
     {
       "path": "data/data.7z.001",

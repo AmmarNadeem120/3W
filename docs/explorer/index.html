@@ -19,7 +19,7 @@
   </header>
   <main class="shell">
     <section class="intro">
-      <p class="eyebrow">3W Benchmark 2</p>
+      <p class="eyebrow">3W Benchmarks 1 and 2</p>
       <h1>Benchmark explorer</h1>
     </section>
 
@@ -31,20 +31,22 @@
     <div id="benchmark">
     <form class="panel controls" id="controls">
       <label><span>Project model</span><select id="model" required></select></label>
-      <label><span>Published paper model</span><select id="paper-model" required></select></label>
-      <label><span>Fitting protocol</span><select id="fitting-protocol" aria-describedby="protocol-note">
-        <option value="original">Published fit (with overlap)</option>
-        <option value="separated">Overlap removed</option>
+      <label><span>Comparison model</span><select id="paper-model" required></select></label>
+      <label><span>Fitting protocol</span><select id="fitting-protocol" aria-describedby="protocol-title">
+        <option value="original">Benchmark 2 · Published fit</option>
+        <option value="separated">Benchmark 2 · Overlap removed</option>
+        <option value="benchmark1">Benchmark 1 · Held-out recordings</option>
       </select></label>
       <button class="primary" type="submit">Run evaluation</button>
-      <p class="control-note" id="protocol-note">Both protocols score the same 432 real test windows. Removing overlap uses earlier healthy fitting windows in the affected recordings.</p>
-      <details class="control-note" id="train-test-overlap">
-        <summary>How the fits differ</summary>
-        <p id="overlap-findings"></p>
-        <p><a href="../validation/OVERLAP_AUDIT.md">Audit and example timestamps</a></p>
-      </details>
+      <label id="training-mix-picker" hidden><span>Benchmark 1 training sources</span><select id="training-mix"></select></label>
     </form>
     <noscript><p>Enable JavaScript to run evaluations and inspect the labeled windows.</p></noscript>
+    <section class="architecture panel" id="train-test-overlap" aria-labelledby="protocol-title" aria-live="polite">
+      <h2 id="protocol-title">Fitting protocol</h2>
+      <dl><div><dt>Where fitting data comes from</dt><dd id="protocol-fit"></dd></div>
+          <div><dt>What gets scored</dt><dd id="protocol-test"></dd></div></dl>
+      <p class="quiet"><a id="protocol-evidence" href="../validation/OVERLAP_AUDIT.md">Protocol evidence</a></p>
+    </section>
     <section class="architecture panel" aria-labelledby="architecture-title" aria-live="polite">
       <h2 id="architecture-title">Model architecture</h2>
       <dl><div><dt>What it learns</dt><dd id="architecture-fit"></dd></div>
@@ -80,7 +82,7 @@
       <div class="section-head">
         <div>
           <h2 id="recordings-title">Recording decisions</h2>
-          <p class="quiet">Select a window to see when the fault began relative to that window, or replay the decisions in time order.</p>
+          <p class="quiet" id="recording-help">Select a window to see when the fault began, or replay the decisions in time order.</p>
         </div>
         <button class="secondary" id="play" type="button">Replay decisions</button>
       </div>
@@ -106,7 +108,7 @@
       </div>
       <div class="table-wrap">
         <table class="windows">
-          <thead><tr><th scope="col">Recording</th><th scope="col">Window</th><th scope="col">When the window ended</th><th scope="col">Ground truth</th><th scope="col" id="project-window-heading">Project model</th><th scope="col" id="paper-window-heading">Published paper model</th></tr></thead>
+          <thead><tr><th scope="col">Recording</th><th scope="col">Window</th><th scope="col">When the window ended</th><th scope="col">Ground truth</th><th scope="col" id="project-window-heading">Project model</th><th scope="col" id="paper-window-heading">Comparison model</th></tr></thead>
           <tbody id="window-rows"></tbody>
         </table>
       </div>
@@ -262,16 +264,16 @@
       <article class="panel"><h3>From a well to one decision</h3><dl class="terms">
         <dt>Well and recording</dt><dd>A well is a physical oil well. A recording is a time series of sensor readings from one well. Benchmark 2 uses 36 eligible real recordings from 15 wells.</dd>
         <dt>Fault event and event type</dt><dd>A fault event is one recorded episode of abnormal well behavior, such as a safety valve closing unexpectedly. Its event type names what went wrong. Each benchmark recording follows one such episode and contains normal readings and sampled fault windows. Several recordings can share an event type.</dd>
-        <dt>Training and test windows</dt><dd>A window holds 180 consecutive one-second readings of pressure, temperature and flow sensors. Per recording, nine normal windows teach the detector normal behavior. Six normal and six fault windows each receive one test decision. In the <a href="#train-test-overlap">published fit</a>, some normal test windows reuse readings from fitting.</dd>
+        <dt>Training and test windows</dt><dd>A test window in Benchmark 2 holds 180 one-second readings. In Benchmark 1, it holds 60 minute-spaced readings. The <a href="#train-test-overlap">fitting protocol</a> explains which recordings and windows the detectors learn from.</dd>
         <dt>Ground truth and fault onset</dt><dd>Ground truth is the benchmark’s normal or fault label for a window. Fault windows can capture a transition or an established fault. Onset is the first annotated fault reading. The replay shows when each window ends relative to onset.</dd>
         <dt>Run</dt><dd>Running the explorer scores a selected model’s saved alarm and clear decisions against the window labels. Model fitting took place offline.</dd>
         <dt>Standardization</dt><dd>For each recording, every project detector fits StandardScaler on the retained sensors’ normal training readings. The fitted means and scales also transform the test readings. The ensemble scales each model’s output by its largest healthy fitting score before taking logs and averaging.</dd>
-        <dt>Simulated recordings</dt><dd>The project used 426 simulated recordings to choose ridge settings. The real benchmark uses 432 test windows from 36 recordings.</dd>
+        <dt>Simulated recordings</dt><dd>The project used 426 simulated recordings to choose ridge settings and the ensemble cutoff. Benchmark 1 also offers simulations as a training source. The explorer scores real test windows in both benchmarks.</dd>
       </dl></article>
       <article class="panel"><h3>Comparing detectors</h3><dl class="terms">
         <dt>Control and ablation</dt><dd>A control supplies a comparison where a particular change is absent. To isolate screening, we turn it off and keep the same ridge model, cutoff and windows. An ablation repeats this kind of comparison across design choices.</dd>
         <dt>Score, cutoff and screen</dt><dd>A score measures how unusual a window looks. A cutoff sets the score needed for an alarm. The ridge screen requires an additional sensor-shift check for scores immediately above its cutoff.</dd>
-        <dt>Mean micro-F1</dt><dd>Here each window has one label, and all recordings have 12 test windows. Mean micro-F1 equals the fraction of correct window decisions. For the flagship that is 378 out of 432.</dd>
+        <dt>Mean micro-F1</dt><dd>Each window has one label, and all recordings within a benchmark contribute the same number of test windows. Here mean micro-F1 equals the fraction of correct window decisions.</dd>
         <dt>Fault recall and precision</dt><dd>Recall is the fraction of labeled fault windows caught. Precision is the fraction of alarms that occurred on labeled fault windows.</dd>
         <dt>False-positive rate</dt><dd>The fraction of labeled normal windows that raised an alarm. The flagship raised 18 false alarms among 216 normal windows, or 8.33%.</dd>
         <dt>First sampled detection</dt><dd>A recording counts when the detector alarms on its earliest sampled fault window. Later windows can still trigger a successful detection of that episode.</dd>

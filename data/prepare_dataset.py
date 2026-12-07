@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Extract the pinned 3W Benchmark 2 data or simulation calibration cohort."""
+"""Extract the pinned 3W recordings used for replay and calibration."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from oil_well_fault_detection.three_w.data import (
 
 BENCHMARK_MEMBER = re.compile(r"data/(1|2|5|6|7|8)/WELL-[^/]+\.csv")
 SIMULATED_MEMBER = re.compile(r"data/(1|2|5|6|7|8)/SIMULATED[^/]*\.csv")
+BENCHMARK1_DRAWN_MEMBER = re.compile(r"data/1/DRAWN[^/]*\.csv")
 EXPECTED_CANDIDATES = 52
 EXPECTED_ELIGIBLE = 36
 SIMULATED_CANDIDATES = 865
@@ -70,8 +71,14 @@ def main() -> None:
         help="Path ending in data.7z, without the .001 volume suffix",
     )
     parser.add_argument("--destination", type=Path)
-    parser.add_argument("--simulated", action="store_true")
+    cohort = parser.add_mutually_exclusive_group()
+    cohort.add_argument("--simulated", action="store_true")
+    cohort.add_argument("--benchmark1-drawn", action="store_true")
     args = parser.parse_args()
+    if args.benchmark1_drawn:
+        destination = args.destination or Path("data/raw/3w-benchmark1-drawn")
+        print(_extract_members(args.archive_prefix, destination, BENCHMARK1_DRAWN_MEMBER, 10).resolve())
+        return
     if args.simulated:
         destination = args.destination or Path("data/raw/3w-benchmark2-simulated")
         root = _extract_members(args.archive_prefix, destination, SIMULATED_MEMBER, SIMULATED_CANDIDATES)

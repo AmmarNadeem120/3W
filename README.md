@@ -8,7 +8,7 @@ The project compares PCA and autoencoder reconstruction, LSTM and Transformer fo
 
 ## Quick Start
 
-Open [the benchmark explorer](docs/explorer/index.html) from a local checkout. Choose a project model, a published model, and a fitting protocol, then click **Run evaluation**. Both protocols score the same 432 real windows. The explorer works offline.
+Open [the benchmark explorer](docs/explorer/index.html) from a local checkout. Choose a project model, a comparison model, and a fitting protocol, then click **Run evaluation**. Benchmark 1 also lets you choose the training sources. The explorer works offline.
 
 To regenerate the results, extract the GitLab ZIP and double-click [`reproduce.bat`](reproduce.bat) on a Windows PC with Python 3.12 and a CUDA-capable NVIDIA GPU. The launcher installs the replay environments, runs the experiments, and opens the explorer. [Setup](SETUP.md)
 
@@ -33,6 +33,8 @@ These detectors scored the same 432 windows from 36 real recordings using the pu
 Ridge caught 180 fault windows and raised 18 false alarms. It improved both counts against Vargas. Fernandes caught 198 fault windows and raised 38 false alarms, so ridge traded some detections for fewer false alarms. The published sampler reused readings in 16 normal test windows. After moving the affected fitting windows earlier and keeping all 432 test windows, ridge scored 87.04%, Fernandes 85.65%, and Vargas 70.37%. [Research report](docs/3W_REPORT.pdf) · [Overlap audit](docs/validation/OVERLAP_AUDIT.md)
 
 The ensemble cutoff was selected on simulations. With earlier fitting windows to remove overlap, the tuned log-average ensemble scored 80.09%, caught 139 fault windows, and raised nine false alarms. The flagship revisions and ablation show which changes helped on the benchmark. [Explorer experiments](docs/explorer/index.html#evidence)
+
+The explorer also compares the detectors on Vargas’s Benchmark 1 demonstration. It scores 225 windows from five held-out event-1 recordings for each of seven training-source mixes. [Benchmark 1 methodology and results](docs/validation/BENCHMARK_1.md)
 
 ## Individual Contributions
 
