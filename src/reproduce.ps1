@@ -39,7 +39,6 @@ function Absolute([string]$path) { if ([IO.Path]::IsPathRooted($path)) { $path }
 $Modern = Absolute $Modern; $Replay = Absolute $Replay; $Fernandes = Absolute $Fernandes
 $real = 'data/raw/3w-benchmark2/data'
 $sim = 'data/raw/3w-benchmark2-simulated/data'
-$drawn = 'data/raw/3w-benchmark1-drawn/data'
 $dataset = 'external/3w_dataset'
 $legacy = 'external/3w-benchmark2-legacy'
 $fernandesDir = 'external/3w-fernandes-replay'
@@ -114,7 +113,7 @@ Native $Modern @('-c', "import torch, sys; assert torch.cuda.is_available(), '$c
 
 $source = Get-Content data/3w_source.json -Raw | ConvertFrom-Json
 $upstream = ($source.repository -replace '\.git$', '' -replace 'github.com', 'raw.githubusercontent.com') + "/$($source.commit)"
-foreach ($asset in @($source.notebook, $source.benchmark1_notebook) + @($source.archive_volumes)) {
+foreach ($asset in @($source.notebook) + @($source.archive_volumes)) {
     $path = "$dataset/$($asset.path)"
     if (-not (Test-Path $path) -or (Sha256 $path) -ne $asset.sha256) {
         Download "$upstream/$($asset.path)" $path
@@ -132,9 +131,6 @@ if (-not (Test-Path $realReady) -or -not (Test-Path $real)) {
 if (-not (Test-Path $simReady) -or -not (Test-Path $sim)) {
     Native $Modern @('data/prepare_dataset.py', "$dataset/data/data.7z", '--simulated')
     New-Item -ItemType File -Force $simReady | Out-Null
-}
-if (-not (Test-Path "$drawn/1") -or @(Get-ChildItem -LiteralPath "$drawn/1" -Filter 'DRAWN*.csv' -File).Count -ne 10) {
-    Native $Modern @('data/prepare_dataset.py', "$dataset/data/data.7z", '--benchmark1-drawn')
 }
 
 $env:PYTHONPATH = ''
@@ -243,15 +239,6 @@ Step 'overlap: Vargas' runs/3w-sampler-overlap/vargas.csv $Replay @('src/validat
 Step 'overlap: Fernandes' runs/3w-sampler-overlap/fernandes.csv $Fernandes @('src/validation/audit_sampler_overlap.py', 'fernandes', $fernandesNotebook, $real, 'runs/3w-sampler-overlap/fernandes.csv') ''
 Step 'overlap: flagship' runs/3w-sampler-overlap/flagship.csv $Modern @('-m', 'src.validation.flagship_overlap', $real, 'runs/3w-main-model-cuda/predictions_by_window.csv')
 Step 'overlap: summary' @('runs/3w-sampler-overlap/summary.json', 'runs/3w-sampler-overlap/predictions.csv') $Modern @('-m', 'src.validation.summarize_overlap')
-# 9. Benchmark 1: replay the original event-1 folds, then evaluate the shared held-out windows.
-Step 'Benchmark 1: Vargas replay' @('runs/benchmark1/replay.json', 'runs/benchmark1/folds.npz') $Replay @(
-    'src/replays/replay_benchmark1.py', "$dataset/$($source.benchmark1_notebook.path)", $real, $sim, $drawn, 'runs/benchmark1'
-) ''
-$benchmark1Results = 'runs/benchmark1/results.json'
-$benchmark1Current = (Test-Path $benchmark1Results) -and (Select-String -Path $benchmark1Results -SimpleMatch $policyHash -Quiet)
-Step 'Benchmark 1: project models and adapted LOF' $benchmark1Results $Modern @(
-    '-m', 'src.scripts.models.benchmark1'
-) -Force:(-not $benchmark1Current)
 # ---------------------------------------------------------------- results and explorer
 Say '== results'
 Step 'build explorer data' '' $Modern @('-m', 'src.scripts.reporting.build_demo', $real, '--output', 'runs/benchmark_data.js')

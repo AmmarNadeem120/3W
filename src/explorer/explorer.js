@@ -2,15 +2,11 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const { windows, models, benchmark1 } = benchmarkData;
+const { windows, models } = benchmarkData;
 const modelPicker = byId("model");
 const paperPicker = byId("paper-model");
 const protocolPicker = byId("fitting-protocol");
-const mixPicker = byId("training-mix");
 const recordingPicker = byId("recording");
-const benchmark1Comparators = ["Random Forest", "Decision Tree", "AdaBoost", "Gradient Boosting"]
-  .map((name) => ({ id: name, name: `Vargas ${name}` }))
-  .concat({ id: "fernandes_b1", name: "Fernandes-style LOF (adapted)" });
 
 const outcomeLabels = {
   tp: "Fault caught", tn: "Normal cleared", fp: "False alarm", fn: "Missed fault",
@@ -67,39 +63,16 @@ function option(value, title) {
 }
 
 function fillModelPickers() {
-  const project = models.filter(({ study }) => study === "Project models");
-  modelPicker.replaceChildren(...project.map((model) => option(model.id, nameOf(model))));
-  mixPicker.replaceChildren(...Object.entries(benchmark1?.scenarios ?? {}).map(([id, scenario]) => option(id, scenario.label)));
-  if (!benchmark1) {
-    protocolPicker.querySelector('option[value="benchmark1"]').disabled = true;
-    protocolPicker.value = "original";
+  for (const model of models) {
+    const picker = model.study === "Published models" ? paperPicker : modelPicker;
+    picker.append(option(model.id, nameOf(model)));
   }
   modelPicker.value = "flagship";
+  paperPicker.value = "vargas";
 }
 
-function updateComparators(benchmarkOne) {
-  const choices = benchmarkOne ? benchmark1Comparators : models.filter(({ study }) => study === "Published models");
-  let previous = paperPicker.value;
-  if (previous === "fernandes" && benchmarkOne) previous = "fernandes_b1";
-  if (previous === "fernandes_b1" && !benchmarkOne) previous = "fernandes";
-  paperPicker.replaceChildren(...choices.map((model) => option(model.id, nameOf(model))));
-  if (choices.some(({ id }) => id === previous)) paperPicker.value = previous;
-  return choices.find(({ id }) => id === paperPicker.value);
-}
-
-function showArchitecture(model, scenario) {
-  let [fit, alarm] = architectures[model.id];
-  if (scenario) {
-    if (model.id === "flagship") {
-      fit += " The forecast uses lags of one, two, and three minute-spaced readings.";
-      alarm = "The base and shift scores are averaged over the test window’s twelve five-reading blocks. The 3.25 cutoff and borderline shift check then decide whether to raise an alarm.";
-    } else if (model.id === "ensemble") {
-      const multiplier = benchmarkData.research.ensembleTuning.selectedMultiplier.toFixed(2);
-      alarm = `We average the twelve combined block scores. The window alarms when this average exceeds ${multiplier} times the largest combined score from a healthy fitting block.`;
-    } else {
-      alarm = "We average the model’s error scores across twelve five-reading blocks. An average above the highest error on a healthy fitting block triggers an alarm.";
-    }
-  }
+function showArchitecture(model) {
+  const [fit, alarm] = architectures[model.id];
   byId("architecture-title").textContent = nameOf(model) + " architecture";
   byId("architecture-fit").textContent = fit;
   byId("architecture-alarm").textContent = alarm;
@@ -169,31 +142,14 @@ function renderMatrix(table, title, metrics) {
   }
 }
 
-function renderProtocol(scenario) {
+function renderProtocol() {
   const { affectedWindows, affectedFaultWindows, affectedRecordings, mostSharedReadings } = benchmarkData.overlap;
   const normalWindows = affectedWindows - affectedFaultWindows;
-  const mode = protocolPicker.value;
-  const title = protocolPicker.selectedOptions[0].textContent;
-  const fit = {
-    original: `Each detector fits on nine healthy windows from the recording it scores. In the released sampler, ${normalWindows} normal test windows across ${affectedRecordings} recordings reused fitting readings. The largest overlap was ${mostSharedReadings} of 180 readings.`,
-    separated: `Each detector fits on nine healthy windows from the recording it scores. In the ${affectedRecordings} affected recordings, we place the fitting windows before the first test reading and refit.`,
-    benchmark1: "Each fold holds out an entire real recording. The training-source selector controls which other recordings are available. The project models and adapted LOF fit on healthy windows. Vargas’s supervised classifiers also learn from fault labels in the training recordings.",
-  };
-  const scored = scenario
-    ? "Vargas’s demo uses 225 one-hour windows from five real recordings of event type 1. The project models and adapted LOF average scores from twelve five-reading blocks and make one decision per original window."
-    : "Both Benchmark 2 fits score the same 432 three-minute windows from 36 real recordings. Each recording contributes six normal and six fault windows.";
-  byId("protocol-title").textContent = title;
-  byId("protocol-fit").textContent = fit[mode];
-  const faultCount = scenario ? run.rows.filter(({ actual }) => actual).length : 0;
-  byId("protocol-test").textContent = scenario
-    ? `${scored} An alarm on every window would score ${percent(faultCount / run.rows.length)} because ${faultCount} windows are labeled fault.`
-    : scored;
-  const source = byId("protocol-evidence");
-  source.href = scenario ? "../validation/BENCHMARK_1.md" : "../validation/OVERLAP_AUDIT.md";
-  source.textContent = scenario ? "Benchmark 1 methodology and results" : "Train/test overlap audit";
-  byId("recording-help").textContent = scenario
-    ? "Scroll across the 45 windows, or replay the decisions in time order. Timing compares each window’s last reading with fault onset at one-minute resolution."
-    : "Select a window to see when the fault began, or replay the decisions in time order.";
+  const fitting = protocolPicker.value === "separated"
+    ? `In the ${affectedRecordings} affected recordings, the nine healthy fitting windows are placed before the first test reading.`
+    : `The published sampler reuses fitting readings in ${normalWindows} normal test windows across ${affectedRecordings} recordings. The largest overlap is ${mostSharedReadings} of 180 readings.`;
+  byId("protocol-title").textContent = run.protocol;
+  byId("protocol-fit").textContent = `Each detector learns from nine healthy windows in the recording it scores. ${fitting}`;
 }
 
 function stopReplay() {
@@ -219,13 +175,6 @@ function showWindow(index, playing = false) {
   for (const [i, button] of buttons.entries()) button.setAttribute("aria-pressed", String(i === index));
   for (const cell of byId("timeline").querySelectorAll("td")) {
     cell.classList.toggle("unrevealed", playing && Number(cell.dataset.index) > index);
-  }
-  if (playing) {
-    const viewport = byId("timeline").parentElement;
-    const { left, right } = buttons[index].getBoundingClientRect();
-    const bounds = viewport.getBoundingClientRect();
-    if (left < bounds.left) viewport.scrollLeft -= bounds.left - left;
-    if (right > bounds.right) viewport.scrollLeft += right - bounds.right;
   }
   byId("window-detail").textContent = describeFaultTiming(row.offset, `Window ${row.sample + 1}`);
 }
@@ -330,8 +279,8 @@ function renderTable() {
   }
 }
 
-function benchmarkRows(testWindows, projectPredictions, paperPredictions) {
-  return testWindows.map((window, index) => {
+function benchmarkRows(projectPredictions, paperPredictions) {
+  return windows.map((window, index) => {
     const prediction = Number(projectPredictions[index]);
     return {
       ...window, prediction, paperPrediction: Number(paperPredictions[index]),
@@ -341,22 +290,16 @@ function benchmarkRows(testWindows, projectPredictions, paperPredictions) {
 }
 
 function evaluate() {
-  const benchmarkOne = protocolPicker.value === "benchmark1";
-  const scenario = benchmarkOne ? benchmark1.scenarios[mixPicker.value] : null;
-  byId("training-mix-picker").hidden = !benchmarkOne;
   const model = models.find(({ id }) => id === modelPicker.value);
-  const paper = updateComparators(benchmarkOne);
+  const paper = models.find(({ id }) => id === paperPicker.value);
   const field = protocolPicker.value === "separated" ? "separatedPredictions" : "predictions";
-  const rows = scenario
-    ? benchmarkRows(benchmark1.windows, scenario.predictions[model.id], scenario.predictions[paper.id])
-    : benchmarkRows(windows, model[field], paper[field]);
+  const rows = benchmarkRows(model[field], paper[field]);
   const recordings = Map.groupBy(rows, (row) => row.path);
   for (const recording of recordings.values()) {
     recording.sort((left, right) => left.offset - right.offset || left.sample - right.sample);
   }
-  const protocol = protocolPicker.selectedOptions[0].textContent;
   run = {
-    model, paper, rows, recordings, protocol: scenario ? `${protocol} · ${scenario.label}` : protocol,
+    model, paper, rows, recordings, protocol: protocolPicker.selectedOptions[0].textContent,
     projectMetrics: measure(recordings, "prediction"),
     paperMetrics: measure(recordings, "paperPrediction"),
   };
@@ -366,8 +309,8 @@ function evaluate() {
   )));
   if (recordings.has(previous)) recordingPicker.value = previous;
   tablePage = 0;
-  renderProtocol(scenario);
-  showArchitecture(model, scenario);
+  renderProtocol();
+  showArchitecture(model);
   renderSummary();
   renderTimeline();
   renderTable();
@@ -708,7 +651,6 @@ byId("controls").addEventListener("submit", (event) => {
   evaluate();
 });
 protocolPicker.addEventListener("change", evaluate);
-mixPicker.addEventListener("change", evaluate);
 recordingPicker.addEventListener("change", renderTimeline);
 byId("play").addEventListener("click", play);
 byId("outcome-filter").addEventListener("change", () => {
