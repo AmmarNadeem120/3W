@@ -6,6 +6,15 @@
   "cpu_threads": 1,
   "cpu_inference": true,
   "project_fit_device": "NVIDIA GeForce RTX 3060",
+  "timing_environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14",
+    "pytorch": "2.5.1+cu124",
+    "torch_cpu_threads": 1
+  },
+  "ensemble_cutoff_multiplier": 5.645794917041667,
+  "ensemble_validation_policy_sha256": "fbd0624e34972153ef5b632fdb6bb91f57eb39b73af755bd2df05a61c76c45e0",
   "includes": [
     "standardization",
     "feature extraction",
@@ -18,13 +27,13 @@
     "model fitting"
   ],
   "median_ms_per_prediction": {
-    "Causal Transformer": 1.5890999929979444,
-    "Denoising autoencoder": 0.9894999966491014,
-    "Fernandes Local Outlier Factor": 9.421199999999352,
-    "Four-model ensemble": 2.3739499738439918,
-    "Full-window screened cross-sensor ridge": 2.5263000279664993,
-    "PCA reconstruction": 0.7657000096514821,
-    "Stacked LSTM": 1.2569499958772212,
-    "Vargas Isolation Forest": 28.014600000001053
+    "Causal Transformer": 2.6551499613560736,
+    "Denoising autoencoder": 1.499100006185472,
+    "Fernandes Local Outlier Factor": 9.860799999998449,
+    "Four-model log-average ensemble": 4.210449988022447,
+    "Full-window screened cross-sensor ridge": 3.943399991840124,
+    "PCA reconstruction": 1.1124499724246562,
+    "Stacked LSTM": 2.1343500702641904,
+    "Vargas Isolation Forest": 29.002899999998277
   }
 }

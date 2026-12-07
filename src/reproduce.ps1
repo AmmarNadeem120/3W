@@ -180,13 +180,18 @@ Step 'Vargas published replay (historical CPU)' @(
     'runs/3w-benchmark2-legacy/summary.json', 'runs/3w-benchmark2-legacy/predictions_by_window.csv', 'runs/3w-prediction-latency/vargas.csv'
 ) $Replay @('src/replays/replay_vargas.py', '--latency-output', 'runs/3w-prediction-latency/vargas.csv') '' -Force:$Retime
 # 2. Neural comparison and ensemble, then the flagship (Claims 2, 5, 6, 8, 14, 15).
+$ensembleModel = 'Four-model log-average ensemble'
+$comparisonSummary = 'runs/3w-benchmark2-comparison-cuda/summary.json'
+$comparisonCurrent = (Test-Path $comparisonSummary) -and (Select-String -Path $comparisonSummary -SimpleMatch $ensembleModel -Quiet)
 Step 'project comparison (CUDA fit)' @(
-    'runs/3w-benchmark2-comparison-cuda/summary.json', 'runs/3w-benchmark2-comparison-cuda/predictions_by_window.csv', 'runs/3w-benchmark2-comparison-cuda/training.json'
-) $Modern @('-m', 'src.scripts.models.compare_architectures', $real)
+    $comparisonSummary, 'runs/3w-benchmark2-comparison-cuda/predictions_by_window.csv', 'runs/3w-benchmark2-comparison-cuda/training.json'
+) $Modern @('-m', 'src.scripts.models.compare_architectures', $real) -Force:(-not $comparisonCurrent)
 Step 'flagship (CUDA fit)' @(
     'runs/3w-main-model-cuda/summary.json', 'runs/3w-main-model-cuda/predictions_by_window.csv'
 ) $Modern @('-m', 'src.scripts.models.run_flagship', $real)
-Step 'GPU training summary' runs/3w-cuda-training.json $Modern @('-m', 'src.scripts.reporting.summarize_cuda_training', '--output', 'runs/3w-cuda-training.json')
+$gpuSummary = 'runs/3w-cuda-training.json'
+$gpuCurrent = (Test-Path $gpuSummary) -and (Select-String -Path $gpuSummary -SimpleMatch $ensembleModel -Quiet)
+Step 'GPU training summary' $gpuSummary $Modern @('-m', 'src.scripts.reporting.summarize_cuda_training', '--output', $gpuSummary) -Force:(-not $gpuCurrent)
 # 3. Fernandes replay against the 36 published scores (Claim 1), also timed (Claim 12).
 Step 'Fernandes published replay (historical CPU)' @('runs/3w-fernandes/predictions.csv', 'runs/3w-prediction-latency/fernandes.csv') $Fernandes @(
     'src/replays/replay_fernandes.py', $real, '--notebook', $fernandesNotebook, '--scores', $fernandesScores, '--output', 'runs/3w-fernandes/predictions.csv', '--latency-output', 'runs/3w-prediction-latency/fernandes.csv'
@@ -209,19 +214,23 @@ Step 'screen grid: evaluate' runs/3w-main-validation/summary.json $Modern @('-m'
 # 5. Factorial ablation of the flagship on both cohorts (Claims 9 and 13).
 Step 'ablation reference' runs/3w-short-window-reference/predictions_by_window.csv $Modern @('-m', 'src.scripts.models.run_flagship', $real, '--config', 'models/3w_short_window_reference.json', '--output', 'runs/3w-short-window-reference')
 Step 'ablation' runs/3w-flagship-ablation/summary.json $Modern @('-m', 'src.scripts.studies.flagship_ablation', $real, $sim)
-# 6. Single-window latency for all eight models (Claim 12).
-Step 'latency (CUDA fit, single-thread CPU prediction)' runs/3w-prediction-latency.json $Modern @(
-    '-m', 'src.scripts.studies.prediction_latency', $real, '--output', 'runs/3w-prediction-latency.json'
-) -Force:$Retime
-# 7. Claim 7: overlap-free cutoff tuning on simulations, frozen, then tested on real windows.
+# 6. Claim 7: overlap-free cutoff tuning on simulations, frozen, then tested on real windows.
 Step 'Claim 7: split check' runs/3w-claim-7/raw_split_check.json $Modern @('-m', 'src.validation.ensemble_overlap', 'split-check', $sim, $real, '--output', 'runs/3w-claim-7')
 $claim7Policy = 'runs/3w-claim-7/validation_policy.json'
 $claim7Summary = 'runs/3w-claim-7/test_summary.json'
-$claim7Current = (Test-Path $claim7Policy) -and (Select-String -Path $claim7Policy -SimpleMatch 'highest_accuracy_then_fewest_false_alarms' -Quiet)
+$claim7Current = (Test-Path $claim7Policy) -and
+    (Select-String -Path $claim7Policy -SimpleMatch $ensembleModel -Quiet) -and
+    (Select-String -Path $claim7Policy -SimpleMatch 'highest_accuracy_then_fewest_false_alarms' -Quiet)
 Step 'Claim 7: calibrate' @($claim7Policy, 'runs/3w-claim-7/validation_scores.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'calibrate', $sim, '--output', 'runs/3w-claim-7') -Force:(-not $claim7Current)
 $policyHash = (Get-FileHash -LiteralPath $claim7Policy -Algorithm SHA256).Hash
 $claim7TestCurrent = (Test-Path $claim7Summary) -and (Select-String -Path $claim7Summary -SimpleMatch $policyHash -Quiet)
 Step 'Claim 7: evaluate' @($claim7Summary, 'runs/3w-claim-7/test_predictions.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'evaluate', $real, '--output', 'runs/3w-claim-7') -Force:(-not $claim7TestCurrent)
+# 7. Single-window latency with the selected ensemble cutoff (Claim 12).
+$latencySummary = 'runs/3w-prediction-latency.json'
+$latencyCurrent = (Test-Path $latencySummary) -and (Select-String -Path $latencySummary -SimpleMatch $policyHash -Quiet)
+Step 'latency (CUDA fit, single-thread CPU prediction)' $latencySummary $Modern @(
+    '-m', 'src.scripts.studies.prediction_latency', $real, '--output', $latencySummary
+) -Force:($Retime -or -not $latencyCurrent)
 # 8. Train/test overlap audit: published fit vs. overlap-removed fit (Claims 1 and 2).
 Step 'overlap: Vargas' runs/3w-sampler-overlap/vargas.csv $Replay @('src/validation/audit_sampler_overlap.py', 'vargas', $vargasNotebook, $real, 'runs/3w-sampler-overlap/vargas.csv') ''
 Step 'overlap: Fernandes' runs/3w-sampler-overlap/fernandes.csv $Fernandes @('src/validation/audit_sampler_overlap.py', 'fernandes', $fernandesNotebook, $real, 'runs/3w-sampler-overlap/fernandes.csv') ''

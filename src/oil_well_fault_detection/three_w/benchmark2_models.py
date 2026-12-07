@@ -159,9 +159,12 @@ def neural_window_scores(
     return np.square(target - prediction).mean(axis=(1, 2))
 
 
-def equal_weight_ensemble(
+def log_average_ensemble(
     train: list[np.ndarray], test: list[np.ndarray]
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Combine anomaly scores in units of each model's maximum nominal score."""
+    """Average log-normalized anomaly scores so extreme scores have less influence."""
     denominator = np.maximum(np.max(train, axis=1, keepdims=True), 1e-12)
-    return (np.asarray(train) / denominator).mean(0), (np.asarray(test) / denominator).mean(0)
+    return (
+        np.log1p(np.asarray(train) / denominator).mean(axis=0),
+        np.log1p(np.asarray(test) / denominator).mean(axis=0),
+    )

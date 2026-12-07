@@ -39,7 +39,8 @@ def main():
             raise ValueError(f"Invalid training losses for {model}")
 
     report = {"gpu": summary["fit_device"], "torch": summary["packages"]["torch"],
-              "epochs": epochs, "updated_neural_fits": 3 * len(fits), "recordings": paths, "models": {}}
+              "epochs": epochs, "updated_neural_fits": 3 * len(fits), "ensemble_model": FULL_ENSEMBLE,
+              "recordings": paths, "models": {}}
     for directory, names in [
         ("3w-benchmark2-comparison", {"pca": PCA_MODEL, "autoencoder": DAE_MODEL, "lstm": LSTM,
                                       "transformer": TRANSFORMER, "ensemble": FULL_ENSEMBLE}),

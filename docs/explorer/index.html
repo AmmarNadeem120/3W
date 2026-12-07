@@ -108,7 +108,7 @@
     <section id="evidence" class="reading-view" hidden aria-labelledby="evidence-title">
       <h2 id="evidence-title">Experiments</h2>
       <article class="panel" id="ensemble-tuning">
-        <h3>Claim 7 · Tune the four-model ensemble’s alarm cutoff</h3>
+        <h3>Claim 7 · Tune the four-model log-average ensemble</h3>
         <p>The cutoff is the score a window must exceed to trigger an alarm. We kept the ensemble’s scores fixed on <strong id="tuning-validation"></strong>. Raising the cutoff to a new score clears the windows with that score. We tested every such step, starting with all windows flagged, for <strong id="tuning-count"></strong> candidates.</p>
         <p id="tuning-winner"></p>
         <div class="cutoff-explorer">
@@ -256,7 +256,7 @@
         <dt>Training and test windows</dt><dd>A window holds 180 consecutive one-second readings of pressure, temperature and flow sensors. Per recording, nine normal windows teach the detector normal behavior. Six normal and six fault windows each receive one test decision. Some adjacent windows overlap.</dd>
         <dt>Ground truth and fault onset</dt><dd>Ground truth is the benchmark’s normal or fault label for a window. Fault windows can capture a transition or an established fault. Onset is the first annotated fault reading. The replay shows when each window ends relative to onset.</dd>
         <dt>Run</dt><dd>Running the explorer scores a selected model’s saved alarm and clear decisions against the window labels. Model fitting took place offline.</dd>
-        <dt>Standardization</dt><dd>For each recording, every project detector fits StandardScaler on the retained sensors’ normal training readings. The fitted means and scales also transform the test readings. The ensemble receives its members’ scores and separately scales each by its largest normal training score.</dd>
+        <dt>Standardization</dt><dd>For each recording, every project detector fits StandardScaler on the retained sensors’ normal training readings. The fitted means and scales also transform the test readings. The ensemble scales each model’s output by its largest healthy fitting score before taking logs and averaging.</dd>
         <dt>Simulated recordings</dt><dd>The project used 426 simulated recordings to choose ridge settings. The real benchmark uses 432 test windows from 36 recordings.</dd>
       </dl></article>
       <article class="panel"><h3>Comparing detectors</h3><dl class="terms">

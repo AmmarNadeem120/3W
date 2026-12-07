@@ -63,16 +63,17 @@ test feature values in these replays.
 | Vargas Isolation Forest | 72.69% | 70.37% | 154 → 151 | 56 → 63 |
 | Fernandes LOF | 87.04% | 85.65% | 198 → 199 | 38 → 45 |
 | Cross-sensor ridge | 87.50% | 87.04% | 180 → 186 | 18 → 26 |
-| Four-model ensemble, default cutoff | 62.50% | 61.81% | 213 → 212 | 159 → 161 |
+| Four-model log average, default cutoff | 62.96% | 62.50% | 212 → 212 | 156 → 158 |
+| Four-model log average, tuned cutoff | 81.02% | 80.09% | 139 → 139 | 5 → 9 |
 
-Ridge kept the highest mean micro-F1 and the lowest false-positive rate
-after separation (12.04% vs. 20.83% for Fernandes and 29.17% for Vargas).
+Ridge kept the highest mean micro-F1 after separation. Its false-positive
+rate was 12.04%, compared with 20.83% for Fernandes and 29.17% for Vargas.
 Fernandes caught the most fault windows. This measures sensitivity to using
 earlier, disjoint fitting windows. Each fit still uses healthy history from
 its own recording. The ensemble used the same replacement windows as the
 paper and ridge refits. Claim 7 changed only the ensemble cutoff on the
-overlap-removed scores, reaching 300 of 432 correct (69.44%) with one false
-alarm and 85 fault windows caught.
+overlap-removed scores, reaching 346 of 432 correct (80.09%) with nine
+false alarms and 139 fault windows caught.
 [Paper audit code](../../src/validation/audit_sampler_overlap.py) ·
 [Ridge audit code](../../src/validation/flagship_overlap.py) ·
 [Ensemble cutoff results](results/ensemble_overlap/test_summary.json) ·
@@ -106,13 +107,13 @@ recordings reused readings from fitting. The largest overlap was 107 of
 
 ## Reproduce Claim 7
 
-Claim 7 varies one hyperparameter, the four-model ensemble's alarm cutoff multiplier.
+Claim 7 varies one hyperparameter, the four-model log-average ensemble's alarm cutoff multiplier.
 The split check confirms the fitting windows precede the scored windows in all
 462 recordings and that the two cohorts share no files. The sweep compares 3,197
 cutoff values on 5,112 windows from 426 simulated recordings and freezes the selected
 value before applying it to the 432 real windows. The ensemble's architecture and weights
-are fixed. Candidate 856 makes the most correct decisions, 4,715 of 5,112, across the entire sweep.
-The earlier 5% false-alarm constraint gave the same winner. The explorer marks 5% for reference.
+are fixed. Candidate 672 makes the most correct decisions, 4,699 of 5,112, across the entire sweep.
+Its cutoff is about 5.65 times the largest healthy fitting score. The explorer marks 5% false alarms for reference.
 [Validation scores](results/ensemble_overlap/validation_scores.csv) ·
 [Frozen cutoff](results/ensemble_overlap/validation_policy.json)
 

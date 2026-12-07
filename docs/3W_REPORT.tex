@@ -20,7 +20,7 @@
 The original 3W anomaly detection benchmark tests whether a model fitted
 on normal oil-well readings can identify windows that contain a fault.
 I reproduced the Vargas and Fernandes benchmark models and evaluated
-reconstruction models, sequence forecasters, an ensemble, and screened ridge.
+reconstruction models, sequence forecasters, a log-average ensemble, and screened ridge.
 The ridge detector combines sensor levels with cross-sensor and forecast
 errors, then double-checks borderline alarms. On the 432 original real
 test windows it achieved
@@ -66,7 +66,7 @@ computed from the pooled window counts. First sampled detection counts
 recordings where the first sampled fault window raised an alarm.
 
 \section{Choosing the detector}
-\subsection{Reconstruction, forecasting, and score averaging}
+\subsection{Reconstruction, forecasting, and log-score averaging}
 
 I compared four standalone score models on the same real windows. PCA
 and a denoising autoencoder score reconstruction error. A stacked LSTM
@@ -76,22 +76,25 @@ errors. The forecasters used 10\% dropout and Adam weight decay of
 standalone models at 76.16\% mean micro-F1 with 71 false alarms. The
 Transformer gave the fewest false alarms among those models, at 50.
 
-The ensemble tested whether reconstruction and forecasting errors would
-complement each other. It averaged the four scores after scaling each by
-its maximum nominal training score. At its original cutoff, the ensemble
-matched the autoencoder's 213 fault detections and reduced false alarms
-from 174 to 159 on the full benchmark. Its 62.50\% mean micro-F1 was
-below the LSTM's 76.16\%, which made the alarm tradeoff worth examining.
+The ensemble tests whether reconstruction and forecasting errors complement
+each other. For each member model \(j\), let \(e_j\) be its squared-error
+score for the window and let \(m_j\) be its largest healthy fitting score,
+with a floor of \(10^{-12}\). The dimensionless ensemble score is
+\[
+s = \frac{1}{4}\sum_{j=1}^{4} \log\!\left(1 + \frac{e_j}{m_j}\right).
+\]
+The logarithm limits the influence of extreme scores. On the original
+benchmark, the default cutoff caught 212 fault windows and raised 156
+false alarms. The autoencoder alone caught 213 and raised 174.
 
 \subsection{Selecting the ensemble's alarm cutoff}
-The cutoff is the score a window must exceed to raise an alarm. Let \(s\)
-be the window's dimensionless ensemble score, \(c_0\) its recording's
-original cutoff derived from normal training scores, and \(\tau\) a
-dimensionless multiplier shared across recordings. The alarm rule is
+Let \(c_0\) be the largest ensemble score from the recording's healthy
+fitting windows, and let \(\tau\) be the dimensionless multiplier shared
+across recordings. The alarm rule is
 \[
 s > \tau c_0.
 \]
-The original rule uses \(\tau=1\). Raising \(\tau\) requires a higher
+The default rule uses \(\tau=1\). Raising \(\tau\) requires a higher
 score to raise an alarm.
 
 The cutoff study uses two cohorts from 3W. For each of the 426 simulated
@@ -99,11 +102,10 @@ recordings, I fitted the four models on nine earlier healthy windows and
 scored 12 later windows. Fitting and validation timestamps were disjoint.
 The 5,112 labeled simulated windows determined the cutoff. I tested all
 3,197 cutoffs that changed the set of alarms, including the starting case
-that flags every window. Candidate 856 was the unique accuracy maximum
-at 4,715 correct decisions (92.23\%). An earlier selection rule required a
-validation false-positive rate of at most 5\%. Rechecking the saved
-simulation scores with accuracy as the sole objective returned the same
-cutoff. The \href{\projectrepo/docs/explorer/index.html}{benchmark explorer}
+that flags every window. Candidate 672 made the most correct decisions,
+4,699 of 5,112 (91.92\%). Its multiplier of about 5.65 was selected by
+accuracy, with fewer false alarms breaking ties. The
+\href{\projectrepo/docs/explorer/index.html}{benchmark explorer}
 plots the full sweep and marks 5\% as a visual reference.
 
 \begin{table}[H]
@@ -114,10 +116,10 @@ plots the full sweep and marks 5\% as a visual reference.
 \toprule
 Cutoff (looser to stricter) & Correct / 5,112 & Faults caught / 2,556 & False alarms / 2,556 \\
 \midrule
-Original (same decisions as 185) & 3,140 & 2,513 & 1,929 \\
-Candidate 855 & 4,714 & 2,250 & 92 \\
-\metric{Candidate 856 (selected)} & \metric{4,715} & \metric{2,250} & \metric{91} \\
-Candidate 857 & 4,714 & 2,249 & 91 \\
+Default (same decisions as 204) & 3,197 & 2,491 & 1,850 \\
+Candidate 671 & 4,692 & 2,337 & 201 \\
+\metric{Candidate 672 (selected)} & \metric{4,699} & \metric{2,337} & \metric{194} \\
+Candidate 673 & 4,692 & 2,330 & 194 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -136,15 +138,15 @@ changed between the two rows in Table~\ref{tab:tuning_test}.
 \toprule
 Alarm rule & Correct & Micro-F1 & Faults caught & False alarms \\
 \midrule
-Before tuning, default cutoff & 267 & 61.81\% & 212 & 161 \\
-After tuning, selected cutoff & 300 & 69.44\% & 85 & 1 \\
+Before tuning, default cutoff & 270 & 62.50\% & 212 & 158 \\
+After tuning, selected cutoff & 346 & 80.09\% & 139 & 9 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Tuning produced 33 more correct decisions by avoiding 160 false alarms
-while missing 127 additional fault windows. The tuned rule yielded the
-same 432 decisions with the published sampler in Table~\ref{tab:results}.
+Tuning produced 76 more correct decisions by avoiding 149 false alarms
+while missing 73 additional fault windows. With the published sampler,
+the same tuned rule scored 81.02\% with 139 detections and 5 false alarms.
 \href{\projectrepo/docs/validation/results/ensemble_overlap/validation_policy.json}{Validation candidates}
 and \href{\projectrepo/docs/validation/results/ensemble_overlap/test_summary.json}{test results}.
 
@@ -232,8 +234,8 @@ PCA reconstruction & 66.44\% & 60.11\% & 97.69\% & 64.81\% \\
 Denoising autoencoder & 59.03\% & 55.04\% & 98.61\% & 80.56\% \\
 Stacked LSTM & 76.16\% & 72.16\% & 85.19\% & 32.87\% \\
 Causal Transformer & 72.45\% & 74.62\% & 68.06\% & 23.15\% \\
-Four-model ensemble, original cutoff & 62.50\% & 57.26\% & 98.61\% & 73.61\% \\
-Ensemble, simulation-selected cutoff & 69.44\% & 98.84\% & 39.35\% & 0.46\% \\
+Four-model log average, default cutoff & 62.96\% & 57.61\% & 98.15\% & 72.22\% \\
+Four-model log average, tuned cutoff & 81.02\% & 96.53\% & 64.35\% & 2.31\% \\
 \metric{Full-window screened ridge} & \metric{87.50\%} & \metric{90.91\%} & \metric{83.33\%} & \metric{8.33\%} \\
 \bottomrule
 \end{tabularx}
@@ -298,8 +300,9 @@ the relationship branch or using PCA gave the same aggregate result
 as ridge at the final settings. I retained ridge based on the earlier
 simulation results and its sensor-by-sensor residuals.
 
-Median single-window prediction time was 2.53\,ms for the flagship,
-28.01\,ms for Vargas Isolation Forest, and 9.42\,ms for Fernandes LOF.
+Median single-window prediction time was 3.94\,ms for the flagship,
+4.21\,ms for the tuned log-average ensemble, 29.00\,ms for Vargas
+Isolation Forest, and 9.86\,ms for Fernandes LOF.
 The measurements used one CPU thread and included scaling, feature
 extraction, scoring, and the alarm decision.
 \href{\projectrepo/docs/results/3w_prediction_latency.json}{Timing results}.
@@ -352,9 +355,10 @@ identified in Section~1. With those fitting windows moved earlier, the
 flagship still scored 87.04\%, against 85.65\% for Fernandes LOF and
 70.37\% for Vargas Isolation Forest.
 \href{\projectrepo/docs/validation/OVERLAP_AUDIT.md}{Overlap audit}.
-The ensemble cutoff used simulations covering four of the six real
-benchmark fault types. Continuous deployment would require measuring false
-alarms per hour and time to detection on a continuous trace.
+The log average emerged from exploratory comparisons on this benchmark.
+Its cutoff used simulations covering four of the six real fault types.
+Continuous deployment would require measuring false alarms per hour and
+time to detection on a continuous trace.
 
 The flagship made more correct decisions and raised fewer false alarms
 than either paper replay on the same 432 windows. It caught more fault

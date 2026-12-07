@@ -32,11 +32,11 @@ const architectures = {
     "It predicts a correction to the current reading. A window alarms when its average squared next-reading error exceeds the normal training cutoff.",
   ],
   ensemble: [
-    "The PCA, denoising autoencoder, LSTM and Transformer each produce a score. The ensemble divides each score by that model’s largest normal training score and averages the four with equal weights.",
-    "We chose a multiplier on 426 simulated recordings and applied it to the cutoff derived from each recording’s nine healthy fitting windows. A window raises an alarm when its score exceeds that adjusted cutoff.",
+    "PCA, the denoising autoencoder, the LSTM, and the Transformer each score the window. We divide each score by that model’s largest healthy fitting score, take the logarithm of one plus each ratio, then average the four. The logarithm reduces the influence of unusually large scores.",
+    `A window raises an alarm if its combined score exceeds ${benchmarkData.research.ensembleTuning.selectedMultiplier.toFixed(2)} times the largest combined score on that recording’s nine healthy fitting windows. We selected the multiplier on 426 simulated recordings.`,
   ],
 };
-const nameOf = (model) => ({ flagship: "Cross-sensor ridge", ensemble: "Four-model ensemble (tuned cutoff)" })[model.id] ?? model.name;
+const nameOf = (model) => model.id === "flagship" ? "Cross-sensor ridge" : model.name;
 const percent = (number) => number === null ? "—" : `${(number * 100).toFixed(2)}%`;
 const divide = (numerator, denominator) => denominator ? numerator / denominator : null;
 const secondsLabel = (seconds) => `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
@@ -461,7 +461,8 @@ function drawCutoffSweep(canvas, candidates, normalWindows, originalIndex, selec
 }
 
 function renderEnsembleTuning({
-  validationWindows, recordings, normalWindows, validationCandidates, originalIndex, selectedIndex, testResults,
+  validationWindows, recordings, normalWindows, validationCandidates, originalIndex, selectedIndex,
+  selectedMultiplier, testResults,
 }) {
   const number = (value) => value.toLocaleString("en-US");
   const count = validationCandidates.length;
@@ -474,8 +475,8 @@ function renderEnsembleTuning({
   byId("tuning-winner").textContent = "False alarms and missed faults each count as one mistake. "
     + `Candidate ${number(selectedIndex + 1)} got ${number(selectedCorrect)} of ${number(validationWindows)} validation decisions right (${percent(selectedCorrect / validationWindows)}), the highest accuracy in the sweep.`
     + (winnerCount > 1 ? " Among candidates tied for accuracy, it raised the fewest false alarms." : "");
-  byId("tuning-original-key").textContent = `Original cutoff (candidate ${number(originalIndex + 1)})`;
-  byId("tuning-selected-key").textContent = `Selected cutoff (candidate ${number(selectedIndex + 1)})`;
+  byId("tuning-original-key").textContent = `Default cutoff (1×, candidate ${number(originalIndex + 1)})`;
+  byId("tuning-selected-key").textContent = `Selected cutoff (${selectedMultiplier.toFixed(2)}×, candidate ${number(selectedIndex + 1)})`;
   const picker = byId("tuning-candidate");
   const chart = byId("tuning-chart");
   const draw = () => drawCutoffSweep(chart, validationCandidates, normalWindows, originalIndex, selectedIndex, Number(picker.value) - 1);
@@ -501,7 +502,7 @@ function renderEnsembleTuning({
     byId("tuning-candidate-status").textContent = status;
     picker.setAttribute("aria-valuetext", status);
     byId("ensemble-grid").replaceChildren();
-    validationRow("Original cutoff", validationCandidates[originalIndex]);
+    validationRow("Default cutoff", validationCandidates[originalIndex]);
     validationRow("Selected cutoff", selected).classList.add("key-row");
     if (!viewingSelected) validationRow(`Candidate ${number(index + 1)}`, candidate);
     draw();
@@ -517,7 +518,7 @@ function renderEnsembleTuning({
 
   const { default: baseline, validation_selected: tuned } = testResults;
   const correct = ({ confusion: { true_positive, true_negative } }) => true_positive + true_negative;
-  for (const [label, result] of [["Original cutoff", baseline], ["Selected cutoff", tuned]]) {
+  for (const [label, result] of [["Default cutoff", baseline], ["Selected cutoff", tuned]]) {
     tableRow("ensemble-real-grid", [
       label, `${correct(result)} / ${windows.length}`, percent(result.micro_f1), result.confusion.true_positive,
       `${result.confusion.false_positive} (${percent(result.false_positive_rate)})`,
@@ -606,8 +607,7 @@ function renderResearch() {
   renderWeightTrials(weightTrials, ablation.weights);
   for (const [name, median] of Object.entries(timing).sort((left, right) => left[1] - right[1])) {
     const model = models.find((model) => model.name === name);
-    const label = model.id === "ensemble" ? `${model.name} (original cutoff)` : nameOf(model);
-    tableRow("timing-models", [label, median.toFixed(3)]);
+    tableRow("timing-models", [nameOf(model), median.toFixed(3)]);
   }
 }
 

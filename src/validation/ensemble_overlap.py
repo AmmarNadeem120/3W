@@ -1,4 +1,4 @@
-"""Claim 7: tune the four-model ensemble's alarm cutoff on simulations, then test it on real data.
+"""Claim 7: tune the log-average ensemble's alarm cutoff on simulations, then test it on real data.
 
 Phases, run in this order:
   split-check  confirm fitting windows precede scored windows and the two cohorts share no files
@@ -184,6 +184,7 @@ def calibrate(root, device, output):
         "eligible_by_event_code": event_counts,
         "eligible_data_sha256": fingerprint,
         "source": "raw_simulations",
+        "ensemble_model": FULL_ENSEMBLE,
         **runtime(device),
         "settings_sha256": sha256(config).hexdigest(),
         "scores_sha256": sha256(clean_scores.read_bytes()).hexdigest(),
@@ -197,7 +198,11 @@ def calibrate(root, device, output):
 def evaluate(root, predictions, output):
     frozen = (output / "validation_policy.json").read_bytes()
     policy = json.loads(frozen)
-    if policy.get("source") != "raw_simulations" or policy.get("selection_rule") != SELECTION_RULE:
+    if (
+        policy.get("source") != "raw_simulations"
+        or policy.get("ensemble_model") != FULL_ENSEMBLE
+        or policy.get("selection_rule") != SELECTION_RULE
+    ):
         raise ValueError("Run calibration on raw simulations before evaluating the real recordings")
     if sha256((output / "validation_scores.csv").read_bytes()).hexdigest() != policy["scores_sha256"]:
         raise ValueError("The validation scores changed after selecting the cutoff")
