@@ -22,7 +22,6 @@ RESULTS = Path("docs/results")
 VALIDATION = Path("docs/validation/results")
 # docs snapshot -> run output, or a dict of sections assembled from several run outputs
 SNAPSHOTS = {
-    RESULTS / "3w_benchmark1.json": "benchmark1/results.json",
     RESULTS / "3w_benchmark2_legacy.json": "3w-benchmark2-legacy/summary.json",
     RESULTS / "3w_benchmark2_comparison.json": "3w-benchmark2-comparison-cuda/summary.json",
     RESULTS / "3w_cuda_training.json": "3w-cuda-training.json",
