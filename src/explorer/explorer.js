@@ -148,7 +148,7 @@ function renderProtocol() {
   const setup = "Each detector studies nine healthy windows from a recording, then judges 12 other windows from that same recording, six normal and six faulty (432 across all 36 recordings).";
   const fitting = protocolPicker.value === "separated"
     ? ` In the ${affectedRecordings} recordings where the published windows overlapped, the healthy windows are moved earlier, so no test window shares a reading with what the detector studied.`
-    : ` In the published setup, ${normalWindows} normal test windows across ${affectedRecordings} recordings partly repeat readings the detector already studied (up to ${mostSharedReadings} of 180), which tends to make false alarms on them less likely. Choose Overlap removed to rerun without it.`;
+    : ` This is the setup released with the Vargas and Fernandes papers, and their published results keep its overlap: ${normalWindows} normal test windows across ${affectedRecordings} recordings partly repeat readings the detector already studied (up to ${mostSharedReadings} of 180), which tends to make false alarms on them less likely. Every detector here uses these same windows so the comparison is like for like. Choose Overlap removed to rerun without the overlap.`;
   byId("protocol-title").textContent = `How it was fit and tested · ${run.protocol}`;
   byId("protocol-fit").textContent = setup + fitting;
 }
