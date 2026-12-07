@@ -146,7 +146,46 @@ def ensemble_tuning_evidence(reference, original, results):
         "selectedMultiplier": calibration["relative_cutoff"],
         "testResults": results_by_protocol["separated"],
     }
-    return evidence, encode(reference, trace["original_validation_selected"])
+    return evidence, encode(reference, trace["original_validation_selected"]), results_by_protocol
+
+
+def overlap_evidence(reference, models, path, ensemble_results):
+    """Compare the two fits on the same test windows and verify shared reading counts."""
+    rows = pd.read_csv(path).set_index(["instance_path", "sample"]).sort_index()
+    expected_labels = [window["label"] for window in reference.values()]
+    expected_shared = [window["shared"] for window in reference.values()]
+    original_predictions = {model["id"]: model["predictions"] for model in models}
+    comparison = {}
+    for model_id, name in (
+        ("flagship", "Cross-sensor ridge"),
+        ("vargas", PUBLISHED_NAMES["vargas"]),
+        ("fernandes", "Fernandes LOF"),
+    ):
+        comparison[model_id] = {}
+        for protocol in ("original", "separated"):
+            trace = rows.loc[rows["model"].eq(name) & rows["fit"].eq(protocol)]
+            if (
+                trace.index.tolist() != list(reference)
+                or trace["actual"].tolist() != expected_labels
+                or trace["original_shared_readings"].tolist() != expected_shared
+                or not trace["predicted"].isin([-1, 1]).all()
+            ):
+                raise ValueError(f"Overlap replay disagrees with benchmark windows for {name}, {protocol}")
+            if protocol == "original" and encode(reference, trace["predicted"]) != original_predictions[model_id]:
+                raise ValueError(f"Original overlap replay decisions disagree with the benchmark for {name}")
+            comparison[model_id][protocol] = fault_classification_metrics(trace["actual"], trace["predicted"])["confusion"]
+    comparison["ensemble"] = {
+        protocol: results["validation_selected"]["confusion"]
+        for protocol, results in ensemble_results.items()
+    }
+    affected = [key for key, window in reference.items() if window["shared"]]
+    return {
+        "affectedWindows": len(affected),
+        "affectedFaultWindows": sum(reference[key]["label"] == -1 for key in affected),
+        "affectedRecordings": len({path for path, _ in affected}),
+        "mostSharedReadings": max(expected_shared),
+        "models": comparison,
+    }
 
 
 def benchmark_ablations(data_root, flagship_file, config, reference, flagship_predictions):
@@ -249,7 +288,10 @@ def research_evidence(reference, main, runs):
 def export(data_root: Path, runs: Path) -> dict:
     reference = {}
     flagship_file = runs / "3w-main-model-cuda/predictions_by_window.csv"
-    for _, _, windows in benchmark_control_cases(data_root, flagship_file):
+    for _, samples, windows in benchmark_control_cases(data_root, flagship_file):
+        fitting_rows = {
+            row for window in samples.train_metadata for row in range(window.start, window.end)
+        }
         for row in windows.to_dict("records"):
             path = row["instance_path"]
             reference[path, int(row["sample"])] = {
@@ -258,6 +300,7 @@ def export(data_root: Path, runs: Path) -> dict:
                 "event": int(path.split("/", 1)[0]), "offset": int(row["seconds_after_fault_onset"]),
                 "control": int(row["predicted"]),
                 "start": int(row["start"]), "end": int(row["end"]),
+                "shared": len(fitting_rows.intersection(range(row["start"], row["end"]))),
             }
     reference = dict(sorted(reference.items()))
     if len(reference) != 432:
@@ -274,7 +317,7 @@ def export(data_root: Path, runs: Path) -> dict:
         for key, name in PROJECT_NAMES.items()
     ]
     ensemble = next(model for model in models if model["id"] == "ensemble")
-    evidence["ensembleTuning"], ensemble["predictions"] = ensemble_tuning_evidence(
+    evidence["ensembleTuning"], ensemble["predictions"], ensemble_results = ensemble_tuning_evidence(
         reference, ensemble["predictions"], runs / "3w-claim-7",
     )
     legacy = aligned_trace(runs / "3w-benchmark2-legacy/predictions_by_window.csv", "classifier", "Isolation Forest", reference)
@@ -291,13 +334,15 @@ def export(data_root: Path, runs: Path) -> dict:
         {"id": key, "name": PUBLISHED_NAMES[key], "study": "Published models", "predictions": encode(reference, trace.predicted)}
         for key, trace in (("vargas", legacy), ("fernandes", fernandes))
     )
+    overlap = overlap_evidence(reference, models, runs / "3w-sampler-overlap/predictions.csv", ensemble_results)
     return {
         "windows": [
-            {k: v for k, v in row.items() if k not in {"label", "control", "start", "end"}}
+            {k: v for k, v in row.items() if k not in {"label", "control", "start", "end", "shared"}}
             | {"actual": int(row["label"] == -1)}
             for row in reference.values()
         ],
         "models": models,
+        "overlap": overlap,
         "research": evidence,
     }
 

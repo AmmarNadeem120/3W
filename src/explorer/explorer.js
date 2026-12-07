@@ -141,6 +141,27 @@ function renderMatrix(table, title, metrics) {
   }
 }
 
+function renderOverlap() {
+  const { affectedWindows, affectedFaultWindows, affectedRecordings, mostSharedReadings, models: comparisons } = benchmarkData.overlap;
+  const normalWindows = affectedWindows - affectedFaultWindows;
+  byId("overlap-findings").textContent = `Both papers' released samplers reused fitting readings in ${normalWindows} normal test windows across ${affectedRecordings} recordings. `
+    + `The largest overlap was ${mostSharedReadings} of 180 readings. No fault test window shared fitting readings.`;
+  for (const id of ["flagship", "ensemble", "vargas", "fernandes"]) {
+    const results = byId("overlap-results").insertRow();
+    const model = models.find((item) => item.id === id);
+    const title = element("th", nameOf(model));
+    title.scope = "row";
+    results.append(title);
+    for (const protocol of ["original", "separated"]) {
+      const { true_positive, true_negative, false_positive } = comparisons[id][protocol];
+      const score = percent((true_positive + true_negative) / windows.length);
+      const cell = results.insertCell();
+      cell.append(element("strong", score), element("span", `${true_positive} faults caught`),
+        element("span", `${false_positive} false alarms`));
+    }
+  }
+}
+
 function stopReplay() {
   clearInterval(playTimer);
   playTimer = undefined;
@@ -630,6 +651,7 @@ function showView() {
 }
 
 fillModelPickers();
+renderOverlap();
 renderIterations();
 renderResearch();
 window.addEventListener("hashchange", showView);
