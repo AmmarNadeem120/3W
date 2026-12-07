@@ -33,7 +33,7 @@
       <label><span>Project model</span><select id="model" required></select></label>
       <label><span>Published paper model</span><select id="paper-model" required></select></label>
       <button class="primary" type="submit">Run evaluation</button>
-      <p class="control-note">Published Benchmark 2 protocol · Same nine healthy fitting windows and 12 test windows per recording for every detector</p>
+      <p class="control-note">Uses the original Benchmark 2 fitting windows for every detector. <a href="#train-test-overlap">Compare with overlap removed</a>.</p>
     </form>
     <noscript><p>Enable JavaScript to run evaluations and inspect the labeled windows.</p></noscript>
     <section class="architecture panel" aria-labelledby="architecture-title" aria-live="polite">
@@ -64,6 +64,18 @@
             <tbody></tbody>
           </table>
         </div>
+      </section>
+      <section class="panel" id="train-test-overlap" aria-labelledby="overlap-title">
+        <h3 id="overlap-title">With and without train/test overlap</h3>
+        <p id="overlap-findings" class="quiet"></p>
+        <p class="quiet">Mean micro-F1 and alarm counts use the same 432 real test windows in both columns. To remove the overlap, we placed the affected fitting windows earlier in the same recording, then refitted each detector using the same settings.</p>
+        <table class="overlap-table" aria-label="Mean micro-F1 and alarm counts by fitting protocol">
+          <thead>
+            <tr><th scope="col">Detector</th><th scope="col">Published fit</th><th scope="col">Overlap removed</th></tr>
+          </thead>
+          <tbody id="overlap-results"></tbody>
+        </table>
+        <p class="quiet"><a href="../validation/OVERLAP_AUDIT.md">Audit and example timestamps</a> · <a href="../validation/results/sampler_overlap/predictions.csv">Window-by-window evidence</a></p>
       </section>
     </section>
 
@@ -253,7 +265,7 @@
       <article class="panel"><h3>From a well to one decision</h3><dl class="terms">
         <dt>Well and recording</dt><dd>A well is a physical oil well. A recording is a time series of sensor readings from one well. Benchmark 2 uses 36 eligible real recordings from 15 wells.</dd>
         <dt>Fault event and event type</dt><dd>A fault event is one recorded episode of abnormal well behavior, such as a safety valve closing unexpectedly. Its event type names what went wrong. Each benchmark recording follows one such episode and contains normal readings and sampled fault windows. Several recordings can share an event type.</dd>
-        <dt>Training and test windows</dt><dd>A window holds 180 consecutive one-second readings of pressure, temperature and flow sensors. Per recording, nine normal windows teach the detector normal behavior. Six normal and six fault windows each receive one test decision. Some adjacent windows overlap.</dd>
+        <dt>Training and test windows</dt><dd>A window holds 180 consecutive one-second readings of pressure, temperature and flow sensors. Per recording, nine normal windows teach the detector normal behavior. Six normal and six fault windows each receive one test decision. In the <a href="#train-test-overlap">published fit</a>, some normal test windows reuse readings from fitting.</dd>
         <dt>Ground truth and fault onset</dt><dd>Ground truth is the benchmark’s normal or fault label for a window. Fault windows can capture a transition or an established fault. Onset is the first annotated fault reading. The replay shows when each window ends relative to onset.</dd>
         <dt>Run</dt><dd>Running the explorer scores a selected model’s saved alarm and clear decisions against the window labels. Model fitting took place offline.</dd>
         <dt>Standardization</dt><dd>For each recording, every project detector fits StandardScaler on the retained sensors’ normal training readings. The fitted means and scales also transform the test readings. The ensemble scales each model’s output by its largest healthy fitting score before taking logs and averaging.</dd>

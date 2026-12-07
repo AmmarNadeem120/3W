@@ -94,6 +94,12 @@ thead { color: var(--muted); font-size: .88rem; }
 .matrix td span { color: var(--muted); font-size: .82rem; }
 .matrix .hit { background: var(--success-bg); color: var(--success); }
 .matrix .error { background: var(--error-bg); color: var(--error); }
+.overlap-table { margin-block: 12px; }
+.overlap-table th:first-child { width: 42%; overflow-wrap: anywhere; }
+.overlap-table td strong { display: block; }
+.overlap-table td span { display: inline-block; color: var(--muted); font-size: .85rem; }
+.overlap-table td span + span { margin-inline-start: 12px; }
+.overlap-table tbody tr:nth-child(even) { background: var(--raised); }
 #benchmark > .panel:not(.controls) { margin-bottom: 17px; }
 .recording-picker { max-width: 470px; margin-bottom: 12px; }
 .timeline { min-width: 780px; font-size: .86rem; border-spacing: 3px; border-collapse: separate; }
@@ -194,4 +200,7 @@ dd { margin: 2px 0 0; color: var(--muted); }
   .architecture dl { grid-template-columns: 1fr; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section-head { flex-wrap: wrap; }
+  .overlap-table th, .overlap-table td { padding-inline: 5px; }
+  .overlap-table td span { display: block; }
+  .overlap-table td span + span { margin-inline-start: 0; }
 }
