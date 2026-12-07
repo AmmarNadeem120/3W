@@ -70,6 +70,7 @@ def ensemble_tuning_evidence(reference, original, results):
     real = json.loads((results / "test_summary.json").read_bytes())
     if (
         calibration["source"] != "raw_simulations"
+        or calibration.get("ensemble_model") != FULL_ENSEMBLE
         or calibration.get("selection_rule") != SELECTION_RULE
         or real["validation_policy_sha256"] != sha256(calibration_bytes).hexdigest()
         or real["validation_multiplier"] != calibration["relative_cutoff"]
@@ -142,6 +143,7 @@ def ensemble_tuning_evidence(reference, original, results):
         "validationCandidates": candidates,
         "originalIndex": original_index,
         "selectedIndex": selected,
+        "selectedMultiplier": calibration["relative_cutoff"],
         "testResults": results_by_protocol["separated"],
     }
     return evidence, encode(reference, trace["original_validation_selected"])
@@ -204,7 +206,14 @@ def research_evidence(reference, main, runs):
             "true_positive": faults, "false_negative": 216 - faults,
             "false_positive": false_alarms, "true_negative": 216 - false_alarms,
         })
-    timing = report("3w-prediction-latency.json")["median_ms_per_prediction"]
+    timing_report = report("3w-prediction-latency.json")
+    policy = (runs / "3w-claim-7/validation_policy.json").read_bytes()
+    if (
+        timing_report.get("ensemble_validation_policy_sha256") != sha256(policy).hexdigest()
+        or timing_report.get("ensemble_cutoff_multiplier") != json.loads(policy)["relative_cutoff"]
+    ):
+        raise ValueError("Inference timing must use the ensemble cutoff selected on simulations")
+    timing = timing_report["median_ms_per_prediction"]
     weights = report("3w-weight-audit/weight_audit.json")
     revisions = []
     for path, model, description in (

@@ -8,59 +8,60 @@
   },
   "eligible_data_sha256": "2fe9e9dc8bac5a6ac83b9f70856a395fcfe80d0241fc3f57f73217ec376ad559",
   "source": "raw_simulations",
+  "ensemble_model": "Four-model log-average ensemble",
   "device": "cuda",
   "hardware": "NVIDIA GeForce RTX 3060",
   "torch": "2.5.1+cu124",
   "settings_sha256": "231f087335b7ce68a2b3a78b77f1bc8ffde6737e97089ca232a4df2b6e63ae3e",
-  "scores_sha256": "27c762c6ef5c5450c3dc3a3514f9ae27e8d485d3366fe460d6af437f324e13a7",
+  "scores_sha256": "5e96ac8a2742608376172c8085521d7164a3acbf727513d7ead4ef0cae4b1eed",
   "refitted_recordings": 296,
   "normal_windows": 2556,
   "fault_windows": 2556,
   "selection_rule": "highest_accuracy_then_fewest_false_alarms",
   "tested": 3197,
-  "relative_cutoff": 124517.02570447962,
+  "relative_cutoff": 5.645794917041667,
   "selected": {
-    "micro_f1": 0.922339593114241,
-    "fault_precision": 0.9611277231952157,
-    "fault_recall": 0.8802816901408451,
-    "fault_f1": 0.918929957116602,
-    "false_positive_rate": 0.03560250391236307,
+    "micro_f1": 0.9192097026604069,
+    "fault_precision": 0.9233504543658633,
+    "fault_recall": 0.9143192488262911,
+    "fault_f1": 0.9188126597208572,
+    "false_positive_rate": 0.07589984350547731,
     "event_detected": true,
     "confusion": {
-      "true_positive": 2250,
-      "false_positive": 91,
-      "false_negative": 306,
-      "true_negative": 2465
+      "true_positive": 2337,
+      "false_positive": 194,
+      "false_negative": 219,
+      "true_negative": 2362
     }
   },
   "near_selected": [
     {
-      "cutoff": 123053.50691054418,
-      "true_positive": 2250,
-      "false_positive": 93,
-      "false_negative": 306,
-      "true_negative": 2463
+      "cutoff": 5.3787864375526935,
+      "true_positive": 2337,
+      "false_positive": 202,
+      "false_negative": 219,
+      "true_negative": 2354
     },
     {
-      "cutoff": 124054.9899983369,
-      "true_positive": 2250,
-      "false_positive": 92,
-      "false_negative": 306,
-      "true_negative": 2464
+      "cutoff": 5.530919011826502,
+      "true_positive": 2337,
+      "false_positive": 201,
+      "false_negative": 219,
+      "true_negative": 2355
     },
     {
-      "cutoff": 124517.02570447962,
-      "true_positive": 2250,
-      "false_positive": 91,
-      "false_negative": 306,
-      "true_negative": 2465
+      "cutoff": 5.645794917041667,
+      "true_positive": 2337,
+      "false_positive": 194,
+      "false_negative": 219,
+      "true_negative": 2362
     },
     {
-      "cutoff": 126319.48889478727,
-      "true_positive": 2249,
-      "false_positive": 91,
-      "false_negative": 307,
-      "true_negative": 2465
+      "cutoff": 5.658062935454531,
+      "true_positive": 2330,
+      "false_positive": 194,
+      "false_negative": 226,
+      "true_negative": 2362
     }
   ]
 }

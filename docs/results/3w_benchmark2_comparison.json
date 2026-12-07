@@ -59,14 +59,14 @@
       "micro_f1_sample_sd": 0.14568681225942837,
       "micro_f1_difference_from_control": -0.0625
     },
-    "Four-model ensemble": {
-      "micro_f1": 0.625,
-      "fault_precision": 0.5997775372775372,
-      "fault_recall": 0.9861111111111112,
-      "fault_f1": 0.7346431618490441,
-      "false_positive_rate": 0.7361111111111112,
-      "micro_f1_sample_sd": 0.14570572648375468,
-      "micro_f1_difference_from_control": -0.10185185185185186
+    "Four-model log-average ensemble": {
+      "micro_f1": 0.6296296296296297,
+      "fault_precision": 0.6068272005772006,
+      "fault_recall": 0.9814814814814815,
+      "fault_f1": 0.7370432127785068,
+      "false_positive_rate": 0.7222222222222222,
+      "micro_f1_sample_sd": 0.1496615817945799,
+      "micro_f1_difference_from_control": -0.09722222222222221
     },
     "Denoising autoencoder": {
       "micro_f1": 0.5902777777777778,

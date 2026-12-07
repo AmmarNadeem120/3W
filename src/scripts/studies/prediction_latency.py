@@ -11,10 +11,12 @@ from threadpoolctl import threadpool_limits
 import torch
 
 from src.replays.latency_measurement import REPEATS, WARMUP_PREDICTIONS, timed_prediction
-from oil_well_fault_detection.three_w.benchmark2_comparison import CONTROL, fit_window_transform
+from oil_well_fault_detection.three_w.benchmark2_comparison import (
+    CONTROL, ENSEMBLE_MEMBERS, FULL_ENSEMBLE, fit_window_transform,
+)
 from oil_well_fault_detection.three_w.benchmark2_models import (
     CausalTransformer, ComparisonSettings, DenoisingAutoencoder, StackedLSTM,
-    equal_weight_ensemble, fit_pca_window_scorer, neural_window_scores, train_neural_detector,
+    fit_pca_window_scorer, log_average_ensemble, neural_window_scores, train_neural_detector,
 )
 from oil_well_fault_detection.three_w.detection_evaluation import benchmark_control_cases
 from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN, ChangeRule, fit_change_scorer
@@ -45,15 +47,15 @@ def neural_scorers(train, recipe, *, fit_device="cuda"):
         cutoffs[name] = neural_window_scores(model, train, forecast=forecast)
         model.cpu()
         scorers[name] = lambda test, model=model, forecast=forecast: neural_window_scores(model, test, forecast=forecast)
-    names = tuple(scorers)
     return {
         **scorers,
-        "Four-model ensemble": lambda test: equal_weight_ensemble(
-            [cutoffs[n] for n in names], [scorers[n](test) for n in names])[1],
+        FULL_ENSEMBLE: lambda test: log_average_ensemble(
+            [cutoffs[name] for name in ENSEMBLE_MEMBERS], [scorers[name](test) for name in ENSEMBLE_MEMBERS],
+        )[1],
     }
 
 
-def project_latencies(data_root, runs):
+def project_latencies(data_root, runs, ensemble_multiplier):
     recipe = ComparisonSettings(**json.loads(Path("models/3w_benchmark2_comparison.json").read_text()))
     configuration = json.loads(Path("models/3w_main_model.json").read_text())
     alarm = DynamicsAlarm(**configuration["parent"], pca_weight=configuration["relationship"]["weight"])
@@ -62,6 +64,7 @@ def project_latencies(data_root, runs):
     ridge = pd.read_csv(runs / "3w-main-model-cuda/predictions_by_window.csv")
     reference = pd.concat([comparison.loc[comparison.model.ne(CONTROL)], ridge.loc[ridge.model.eq(FULL_WINDOW_SCREEN)]])
     reference = reference.set_index(["instance_path", "model", "sample"]).sort_index()
+    tuned = pd.read_csv(runs / "3w-claim-7/test_predictions.csv").set_index(["instance_path", "sample"]).sort_index()
     torch.set_num_threads(1)
     rows = []
     with threadpool_limits(limits=1):
@@ -77,6 +80,13 @@ def project_latencies(data_root, runs):
             for name, score in scorers.items():
                 expected = reference.loc[(path, name)]
                 threshold = expected.threshold.iloc[0]
+                predicted_windows = expected.predicted
+                if name == FULL_ENSEMBLE:
+                    threshold *= ensemble_multiplier
+                    tuned_windows = tuned.loc[path]
+                    if not tuned_windows.actual.equals(expected.actual):
+                        raise ValueError(f"Tuned ensemble timing labels differ for {path}")
+                    predicted_windows = tuned_windows.original_validation_selected
 
                 def predict(window):
                     result = score(transform(window, 1))[0]
@@ -84,7 +94,7 @@ def project_latencies(data_root, runs):
 
                 for sample, window in samples.test_long.groupby("id", sort=True):
                     prediction, elapsed = timed_prediction(predict, window.assign(id=0))
-                    if prediction != expected.loc[sample, "predicted"]:
+                    if prediction != predicted_windows.loc[sample]:
                         raise ValueError(f"Timed decision differs from saved run for {name}, {path}, window {sample}")
                     rows.append({"model": name, "instance_path": path, "sample": sample, "latency_ms": elapsed})
             print(f"Timed {path}", flush=True)
@@ -117,12 +127,14 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("docs/results/3w_prediction_latency.json"))
     args = parser.parse_args()
     directory = args.runs / "3w-prediction-latency"
+    ensemble_study = json.loads((args.runs / "3w-claim-7/test_summary.json").read_text(encoding="utf-8"))
     published = [
         pd.read_csv(directory / filename).assign(model=model) for filename, model in (
             ("vargas.csv", "Vargas Isolation Forest"), ("fernandes.csv", "Fernandes Local Outlier Factor"),
         )
     ]
-    timings = pd.concat([*published, project_latencies(args.data_root, args.runs)], ignore_index=True)
+    multiplier = ensemble_study["validation_multiplier"]
+    timings = pd.concat([*published, project_latencies(args.data_root, args.runs, multiplier)], ignore_index=True)
     windows = timings.loc[timings.model.eq(FULL_WINDOW_SCREEN), ["instance_path", "sample"]]
     keys = pd.MultiIndex.from_frame(windows).sort_values()
     for name, rows in timings.groupby("model"):
@@ -140,6 +152,8 @@ def main():
         "warmup_predictions_per_window": WARMUP_PREDICTIONS,
         "cpu_threads": 1, "cpu_inference": True, "project_fit_device": torch.cuda.get_device_name(0),
         "timing_environment": timing_environment(),
+        "ensemble_cutoff_multiplier": multiplier,
+        "ensemble_validation_policy_sha256": ensemble_study["validation_policy_sha256"],
         "includes": ["standardization", "feature extraction", "scoring", "decision threshold"],
         "excludes": ["loading CSV files", "slicing recordings into windows", "model fitting"],
         "median_ms_per_prediction": summary,

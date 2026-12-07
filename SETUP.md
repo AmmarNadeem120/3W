@@ -63,7 +63,7 @@ its interpreter with `-Modern`, `-Replay` or `-Fernandes`.
 | Step | Code | Committed result | Claims |
 | --- | --- | --- | --- |
 | Vargas replay | [`replay_vargas.py`](src/replays/replay_vargas.py) | [`3w_benchmark2_legacy.json`](docs/results/3w_benchmark2_legacy.json) | 1 |
-| Neural comparison and ensemble | [`compare_architectures`](src/scripts/models/compare_architectures.py) | [`3w_benchmark2_comparison.json`](docs/results/3w_benchmark2_comparison.json) | 5, 6, 8, 14 |
+| Neural comparison and four-model log average | [`compare_architectures`](src/scripts/models/compare_architectures.py) | [`3w_benchmark2_comparison.json`](docs/results/3w_benchmark2_comparison.json) | 5, 6, 8, 14 |
 | Flagship | [`run_flagship`](src/scripts/models/run_flagship.py) | [`3w_main_validation.json`](docs/results/3w_main_validation.json) | 2, 4, 11 |
 | GPU training summary | [`summarize_cuda_training`](src/scripts/reporting/summarize_cuda_training.py) | [`3w_cuda_training.json`](docs/results/3w_cuda_training.json) | 15 |
 | Fernandes replay | [`replay_fernandes.py`](src/replays/replay_fernandes.py) | [`3w_fernandes_lof_predictions.csv`](docs/results/3w_fernandes_lof_predictions.csv) | 1 |
@@ -72,8 +72,8 @@ its interpreter with `-Modern`, `-Replay` or `-Fernandes`.
 | Score-weight audit | [`ridge_weight_selection`](src/scripts/studies/ridge_weight_selection.py) | [`3w_relationship_weight_audit.json`](docs/results/3w_relationship_weight_audit.json) | Design rationale |
 | Screen grid and final model | [`flagship_screen_validation`](src/scripts/studies/flagship_screen_validation.py) | [`3w_main_validation.json`](docs/results/3w_main_validation.json) | 2, 9, 11 |
 | Factorial ablation | [`flagship_ablation`](src/scripts/studies/flagship_ablation.py), [final-settings export](src/scripts/reporting/build_demo.py#L150) | [Earlier short-window results](docs/results/3w_flagship_ablation.json), [final flagship results](docs/explorer/index.html#ablation-study) | 13 |
+| Log-average ensemble cutoff tuning | [`ensemble_overlap`](src/validation/ensemble_overlap.py) | [`ensemble_overlap/`](docs/validation/results/ensemble_overlap) | 7 |
 | Single-window latency | [`prediction_latency`](src/scripts/studies/prediction_latency.py) | [`3w_prediction_latency.json`](docs/results/3w_prediction_latency.json) | 12 |
-| Four-model ensemble cutoff tuning | [`ensemble_overlap`](src/validation/ensemble_overlap.py) | [`ensemble_overlap/`](docs/validation/results/ensemble_overlap) | 7 |
 | Train/test overlap audit | [`audit_sampler_overlap`](src/validation/audit_sampler_overlap.py), [`flagship_overlap`](src/validation/flagship_overlap.py), [`summarize_overlap`](src/validation/summarize_overlap.py) | [`sampler_overlap/`](docs/validation/results/sampler_overlap) | 1, 2 |
 | Explorer data | [`build_demo`](src/scripts/reporting/build_demo.py) | [`benchmark_data.js`](docs/explorer/benchmark_data.js) | — |
 
@@ -122,7 +122,8 @@ for the timing study. Each detector then predicts the same 432 windows on a sing
 CPU thread. Each window contains 180 readings. The harness runs one warm-up prediction
 and takes the median of three timed predictions. The table reports the median of
 those 432 window medians for each model. Each timed decision is checked against the
-warm-up and the benchmark decision.
+warm-up and the benchmark decision. The log-average ensemble uses its
+simulation-selected cutoff, as it does in the explorer.
 
 The timer covers standardization, feature extraction, scoring, and the alarm decision.
 It starts after the recording is loaded, the window is sliced, and the model is fitted.

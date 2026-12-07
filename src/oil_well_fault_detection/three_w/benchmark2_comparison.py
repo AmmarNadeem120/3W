@@ -22,7 +22,7 @@ from .benchmark2_models import (
     ComparisonSettings,
     DenoisingAutoencoder,
     StackedLSTM,
-    equal_weight_ensemble,
+    log_average_ensemble,
     neural_window_scores,
     fit_pca_window_scorer,
     train_neural_detector,
@@ -38,7 +38,8 @@ PCA_MODEL = "PCA reconstruction"
 DAE_MODEL = "Denoising autoencoder"
 TRANSFORMER = "Causal Transformer"
 LSTM = "Stacked LSTM"
-FULL_ENSEMBLE = "Four-model ensemble"
+FULL_ENSEMBLE = "Four-model log-average ensemble"
+ENSEMBLE_MEMBERS = (PCA_MODEL, DAE_MODEL, LSTM, TRANSFORMER)
 PUBLISHED_DATA_SHA256 = "d004951f822e71d7360e3b3c13bd316e12ec91583effcfb9bc93d539788cb235"
 
 
@@ -149,9 +150,8 @@ def score_candidates(
         batch_size=settings.forecast_batch_size, forecast=True,
     )
 
-    members = (PCA_MODEL, DAE_MODEL, TRANSFORMER, LSTM)
-    train_scores, test_scores = zip(*(scores[member] for member in members))
-    scores[FULL_ENSEMBLE] = equal_weight_ensemble(list(train_scores), list(test_scores))
+    train_scores, test_scores = zip(*(scores[member] for member in ENSEMBLE_MEMBERS))
+    scores[FULL_ENSEMBLE] = log_average_ensemble(list(train_scores), list(test_scores))
     return scores, {
         "training_loss_by_epoch": histories,
         "verified_cuda_updates": gpu_updates,

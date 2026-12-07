@@ -1,7 +1,7 @@
 {
-  "validation_policy_sha256": "16082dcc3e24ff90d4ce8810ea11e41ff51730c386417983c5cc7b5e5ea840b6",
-  "original_real_scores_sha256": "9bd6be3a77e4bb3b550824d52c214509cffc2fc80fbb80e7f3188a88b4a081c5",
-  "validation_multiplier": 124517.02570447962,
+  "validation_policy_sha256": "fbd0624e34972153ef5b632fdb6bb91f57eb39b73af755bd2df05a61c76c45e0",
+  "original_real_scores_sha256": "6cda0d7ee06031f9eca649ed4d8afea2602e20918caa12284332aff9160156e6",
+  "validation_multiplier": 5.645794917041667,
   "test_windows": 432,
   "refitted_recordings": 13,
   "results": {
@@ -9,35 +9,35 @@
       "default": {
         "instances": 36,
         "detected_instances": 36,
-        "micro_f1": 0.6250000000000001,
-        "micro_f1_sample_sd": 0.14570572648375468,
-        "fault_precision": 0.5725806451612904,
-        "fault_recall": 0.9861111111111112,
-        "fault_f1": 0.7244897959183674,
-        "false_positive_rate": 0.7361111111111112,
+        "micro_f1": 0.6296296296296297,
+        "micro_f1_sample_sd": 0.14966158179457992,
+        "fault_precision": 0.5760869565217391,
+        "fault_recall": 0.9814814814814815,
+        "fault_f1": 0.7260273972602741,
+        "false_positive_rate": 0.7222222222222222,
         "event_detected": true,
         "confusion": {
-          "true_positive": 213,
-          "false_positive": 159,
-          "false_negative": 3,
-          "true_negative": 57
+          "true_positive": 212,
+          "false_positive": 156,
+          "false_negative": 4,
+          "true_negative": 60
         }
       },
       "validation_selected": {
         "instances": 36,
-        "detected_instances": 19,
-        "micro_f1": 0.6944444444444444,
-        "micro_f1_sample_sd": 0.19720265943665383,
-        "fault_precision": 0.9883720930232558,
-        "fault_recall": 0.39351851851851855,
-        "fault_f1": 0.5629139072847682,
-        "false_positive_rate": 0.004629629629629629,
+        "detected_instances": 29,
+        "micro_f1": 0.8101851851851852,
+        "micro_f1_sample_sd": 0.17885339290939611,
+        "fault_precision": 0.9652777777777778,
+        "fault_recall": 0.6435185185185185,
+        "fault_f1": 0.7722222222222223,
+        "false_positive_rate": 0.023148148148148147,
         "event_detected": true,
         "confusion": {
-          "true_positive": 85,
-          "false_positive": 1,
-          "false_negative": 131,
-          "true_negative": 215
+          "true_positive": 139,
+          "false_positive": 5,
+          "false_negative": 77,
+          "true_negative": 211
         }
       }
     },
@@ -45,35 +45,35 @@
       "default": {
         "instances": 36,
         "detected_instances": 36,
-        "micro_f1": 0.6180555555555557,
-        "micro_f1_sample_sd": 0.1455354099714415,
-        "fault_precision": 0.5683646112600537,
+        "micro_f1": 0.625,
+        "micro_f1_sample_sd": 0.152362350055011,
+        "fault_precision": 0.572972972972973,
         "fault_recall": 0.9814814814814815,
-        "fault_f1": 0.7198641765704584,
-        "false_positive_rate": 0.7453703703703703,
+        "fault_f1": 0.7235494880546075,
+        "false_positive_rate": 0.7314814814814815,
         "event_detected": true,
         "confusion": {
           "true_positive": 212,
-          "false_positive": 161,
+          "false_positive": 158,
           "false_negative": 4,
-          "true_negative": 55
+          "true_negative": 58
         }
       },
       "validation_selected": {
         "instances": 36,
-        "detected_instances": 19,
-        "micro_f1": 0.6944444444444444,
-        "micro_f1_sample_sd": 0.19720265943665383,
-        "fault_precision": 0.9883720930232558,
-        "fault_recall": 0.39351851851851855,
-        "fault_f1": 0.5629139072847682,
-        "false_positive_rate": 0.004629629629629629,
+        "detected_instances": 29,
+        "micro_f1": 0.800925925925926,
+        "micro_f1_sample_sd": 0.18178761567665677,
+        "fault_precision": 0.9391891891891891,
+        "fault_recall": 0.6435185185185185,
+        "fault_f1": 0.7637362637362638,
+        "false_positive_rate": 0.041666666666666664,
         "event_detected": true,
         "confusion": {
-          "true_positive": 85,
-          "false_positive": 1,
-          "false_negative": 131,
-          "true_negative": 215
+          "true_positive": 139,
+          "false_positive": 9,
+          "false_negative": 77,
+          "true_negative": 207
         }
       }
     }

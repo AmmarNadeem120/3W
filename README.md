@@ -4,7 +4,7 @@ Can we improve on the published 3W Benchmark 2 results by building and comparing
 
 ## What it Does
 
-The project compares PCA and autoencoder reconstruction, LSTM and Transformer forecasting, a four-model ensemble, and a screened cross-sensor ridge detector. Each learns normal behavior from nine healthy windows per recording and scores three-minute windows for faults. The explorer compares their decisions with the published baselines, replays individual recordings, and shows how design choices affected the ridge detector.
+The project compares PCA and autoencoder reconstruction, LSTM and Transformer forecasting, their four-model log-average ensemble, and a screened cross-sensor ridge detector. Each learns normal behavior from nine healthy windows per recording and scores three-minute windows for faults. The explorer compares their decisions with the published baselines, replays individual recordings, and shows how design choices affected the ridge detector.
 
 ## Quick Start
 
@@ -21,17 +21,18 @@ The [recording guide](videos/recording-guide.html) contains both scripts and the
 
 ## Evaluation
 
-All three detectors scored the same 432 windows from 36 real recordings. Mean micro-F1 equals the proportion of correct decisions on this benchmark.
+These detectors scored the same 432 windows from 36 real recordings using the published fitting windows. Mean micro-F1 equals the proportion of correct decisions on this benchmark.
 
 | Detector | Mean micro-F1 | Fault precision | Fault recall | False-positive rate |
 | --- | ---: | ---: | ---: | ---: |
 | Vargas Isolation Forest | 72.69% | 73.33% | 71.30% | 25.93% |
 | Fernandes Local Outlier Factor | 87.04% | 83.90% | **91.67%** | 17.59% |
-| Cross-sensor ridge | **87.50%** | **90.91%** | 83.33% | **8.33%** |
+| Four-model log-average ensemble | 81.02% | **96.53%** | 64.35% | **2.31%** |
+| Cross-sensor ridge | **87.50%** | 90.91% | 83.33% | 8.33% |
 
 Ridge caught 180 fault windows and raised 18 false alarms. It improved both counts against Vargas. Fernandes caught 198 fault windows and raised 38 false alarms, so ridge traded some detections for fewer false alarms. The published sampler reused readings in 16 normal test windows. After moving the affected fitting windows earlier and keeping all 432 test windows, ridge scored 87.04%, Fernandes 85.65%, and Vargas 70.37%. [Research report](docs/3W_REPORT.pdf) · [Overlap audit](docs/validation/OVERLAP_AUDIT.md)
 
-The standalone reconstruction and forecast models test alternative ways to score unusual readings. The ensemble tests whether combining those scores helps, and its cutoff sweep measures the tradeoff between missed faults and false alarms. The flagship revisions and ablation show which changes helped on the benchmark. [Explorer experiments](docs/explorer/index.html#evidence)
+The ensemble cutoff was selected on simulations. With earlier fitting windows to remove overlap, the tuned log-average ensemble scored 80.09%, caught 139 fault windows, and raised nine false alarms. The flagship revisions and ablation show which changes helped on the benchmark. [Explorer experiments](docs/explorer/index.html#evidence)
 
 ## Individual Contributions
 
