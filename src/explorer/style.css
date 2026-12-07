@@ -123,7 +123,9 @@ thead { color: var(--muted); font-size: .88rem; }
 .architecture dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; margin: 12px 0 0; }
 dt { font-weight: 700; }
 dd { margin: 2px 0 0; color: var(--muted); }
-.reading-view { max-width: 980px; margin-bottom: 32px; }
+.reading-view { margin-bottom: 32px; }
+.reading-view > article, #glossary { max-width: 980px; }
+#ensemble-tuning { max-width: none; }
 .reading-view article { margin-top: 16px; }
 .reading-view p { margin: 11px 0 0; max-width: 84ch; }
 .reading-view h4 { margin: 18px 0 3px; }
@@ -138,7 +140,7 @@ dd { margin: 2px 0 0; color: var(--muted); }
 .cutoff-explorer { margin-top: 16px; padding: 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--inset); }
 .cutoff-explorer .section-head { flex-wrap: wrap; margin-bottom: 4px; }
 .cutoff-figure { margin: 8px 0 12px; }
-.cutoff-figure canvas { display: block; width: 100%; height: 250px; }
+.cutoff-figure canvas { display: block; width: 100%; height: clamp(250px, 26vw, 340px); }
 .cutoff-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 6px; padding: 0; list-style: none; color: var(--muted); font-size: .85rem; }
 .cutoff-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .cutoff-legend :where(li > span:first-child) { width: 18px; border-top: 2px solid; }
