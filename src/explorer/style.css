@@ -80,6 +80,8 @@ button:disabled { cursor: default; opacity: .45; }
 .metric-comparison b { color: var(--accent); font-variant-numeric: tabular-nums; }
 .metric-definition { display: block; border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 7px; color: var(--muted); font-size: .86rem; }
 .table-wrap { overflow-x: auto; max-width: 100%; }
+.grouped thead th[colspan] { text-align: center; border-bottom: 1px solid var(--rule); }
+.grouped th[scope="colgroup"] + th[scope="colgroup"], .grouped tbody td:nth-child(5), .grouped thead tr:last-child th:nth-child(4) { border-left: 1px solid var(--rule); }
 table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--rule); }
 thead { color: var(--muted); font-size: .88rem; }
@@ -118,6 +120,9 @@ thead { color: var(--muted); font-size: .88rem; }
 .architecture { margin-top: 12px; }
 .architecture h2 { font-size: 1.18rem; }
 .architecture dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; margin: 12px 0 0; }
+.iteration { display: grid; grid-template-columns: 6rem 1fr; gap: 6px 14px; margin: 8px 0 18px; }
+.iteration div { display: contents; }
+.iteration dd { margin: 0; }
 .architecture .full-row { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 4px; }
 dt { font-weight: 700; }
 dd { margin: 2px 0 0; color: var(--muted); }

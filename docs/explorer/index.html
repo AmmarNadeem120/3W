@@ -135,32 +135,41 @@
           <div class="cutoff-labels" aria-hidden="true"><span>Loosest · All windows flagged</span><span>Strictest · No windows flagged</span></div>
           <p class="quiet" id="tuning-candidate-status"></p>
         </div>
-        <div class="table-wrap"><table>
-          <caption>Results on the simulated validation windows</caption>
-          <thead><tr><th scope="col">Alarm cutoff</th><th scope="col">Validation accuracy</th><th scope="col">Fault windows caught</th><th scope="col">False alarms</th></tr></thead>
+        <div class="table-wrap"><table class="grouped">
+          <caption>Validation chose the cutoff. The real test applied it unchanged, with fitting restricted to earlier readings. Real-test accuracy equals mean micro-F1.</caption>
+          <thead>
+            <tr><th scope="col" rowspan="2">Alarm cutoff</th><th scope="colgroup" colspan="3">Simulated validation (5,112 windows)</th><th scope="colgroup" colspan="3">Real test (432 windows)</th></tr>
+            <tr><th scope="col">Accuracy</th><th scope="col">Faults caught</th><th scope="col">False alarms</th><th scope="col">Accuracy</th><th scope="col">Faults caught</th><th scope="col">False alarms</th></tr>
+          </thead>
           <tbody id="ensemble-grid"></tbody>
-        </table></div>
-        <div class="table-wrap"><table>
-          <caption>Both cutoffs applied to the same 432 real test windows, with fitting restricted to earlier readings</caption>
-          <thead><tr><th scope="col">Alarm rule</th><th scope="col">Correct decisions</th><th scope="col">Mean micro-F1</th><th scope="col">Fault windows caught</th><th scope="col">False alarms</th></tr></thead>
-          <tbody id="ensemble-real-grid"></tbody>
         </table></div>
         <p id="ensemble-tradeoff"></p>
         <p class="source-links"><a href="../validation/results/ensemble_overlap/validation_policy.json">Selected cutoff and settings</a> · <a href="../validation/results/ensemble_overlap/validation_scores.csv">Validation scores</a> · <a href="../validation/results/ensemble_overlap/test_summary.json">Real test results</a> · <a href="../../src/validation/ensemble_overlap.py">Evaluation code</a></p>
       </article>
       <article class="panel" id="iterations" aria-labelledby="iterations-title">
         <h3 id="iterations-title">Claim 9 · Flagship model iterations</h3>
-        <p>The starting detector weighted sensor levels over the full three minutes at 65%, PCA reconstruction error at 5%, and next-change forecast error at 30%. It raised 18 false alarms and missed 41 of 216 fault windows.</p>
+        <p>The starting detector weighted sensor levels over the full three minutes at 65%, PCA reconstruction error at 5%, and next-change forecast error at 30%. Each revision below starts from something we measured on the 432 real windows, makes one round of changes, and reports the result.</p>
         <div class="table-wrap"><table><caption>Same 432 real windows for every revision</caption>
           <thead><tr><th scope="col">Model revision</th><th scope="col">Correct / 432</th><th scope="col">Mean micro-F1</th><th scope="col">Faults caught</th><th scope="col">False alarms</th></tr></thead>
           <tbody id="ridge-revisions"></tbody></table></div>
-        <h4>Revision 1 · Give recent sensor readings more weight</h4>
-        <p>To catch changes near the end of a window, we added a separate level score for its final 30 seconds and cut the forecast weight from 30% to 15%. The score became 68% full-window levels, 12% recent levels, 5% PCA, and 15% forecast. Together, the changes caught four more fault windows and added one false alarm.</p>
-        <h4>Revision 2 · Double-check borderline alarms and switch to ridge</h4>
-        <p>For scores just above 3.25, we added a second check. The shift between 30-second blocks had to exceed 1.25 times the normal shift reference. This cleared one false alarm and preserved all 179 fault detections. We then replaced the 5% PCA score with cross-sensor ridge. All 432 decisions matched, and ridge gave us a separate prediction error for each sensor.</p>
-        <h4>Revision 3 · Remove the recent score and tighten the check</h4>
-        <p>With the other settings fixed, the ablation showed that the recent score cost one fault detection. We moved its 12% back to full-window levels and raised the shift requirement from 1.25 to 1.50 after checking it on simulations. The final mix was 80% full-window levels, 5% ridge, and 15% forecast. It caught 180 fault windows and kept false alarms at 18.</p>
-        <p class="quiet" id="changed-window"></p>
+        <h4>Revision 1 · 373 → 376 correct</h4>
+        <dl class="iteration">
+          <div><dt>Measured</dt><dd>The starting model missed 41 of 216 fault windows and caught the fault in the first window after onset in only 15 of 36 recordings.</dd></div>
+          <div><dt>Changed</dt><dd>Cut the forecast weight from 30% to 15% and added a level score for the last 30 seconds of each window. The mix became 68% full-window levels, 12% recent levels, 5% PCA, and 15% forecast.</dd></div>
+          <div><dt>Result</dt><dd>Four more faults caught (179) for one more false alarm (19). First-window catches rose to 16 of 36.</dd></div>
+        </dl>
+        <h4>Revision 2 · 376 → 377 correct</h4>
+        <dl class="iteration">
+          <div><dt>Measured</dt><dd>Revision 1 added a false alarm, and some normal windows only just crossed the 3.25 cutoff. One scored 3.2504.</dd></div>
+          <div><dt>Changed</dt><dd>Added a second check for alarms just above 3.25: the shift between 30-second blocks must exceed 1.25 times the normal shift. Then swapped the 5% PCA score for cross-sensor ridge, which reports a prediction error for each sensor.</dd></div>
+          <div><dt>Result</dt><dd>One false alarm cleared (18) and all 179 fault detections kept. The ridge swap changed none of the 432 decisions.</dd></div>
+        </dl>
+        <h4>Revision 3 · 377 → 378 correct</h4>
+        <dl class="iteration">
+          <div><dt>Measured</dt><dd>The ablation separated revision 1's two changes. With the check off, the lower forecast weight alone took the starting model from 373 to 377 correct, while the recent score cost one fault detection.</dd></div>
+          <div><dt>Changed</dt><dd>Removed the recent score, returning its 12% to full-window levels, and raised the shift requirement to 1.50 after checking it on simulations. Final mix: 80% full-window levels, 5% ridge, 15% forecast.</dd></div>
+          <div><dt>Result</dt><dd>180 faults caught and 18 false alarms. Overall, five more faults caught than the starting model with no added false alarms.</dd></div>
+        </dl>
         <p class="source-links"><a href="../results/3w_sensor_dynamics.json">Starting model and revision 1</a> · <a href="../results/3w_borderline_alarm_screening.json">Revision 2 screen</a> · <a href="../results/3w_main_validation.json">Final screen check</a> · <a href="#ablation-study">Ablation study</a></p>
       </article>
       <article class="panel" id="prediction-latency"><h3>Claim 12 · How long does scoring take?</h3>

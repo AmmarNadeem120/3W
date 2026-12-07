@@ -318,7 +318,7 @@ function evaluate() {
 }
 
 function renderIterations() {
-  const { screenChanges, gpu, revisions } = benchmarkData.research;
+  const { gpu, revisions } = benchmarkData.research;
   for (const row of revisions) {
     tableRow("ridge-revisions", [
       row.description, row.correct, percent(row.microF1), row.faultsCaught, row.falseAlarms,
@@ -326,18 +326,9 @@ function renderIterations() {
   }
   const current = gpu.models.flagship;
   const normalWindows = windows.filter((window) => !window.actual).length;
-  tableRow("ridge-revisions", ["Revision 3 · Remove the recent score and tighten the check",
+  tableRow("ridge-revisions", ["Revision 3 · Keep only what the ablation supported",
     current.faults_caught + normalWindows - current.false_alarms,
     percent(current.micro_f1), current.faults_caught, current.false_alarms]).classList.add("key-row");
-  const differences = screenChanges.map((row) => {
-    const recording = row.instance_path.split("/").at(-1).replace(".csv", "");
-    const offset = row.seconds_after_fault_onset;
-    const timing = offset < 0
-      ? `The fault started ${secondsLabel(-offset)} after the window ended.`
-      : `The window ended ${windowEndLabel(offset).toLowerCase()}.`;
-    return `With the final rule, window ${row.sample + 1} of ${recording} was flagged by its base score of ${row.base_ratio.toFixed(3)}. Its shift ratio of ${row.auxiliary_ratio.toFixed(3)} fell below the required 1.50, so the check cleared it. ${timing}`;
-  });
-  byId("changed-window").textContent = differences.join(" ");
 }
 
 const relationshipLabel = {
@@ -475,7 +466,7 @@ function drawCutoffSweep(canvas, candidates, normalWindows, originalIndex, selec
 }
 
 function renderEnsembleTuning({
-  validationWindows, recordings, normalWindows, validationCandidates, originalIndex, selectedIndex,
+  validationWindows, recordings, normalWindows, validationCandidates, testCandidates, originalIndex, selectedIndex,
   selectedMultiplier, testResults,
 }) {
   const number = (value) => value.toLocaleString("en-US");
@@ -488,7 +479,8 @@ function renderEnsembleTuning({
   byId("tuning-validation").textContent = `${number(validationWindows)} labeled windows from ${recordings} simulated recordings`;
   byId("tuning-winner").textContent = "False alarms and missed faults each count as one mistake. "
     + `Candidate ${number(selectedIndex + 1)} got ${number(selectedCorrect)} of ${number(validationWindows)} validation decisions right (${percent(selectedCorrect / validationWindows)}), the highest accuracy in the sweep.`
-    + (winnerCount > 1 ? " Among candidates tied for accuracy, it raised the fewest false alarms." : "");
+    + (winnerCount > 1 ? " Among candidates tied for accuracy, it raised the fewest false alarms." : "")
+    + " The cutoff was chosen on validation accuracy alone and frozen before the real test windows were scored. Real-test results for other candidates are shown for comparison only.";
   byId("tuning-original-key").textContent = `Default cutoff (1×, candidate ${number(originalIndex + 1)})`;
   byId("tuning-selected-key").textContent = `Selected cutoff (${selectedMultiplier.toFixed(2)}×, candidate ${number(selectedIndex + 1)})`;
   const picker = byId("tuning-candidate");
@@ -497,12 +489,18 @@ function renderEnsembleTuning({
   picker.max = count;
   picker.value = selectedIndex + 1;
 
-  function validationRow(label, counts) {
-    const [caught, falseAlarms] = counts;
-    const correct = correctValidation(counts);
+  const testWindows = windows.length;
+  const testNormal = windows.filter((window) => !window.actual).length;
+  const pairOf = ({ confusion: { true_positive, false_positive } }) => [true_positive, false_positive];
+  const accuracyCell = (correct, total) => `${number(correct)} / ${number(total)} (${percent(correct / total)})`;
+
+  function cutoffRow(label, validationCounts, testCounts) {
+    const [caught, falseAlarms] = validationCounts;
+    const [testCaught, testFalseAlarms] = testCounts;
     return tableRow("ensemble-grid", [
-      label, `${number(correct)} / ${number(validationWindows)} (${percent(correct / validationWindows)})`,
-      number(caught), number(falseAlarms),
+      label,
+      accuracyCell(correctValidation(validationCounts), validationWindows), number(caught), number(falseAlarms),
+      accuracyCell(testCaught + testNormal - testFalseAlarms, testWindows), number(testCaught), number(testFalseAlarms),
     ]);
   }
 
@@ -511,14 +509,14 @@ function renderEnsembleTuning({
     const candidate = validationCandidates[index];
     const viewingSelected = index === selectedIndex;
     const accuracy = percent(correctValidation(candidate) / validationWindows);
-    const indexLabel = `Candidate ${number(index + 1)} of ${number(count)} · ${accuracy} accuracy`;
+    const indexLabel = `Candidate ${number(index + 1)} of ${number(count)} · ${accuracy} validation accuracy`;
     const status = viewingSelected ? `${indexLabel} · Selected cutoff` : indexLabel;
     byId("tuning-candidate-status").textContent = status;
     picker.setAttribute("aria-valuetext", status);
     byId("ensemble-grid").replaceChildren();
-    validationRow("Default cutoff", validationCandidates[originalIndex]);
-    validationRow("Selected cutoff", selected).classList.add("key-row");
-    if (!viewingSelected) validationRow(`Candidate ${number(index + 1)}`, candidate);
+    cutoffRow("Default cutoff", validationCandidates[originalIndex], pairOf(testResults.default));
+    cutoffRow("Selected cutoff (best validation)", selected, pairOf(testResults.validation_selected)).classList.add("key-row");
+    if (!viewingSelected && index !== originalIndex) cutoffRow(`Candidate ${number(index + 1)}`, candidate, testCandidates[index]);
     draw();
   }
 
@@ -532,12 +530,6 @@ function renderEnsembleTuning({
 
   const { default: baseline, validation_selected: tuned } = testResults;
   const correct = ({ confusion: { true_positive, true_negative } }) => true_positive + true_negative;
-  for (const [label, result] of [["Default cutoff", baseline], ["Selected cutoff", tuned]]) {
-    tableRow("ensemble-real-grid", [
-      label, `${correct(result)} / ${windows.length}`, percent(result.micro_f1), result.confusion.true_positive,
-      `${result.confusion.false_positive} (${percent(result.false_positive_rate)})`,
-    ]);
-  }
   const fewerAlarms = baseline.confusion.false_positive - tuned.confusion.false_positive;
   const fewerFaults = baseline.confusion.true_positive - tuned.confusion.true_positive;
   byId("ensemble-tradeoff").textContent =
