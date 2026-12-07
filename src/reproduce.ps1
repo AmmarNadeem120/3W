@@ -218,13 +218,16 @@ Step 'ablation' runs/3w-flagship-ablation/summary.json $Modern @('-m', 'src.scri
 Step 'Claim 7: split check' runs/3w-claim-7/raw_split_check.json $Modern @('-m', 'src.validation.ensemble_overlap', 'split-check', $sim, $real, '--output', 'runs/3w-claim-7')
 $claim7Policy = 'runs/3w-claim-7/validation_policy.json'
 $claim7Summary = 'runs/3w-claim-7/test_summary.json'
+$claim7Predictions = 'runs/3w-claim-7/test_predictions.csv'
 $claim7Current = (Test-Path $claim7Policy) -and
     (Select-String -Path $claim7Policy -SimpleMatch $ensembleModel -Quiet) -and
     (Select-String -Path $claim7Policy -SimpleMatch 'highest_accuracy_then_fewest_false_alarms' -Quiet)
 Step 'Claim 7: calibrate' @($claim7Policy, 'runs/3w-claim-7/validation_scores.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'calibrate', $sim, '--output', 'runs/3w-claim-7') -Force:(-not $claim7Current)
 $policyHash = (Get-FileHash -LiteralPath $claim7Policy -Algorithm SHA256).Hash
-$claim7TestCurrent = (Test-Path $claim7Summary) -and (Select-String -Path $claim7Summary -SimpleMatch $policyHash -Quiet)
-Step 'Claim 7: evaluate' @($claim7Summary, 'runs/3w-claim-7/test_predictions.csv') $Modern @('-m', 'src.validation.ensemble_overlap', 'evaluate', $real, '--output', 'runs/3w-claim-7') -Force:(-not $claim7TestCurrent)
+$claim7TestCurrent = (OutputsPresent @($claim7Summary, $claim7Predictions)) -and
+    (Select-String -Path $claim7Summary -SimpleMatch $policyHash -Quiet) -and
+    ((Get-Content -LiteralPath $claim7Predictions -TotalCount 1) -match '(^|,)separated_transformer(,|$)')
+Step 'Claim 7: evaluate' @($claim7Summary, $claim7Predictions) $Modern @('-m', 'src.validation.ensemble_overlap', 'evaluate', $real, '--output', 'runs/3w-claim-7') -Force:(-not $claim7TestCurrent)
 # 7. Single-window latency with the selected ensemble cutoff (Claim 12).
 $latencySummary = 'runs/3w-prediction-latency.json'
 $latencyCurrent = (Test-Path $latencySummary) -and (Select-String -Path $latencySummary -SimpleMatch $policyHash -Quiet)

@@ -8,7 +8,7 @@ The project compares PCA and autoencoder reconstruction, LSTM and Transformer fo
 
 ## Quick Start
 
-Open [the benchmark explorer](docs/explorer/index.html) from a local checkout. Choose a project model and a published model, then click **Run evaluation** to compare their saved decisions. The explorer works offline.
+Open [the benchmark explorer](docs/explorer/index.html) from a local checkout. Choose a project model, a published model, and a fitting protocol, then click **Run evaluation**. Both protocols score the same 432 real windows. The explorer works offline.
 
 To regenerate the results, extract the GitLab ZIP and double-click [`reproduce.bat`](reproduce.bat) on a Windows PC with Python 3.12 and a CUDA-capable NVIDIA GPU. The launcher installs the replay environments, runs the experiments, and opens the explorer. [Setup](SETUP.md)
 

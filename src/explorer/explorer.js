@@ -5,6 +5,7 @@ const byId = (id) => document.getElementById(id);
 const { windows, models } = benchmarkData;
 const modelPicker = byId("model");
 const paperPicker = byId("paper-model");
+const protocolPicker = byId("fitting-protocol");
 const recordingPicker = byId("recording");
 
 const outcomeLabels = {
@@ -110,10 +111,10 @@ function renderMetrics(headline) {
 }
 
 function renderSummary() {
-  const { projectMetrics, paperMetrics, rows, recordings, model, paper } = run;
+  const { projectMetrics, paperMetrics, rows, recordings, model, paper, protocol } = run;
   const wells = new Set(rows.map(({ well }) => well)).size;
   byId("run-scope").textContent =
-    `${nameOf(model)} vs. ${nameOf(paper)} · ${rows.length} shared test windows · ${recordings.size} recordings · ${wells} wells`;
+    `${nameOf(model)} vs. ${nameOf(paper)} · ${protocol} · ${rows.length} shared test windows · ${recordings.size} recordings · ${wells} wells`;
   renderMetrics([
     ["Mean micro-F1", "micro", "Correct decisions per recording, averaged"],
     ["Fault recall", "recall", "Share of fault windows caught"],
@@ -141,25 +142,11 @@ function renderMatrix(table, title, metrics) {
   }
 }
 
-function renderOverlap() {
-  const { affectedWindows, affectedFaultWindows, affectedRecordings, mostSharedReadings, models: comparisons } = benchmarkData.overlap;
+function renderOverlapNote() {
+  const { affectedWindows, affectedFaultWindows, affectedRecordings, mostSharedReadings } = benchmarkData.overlap;
   const normalWindows = affectedWindows - affectedFaultWindows;
   byId("overlap-findings").textContent = `Both papers' released samplers reused fitting readings in ${normalWindows} normal test windows across ${affectedRecordings} recordings. `
     + `The largest overlap was ${mostSharedReadings} of 180 readings. No fault test window shared fitting readings.`;
-  for (const id of ["flagship", "ensemble", "vargas", "fernandes"]) {
-    const results = byId("overlap-results").insertRow();
-    const model = models.find((item) => item.id === id);
-    const title = element("th", nameOf(model));
-    title.scope = "row";
-    results.append(title);
-    for (const protocol of ["original", "separated"]) {
-      const { true_positive, true_negative, false_positive } = comparisons[id][protocol];
-      const score = percent((true_positive + true_negative) / windows.length);
-      const cell = results.insertCell();
-      cell.append(element("strong", score), element("span", `${true_positive} faults caught`),
-        element("span", `${false_positive} false alarms`));
-    }
-  }
 }
 
 function stopReplay() {
@@ -289,11 +276,11 @@ function renderTable() {
   }
 }
 
-function benchmarkRows(model, paper) {
+function benchmarkRows(projectPredictions, paperPredictions) {
   return windows.map((window, index) => {
-    const prediction = Number(model.predictions[index]);
+    const prediction = Number(projectPredictions[index]);
     return {
-      ...window, prediction, paperPrediction: Number(paper.predictions[index]),
+      ...window, prediction, paperPrediction: Number(paperPredictions[index]),
       outcome: outcomeOf(window.actual, prediction),
     };
   });
@@ -302,13 +289,14 @@ function benchmarkRows(model, paper) {
 function evaluate() {
   const model = models.find(({ id }) => id === modelPicker.value);
   const paper = models.find(({ id }) => id === paperPicker.value);
-  const rows = benchmarkRows(model, paper);
+  const field = protocolPicker.value === "separated" ? "separatedPredictions" : "predictions";
+  const rows = benchmarkRows(model[field], paper[field]);
   const recordings = Map.groupBy(rows, (row) => row.path);
   for (const recording of recordings.values()) {
     recording.sort((left, right) => left.offset - right.offset || left.sample - right.sample);
   }
   run = {
-    model, paper, rows, recordings,
+    model, paper, rows, recordings, protocol: protocolPicker.selectedOptions[0].textContent,
     projectMetrics: measure(recordings, "prediction"),
     paperMetrics: measure(recordings, "paperPrediction"),
   };
@@ -647,11 +635,14 @@ function showView() {
     showWindow(activeWindow);
   }
   if (hash === view) byId("explorer-nav").scrollIntoView();
-  else if (target) target.scrollIntoView();
+  else if (target) {
+    if (target.id === "train-test-overlap") target.open = true;
+    target.scrollIntoView();
+  }
 }
 
 fillModelPickers();
-renderOverlap();
+renderOverlapNote();
 renderIterations();
 renderResearch();
 window.addEventListener("hashchange", showView);
