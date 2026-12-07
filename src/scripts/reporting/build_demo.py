@@ -119,7 +119,10 @@ def ensemble_tuning_evidence(reference, original, results):
     def counts_pair(counts):
         return [counts["true_positive"], counts["false_positive"]]
 
-    candidates = []
+    # Each candidate's frozen cutoff is also applied to the overlap-removed real test scores.
+    test_scores = trace["separated_score"].to_numpy()
+    test_fault = trace["actual"].to_numpy() == -1
+    candidates, test_candidates = [], []
     original_index = selected = None
     for threshold, metrics in cutoff_sweep(scores, truth):
         if threshold <= 1.0:
@@ -129,18 +132,23 @@ def ensemble_tuning_evidence(reference, original, results):
                 raise ValueError("Selected validation cutoff does not reproduce the frozen results")
             selected = len(candidates)
         candidates.append(counts_pair(metrics["confusion"]))
+        alarm = test_scores > threshold
+        test_candidates.append([int((alarm & test_fault).sum()), int((alarm & ~test_fault).sum())])
     if selected is None or len(candidates) != calibration["tested"]:
         raise ValueError("Validation sweep does not reproduce the frozen candidates")
     if original_index is None or candidates[original_index] != counts_pair(default_counts):
         raise ValueError("Original cutoff does not match the sweep")
     if selected != max(range(len(candidates)), key=lambda i: (candidates[i][0] - candidates[i][1], -candidates[i][1])):
         raise ValueError("Selected cutoff does not maximize validation accuracy")
+    if test_candidates[selected] != counts_pair(results_by_protocol["separated"]["validation_selected"]["confusion"]):
+        raise ValueError("Selected cutoff does not reproduce the real test results")
 
     evidence = {
         "validationWindows": calibration["normal_windows"] + calibration["fault_windows"],
         "normalWindows": calibration["normal_windows"],
         "recordings": calibration["eligible_instances"],
         "validationCandidates": candidates,
+        "testCandidates": test_candidates,
         "originalIndex": original_index,
         "selectedIndex": selected,
         "selectedMultiplier": calibration["relative_cutoff"],
@@ -261,7 +269,7 @@ def research_evidence(reference, main, runs):
         ("3w-sensor-dynamics/summary.json", "Sensor-dynamics detector",
          "Starting model · Full-window levels, PCA, and forecast"),
         ("3w-sensor-dynamics-multiscale/summary.json", "Sensor-dynamics detector",
-         "Revision 1 · Add a recent level score and downweight the forecast"),
+         "Revision 1 · Lower the forecast weight and add a recent-level score"),
         ("3w-sensor-change/summary.json", SCREEN, "Revision 2 · Add the borderline check and switch to ridge"),
     ):
         result = report(path)["models"][model]
@@ -276,7 +284,6 @@ def research_evidence(reference, main, runs):
     return {
         "gpu": {"models": gpu["models"]},
         "timing": {name: timing[name] for name in (*PROJECT_NAMES.values(), *PUBLISHED_NAMES.values())},
-        "screenChanges": main["changed_decisions"],
         "revisions": revisions,
         "weightTrials": {
             "relationship": weights["relationship_audit"],

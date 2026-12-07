@@ -324,10 +324,13 @@ first ran with PCA. Replacing PCA with ridge at those settings produced
 the same 432 decisions.
 
 \textbf{Revision 3.}
-The component study showed that the extra last-30 score cost a fault
-detection. I removed it and rechecked the shift threshold on simulations.
-The final detector caught that additional fault window with the same
-18 false alarms.
+The component study separated revision 1's two changes. With the other
+settings fixed and the screen off, lowering the forecast weight alone took
+the starting model from 373 to 377 correct decisions. The last-30 score
+added nothing on top and cost a fault detection. I kept the lower forecast
+weight, removed the last-30 score, and raised the shift requirement to 1.50
+after checking it on simulations. The final detector caught that additional
+fault window with the same 18 false alarms.
 
 \begin{table}[H]
 \centering
