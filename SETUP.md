@@ -75,6 +75,7 @@ its interpreter with `-Modern`, `-Replay` or `-Fernandes`.
 | Log-average ensemble cutoff tuning | [`ensemble_overlap`](src/validation/ensemble_overlap.py) | [`ensemble_overlap/`](docs/validation/results/ensemble_overlap) | 7 |
 | Single-window latency | [`prediction_latency`](src/scripts/studies/prediction_latency.py) | [`3w_prediction_latency.json`](docs/results/3w_prediction_latency.json) | 12 |
 | Train/test overlap audit | [`audit_sampler_overlap`](src/validation/audit_sampler_overlap.py), [`flagship_overlap`](src/validation/flagship_overlap.py), [`summarize_overlap`](src/validation/summarize_overlap.py) | [`sampler_overlap/`](docs/validation/results/sampler_overlap) | 1, 2 |
+| Benchmark 1 external-recording comparison | [Vargas replay](src/replays/replay_benchmark1.py), [project detectors and adapted LOF](src/scripts/models/benchmark1.py) | [`3w_benchmark1.json`](docs/results/3w_benchmark1.json) | Follow-up evaluation |
 | Explorer data | [`build_demo`](src/scripts/reporting/build_demo.py) | [`benchmark_data.js`](docs/explorer/benchmark_data.js) | — |
 
 ## Project Files

@@ -28,14 +28,14 @@ VIEWS = ("level", "pca", "forecast")
 SUFFIX_LENGTHS = (30, 60)
 
 
-def autoregression_rows(windows: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def autoregression_rows(windows: np.ndarray, lags: tuple[int, ...] = LAGS) -> tuple[np.ndarray, np.ndarray]:
     """Predict the next increment from levels and recent, strictly past changes."""
-    history = max(LAGS) + 1
+    history = max(lags) + 1
     stop = windows.shape[1]
     previous = windows[:, history - 1:stop - 1]
     changes = [
         previous - windows[:, history - 1 - lag:stop - 1 - lag]
-        for lag in LAGS
+        for lag in lags
     ]
     predictors = np.concatenate([previous, *changes], axis=2)
     increments = windows[:, history:] - previous
@@ -125,6 +125,7 @@ def fit_component_scorer(
     train: np.ndarray,
     settings: tuple[tuple[int, str], ...] = DISTANCE_SETTINGS,
     *, suffix_lengths: tuple[int, ...] = (), relationship_view: str = "pca", device: str = "cuda",
+    lags: tuple[int, ...] = LAGS,
 ):
     """Fit the normal manifold, residual models, and prototypes once."""
     channels = train.shape[2]
@@ -133,12 +134,12 @@ def fit_component_scorer(
         raise ValueError(f"Unknown sensor relationship view: {relationship_view}")
     pca = _fit_pca(flat_train, channels // 2, device) if relationship_view == "pca" else None
     relationship_residuals = _fit_cross_sensor_residuals(train, device) if relationship_view == "cross_sensor" else None
-    inputs, increments = autoregression_rows(train)
+    inputs, increments = autoregression_rows(train, lags)
     flat_inputs = inputs.reshape(-1, inputs.shape[-1])
     forecast = _fit_ridge(flat_inputs, increments.reshape(-1, channels), device)
 
     def representations(windows: np.ndarray) -> dict[str, np.ndarray]:
-        x, dy = autoregression_rows(windows)
+        x, dy = autoregression_rows(windows, lags)
         predicted = forecast(x.reshape(-1, x.shape[-1])).reshape(dy.shape)
         residuals = dy - predicted
         views = {
