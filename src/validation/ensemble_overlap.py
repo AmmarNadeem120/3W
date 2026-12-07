@@ -3,7 +3,7 @@
 Phases, run in this order:
   split-check  confirm fitting windows precede scored windows and the two cohorts share no files
   calibrate    fit and score the 426 simulated recordings, select and freeze the cutoff multiplier
-  evaluate     apply the frozen multiplier to the 432 real windows under both fitting protocols
+  evaluate     score the 432 real windows under both protocols with the frozen cutoff and save the four member refits
 
 AI assistance: OpenAI Codex drafted this study; Claude (Anthropic) merged its helpers into
 this file and added the split-check phase.
@@ -20,7 +20,8 @@ from threadpoolctl import threadpool_limits
 import torch
 
 from oil_well_fault_detection.three_w.benchmark2_comparison import (
-    FULL_ENSEMBLE, PUBLISHED_DATA_SHA256, fit_training_window_transform, score_candidates,
+    DAE_MODEL, FULL_ENSEMBLE, LSTM, PCA_MODEL, PUBLISHED_DATA_SHA256, TRANSFORMER,
+    fit_training_window_transform, score_candidates,
 )
 from oil_well_fault_detection.three_w.benchmark2_models import ComparisonSettings
 from oil_well_fault_detection.three_w.data import dataset_fingerprint
@@ -35,6 +36,12 @@ RESULTS = Path("runs/3w-claim-7")
 REAL_TRACE = Path("runs/3w-benchmark2-comparison-cuda/predictions_by_window.csv")
 INDEX = ["instance_path", "sample"]
 SELECTION_RULE = "highest_accuracy_then_fewest_false_alarms"
+MEMBER_COLUMNS = {
+    PCA_MODEL: "separated_pca",
+    DAE_MODEL: "separated_autoencoder",
+    LSTM: "separated_lstm",
+    TRANSFORMER: "separated_transformer",
+}
 
 
 def relative_scores(score, cutoff):
@@ -46,8 +53,7 @@ def relative_scores(score, cutoff):
     return ratio
 
 
-def score_ensemble(train, test, settings, device):
-    scores, _ = score_candidates(train, test, settings, device=device)
+def ensemble_ratios(scores):
     normal, sampled = scores[FULL_ENSEMBLE]
     return relative_scores(sampled, max(float(normal.max()), 1e-12))
 
@@ -94,15 +100,24 @@ def validated_real_trace(predictions, policy):
         or summary["settings"] != json.loads(CONFIG.read_bytes())
     ):
         raise ValueError("The real trace must use the pinned benchmark and match the calibration fit settings")
-    trace = pd.read_csv(predictions)
-    trace = trace.loc[trace.model.eq(FULL_ENSEMBLE)].set_index(INDEX).sort_index()
+    all_models = pd.read_csv(predictions).set_index(INDEX).sort_index()
+    trace = all_models.loc[all_models.model.eq(FULL_ENSEMBLE)]
     recordings = trace.index.get_level_values("instance_path").unique().tolist()
     if len(recordings) != 36 or trace.index.tolist() != [(name, sample) for name in recordings for sample in range(12)]:
         raise ValueError("Expected 12 real windows from each of the 36 benchmark recordings")
     scores = relative_scores(trace.score, trace.threshold)
     if not np.array_equal(np.where(scores > 1, -1, 1), trace.predicted):
         raise ValueError("The original cutoff must reproduce the saved ensemble decisions")
-    return trace, scores
+    members = all_models.loc[all_models.model.isin(MEMBER_COLUMNS)]
+    member_predictions = members.pivot(columns="model", values="predicted")
+    if (
+        set(member_predictions.columns) != set(MEMBER_COLUMNS)
+        or not member_predictions.index.equals(trace.index)
+        or not member_predictions.isin([-1, 1]).all().all()
+        or not members["actual"].eq(trace["actual"].reindex(members.index)).all()
+    ):
+        raise ValueError("Standalone model decisions must match the original test windows")
+    return trace, scores, member_predictions.rename(columns=MEMBER_COLUMNS)
 
 
 def runtime(device):
@@ -134,16 +149,12 @@ def clean_fit(frame, samples):
     return samples.train_long, False
 
 
-def separated_scores(frame, samples, settings, device, *, original_scores=None):
-    """Fit on nine earlier healthy windows and score the fixed evaluation windows."""
-    fitting, evaluation = samples.train_metadata, samples.test_metadata
-    clean, moved = clean_fit(frame, samples)
-    if not moved and original_scores is not None:
-        return original_scores, False
+def score_clean_fit(clean, samples, settings, device):
     transform, _ = fit_training_window_transform(clean)
-    train = transform(clean, len(fitting))
-    test = transform(samples.test_long, len(evaluation))
-    return score_ensemble(train, test, settings, device), moved
+    train = transform(clean, len(samples.train_metadata))
+    test = transform(samples.test_long, len(samples.test_metadata))
+    scores, _ = score_candidates(train, test, settings, device=device)
+    return scores
 
 
 def calibrate(root, device, output):
@@ -156,7 +167,8 @@ def calibrate(root, device, output):
     event_counts = {}
     for record, frame, samples in simulation_cases(root):
         name = record.path.relative_to(root).as_posix()
-        scores, moved = separated_scores(frame, samples, settings, device)
+        clean, moved = clean_fit(frame, samples)
+        scores = ensemble_ratios(score_clean_fit(clean, samples, settings, device))
         rows.append(pd.DataFrame({
             "instance_path": name,
             "sample": [w.sample_id for w in samples.test_metadata],
@@ -207,14 +219,21 @@ def evaluate(root, predictions, output):
     if sha256((output / "validation_scores.csv").read_bytes()).hexdigest() != policy["scores_sha256"]:
         raise ValueError("The validation scores changed after selecting the cutoff")
     settings = settings_for(policy)
-    trace, original_scores = validated_real_trace(predictions, policy)
-    trace = trace.assign(original_score=original_scores)
+    trace, original_scores, member_predictions = validated_real_trace(predictions, policy)
+    trace = trace.assign(original_score=original_scores).join(member_predictions)
     rows = []
     for frame, samples, expected in aligned_benchmark_cases(root, trace.reset_index()):
-        scores, moved = separated_scores(
-            frame, samples, settings, policy["device"], original_scores=expected.original_score.to_numpy(),
-        )
-        rows.append(expected.assign(separated_score=scores, refitted=moved))
+        clean, moved = clean_fit(frame, samples)
+        separated_score = expected["original_score"]
+        if moved:
+            scores = score_clean_fit(clean, samples, settings, policy["device"])
+            separated_score = ensemble_ratios(scores)
+            for model, column in MEMBER_COLUMNS.items():
+                normal, scored = scores[model]
+                if not (np.isfinite(normal).all() and np.isfinite(scored).all()):
+                    raise ValueError(f"Nonfinite anomaly scores for {model}")
+                expected[column] = np.where(scored > max(float(normal.max()), 1e-12), -1, 1)
+        rows.append(expected.assign(separated_score=separated_score, refitted=moved))
     paired = pd.concat(rows).set_index(INDEX).sort_index()
     if not paired.index.equals(trace.index) or not paired.actual.equals(trace.actual):
         raise ValueError("The paired real evaluations must use identical windows and labels")
@@ -227,7 +246,8 @@ def evaluate(root, predictions, output):
             paired[f"{protocol}_{rule}"] = decisions
             metrics[protocol][rule] = summarize_decisions(paired, decisions)
     filenames = ["actual", "start", "end", "refitted", "original_score", "separated_score",
-                 "original_default", "original_validation_selected", "separated_default", "separated_validation_selected"]
+                 "original_default", "original_validation_selected", "separated_default", "separated_validation_selected",
+                 *MEMBER_COLUMNS.values()]
     paired[filenames].to_csv(output / "test_predictions.csv", lineterminator="\n")
     write_report(output / "test_summary.json", {
         "validation_policy_sha256": sha256(frozen).hexdigest(),

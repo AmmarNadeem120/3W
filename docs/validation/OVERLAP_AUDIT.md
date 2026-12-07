@@ -79,6 +79,11 @@ false alarms and 139 fault windows caught.
 [Ensemble cutoff results](results/ensemble_overlap/test_summary.json) ·
 [Results](results/sampler_overlap/summary.json) · [Window decisions](results/sampler_overlap/predictions.csv)
 
+The explorer's **Fitting protocol** selector also supports PCA, the denoising autoencoder,
+the LSTM, and the Transformer. Their overlap-removed decisions come from the same CUDA
+refits used to rescore the ensemble. Each standalone model retains its own cutoff rule.
+[Benchmark explorer](../explorer/index.html) · [Standalone and ensemble window decisions](results/ensemble_overlap/test_predictions.csv)
+
 ## Verify overlap in the authors' notebooks
 
 Run from the repository root after following the

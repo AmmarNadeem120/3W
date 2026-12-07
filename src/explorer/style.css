@@ -39,7 +39,7 @@ h3 { font-size: 1.17rem; line-height: 1.25; letter-spacing: -.01em; }
 .eyebrow { color: var(--accent); font-size: .87rem; font-weight: 750; letter-spacing: .075em; text-transform: uppercase; }
 .intro > p:last-child { color: var(--muted); font-size: 1.08rem; }
 .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 11px; padding: 20px 22px; min-width: 0; }
-.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 8px 14px; }
+.controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 8px 14px; }
 .results > .panel { margin-bottom: 14px; }
 .reading-view figure { margin: 16px 0 0; }
 .reading-view figure img { display: block; width: 100%; max-width: 800px; height: auto; }
@@ -69,6 +69,8 @@ button:disabled { cursor: default; opacity: .45; }
 .secondary { color: var(--accent); background: var(--inset); border: 1px solid var(--rule); padding: 6px 13px; }
 .secondary:hover:enabled { background: var(--raised); }
 .control-note { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
+.control-note summary { color: var(--accent); cursor: pointer; }
+.control-note p { margin-top: 5px; }
 .results { margin-block: 25px 20px; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 13px; }
 .section-head > a { white-space: nowrap; align-self: end; font-size: .9rem; }
@@ -94,12 +96,6 @@ thead { color: var(--muted); font-size: .88rem; }
 .matrix td span { color: var(--muted); font-size: .82rem; }
 .matrix .hit { background: var(--success-bg); color: var(--success); }
 .matrix .error { background: var(--error-bg); color: var(--error); }
-.overlap-table { margin-block: 12px; }
-.overlap-table th:first-child { width: 42%; overflow-wrap: anywhere; }
-.overlap-table td strong { display: block; }
-.overlap-table td span { display: inline-block; color: var(--muted); font-size: .85rem; }
-.overlap-table td span + span { margin-inline-start: 12px; }
-.overlap-table tbody tr:nth-child(even) { background: var(--raised); }
 #benchmark > .panel:not(.controls) { margin-bottom: 17px; }
 .recording-picker { max-width: 470px; margin-bottom: 12px; }
 .timeline { min-width: 780px; font-size: .86rem; border-spacing: 3px; border-collapse: separate; }
@@ -200,7 +196,4 @@ dd { margin: 2px 0 0; color: var(--muted); }
   .architecture dl { grid-template-columns: 1fr; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section-head { flex-wrap: wrap; }
-  .overlap-table th, .overlap-table td { padding-inline: 5px; }
-  .overlap-table td span { display: block; }
-  .overlap-table td span + span { margin-inline-start: 0; }
 }

@@ -32,8 +32,17 @@
     <form class="panel controls" id="controls">
       <label><span>Project model</span><select id="model" required></select></label>
       <label><span>Published paper model</span><select id="paper-model" required></select></label>
+      <label><span>Fitting protocol</span><select id="fitting-protocol" aria-describedby="protocol-note">
+        <option value="original">Published fit (with overlap)</option>
+        <option value="separated">Overlap removed</option>
+      </select></label>
       <button class="primary" type="submit">Run evaluation</button>
-      <p class="control-note">Uses the original Benchmark 2 fitting windows for every detector. <a href="#train-test-overlap">Compare with overlap removed</a>.</p>
+      <p class="control-note" id="protocol-note">Both protocols score the same 432 real test windows. Removing overlap uses earlier healthy fitting windows in the affected recordings.</p>
+      <details class="control-note" id="train-test-overlap">
+        <summary>How the fits differ</summary>
+        <p id="overlap-findings"></p>
+        <p><a href="../validation/OVERLAP_AUDIT.md">Audit and example timestamps</a></p>
+      </details>
     </form>
     <noscript><p>Enable JavaScript to run evaluations and inspect the labeled windows.</p></noscript>
     <section class="architecture panel" aria-labelledby="architecture-title" aria-live="polite">
@@ -64,18 +73,6 @@
             <tbody></tbody>
           </table>
         </div>
-      </section>
-      <section class="panel" id="train-test-overlap" aria-labelledby="overlap-title">
-        <h3 id="overlap-title">With and without train/test overlap</h3>
-        <p id="overlap-findings" class="quiet"></p>
-        <p class="quiet">Mean micro-F1 and alarm counts use the same 432 real test windows in both columns. To remove the overlap, we placed the affected fitting windows earlier in the same recording, then refitted each detector using the same settings.</p>
-        <table class="overlap-table" aria-label="Mean micro-F1 and alarm counts by fitting protocol">
-          <thead>
-            <tr><th scope="col">Detector</th><th scope="col">Published fit</th><th scope="col">Overlap removed</th></tr>
-          </thead>
-          <tbody id="overlap-results"></tbody>
-        </table>
-        <p class="quiet"><a href="../validation/OVERLAP_AUDIT.md">Audit and example timestamps</a> · <a href="../validation/results/sampler_overlap/predictions.csv">Window-by-window evidence</a></p>
       </section>
     </section>
 
