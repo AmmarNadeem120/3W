@@ -39,16 +39,11 @@
       <button class="primary" type="submit">Run evaluation</button>
     </form>
     <noscript><p>Enable JavaScript to run evaluations and inspect the labeled windows.</p></noscript>
-    <section class="architecture panel" id="train-test-overlap" aria-labelledby="protocol-title" aria-live="polite">
-      <h2 id="protocol-title">Fitting protocol</h2>
-      <dl><div><dt>Where fitting data comes from</dt><dd id="protocol-fit"></dd></div>
-          <div><dt>What gets scored</dt><dd>Both fits score the same 432 three-minute windows from 36 real recordings. Each recording contributes six normal and six fault windows.</dd></div></dl>
-      <p class="quiet"><a href="../validation/OVERLAP_AUDIT.md">Train/test overlap audit</a></p>
-    </section>
     <section class="architecture panel" aria-labelledby="architecture-title" aria-live="polite">
       <h2 id="architecture-title">Model architecture</h2>
       <dl><div><dt>What it learns</dt><dd id="architecture-fit"></dd></div>
-          <div><dt>What triggers an alarm</dt><dd id="architecture-alarm"></dd></div></dl>
+          <div><dt>What triggers an alarm</dt><dd id="architecture-alarm"></dd></div>
+          <div class="full-row" id="train-test-overlap"><dt id="protocol-title">How it was fit and tested</dt><dd><span id="protocol-fit"></span> <a href="../validation/OVERLAP_AUDIT.md">Overlap audit</a></dd></div></dl>
     </section>
 
     <section class="results" aria-labelledby="results-title">
