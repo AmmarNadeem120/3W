@@ -1,5 +1,4 @@
-#!/usr/bin/env python
-"""Select on simulations and score the frozen sensor-dynamics detector."""
+"""Reproduce the three ridge detector revisions that led to the flagship."""
 
 from __future__ import annotations
 
@@ -21,6 +20,9 @@ from oil_well_fault_detection.three_w.detection_evaluation import (
     simulation_components,
     summarize_models,
 )
+from oil_well_fault_detection.three_w.sensor_change import (
+    VIEWS, ChangeRule, evaluate_change_rules, score_change_components, select_change_rules,
+)
 from oil_well_fault_detection.three_w.sensor_dynamics import (
     FULL,
     SUFFIX_LENGTHS,
@@ -28,6 +30,9 @@ from oil_well_fault_detection.three_w.sensor_dynamics import (
     component_scores,
     select_alarm,
 )
+from src.scripts.studies.ridge_weight_selection import load_alarm
+
+
 # Preserve the fixed 8.80% calibration ceiling for the completed runs.
 SIMULATED_BUDGET = 225 / 2556
 
@@ -67,17 +72,7 @@ def evaluate(
     return pd.concat(predictions, ignore_index=True)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("calibrate", "evaluate"))
-    parser.add_argument("data_root", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("runs/3w-sensor-dynamics"))
-    parser.add_argument("--multiscale", action="store_true")
-    parser.add_argument("--baseline", type=Path, default=Path(
-        "runs/3w-benchmark2-legacy/predictions_by_window.csv"
-    ))
-    args = parser.parse_args()
-    args.output.mkdir(parents=True, exist_ok=True)
+def run_levels_revision(args):
     freeze = args.output / "calibration.json"
 
     if args.phase == "calibrate":
@@ -94,7 +89,7 @@ def main() -> None:
         key: selection[key] for key in DynamicsAlarm.__dataclass_fields__ if key in selection
     })
     with threadpool_limits(limits=1):
-        windows = evaluate(args.data_root, args.baseline, alarm)
+        windows = evaluate(args.data_root, args.control, alarm)
     cases = instance_metrics(windows)
     if not windows.groupby("model").size().eq(432).all() or len(cases) != 36 * 5:
         raise ValueError("Expected 432 fixed windows for each reference and ablation")
@@ -116,6 +111,65 @@ def main() -> None:
         print(f"{model}: micro-F1={result['paper_mean']['paper_f1']:.6f}, "
               f"fault F1={fault['fault_f1']:.6f}, FPR={fault['false_positive_rate']:.6f}, "
               f"events={result['events_detected']}/{result['instances']}")
+
+
+
+def run_screen_revision(args):
+    original = args.original.read_bytes()
+    source = json.loads(original)
+    parent = load_alarm(source)
+    digest = sha256(original).hexdigest()
+    calibration = args.output / "calibration.json"
+    with threadpool_limits(limits=1):
+        if args.phase == "calibrate":
+            components, provenance = simulation_components(
+                args.data_root, lambda train, test: score_change_components(
+                    train, test, parent,
+                ),
+            )
+            selected = select_change_rules(
+                components, parent, source["false_positive_rate_budget"],
+                views=VIEWS,
+            )
+            write_json(calibration, {
+                **provenance, **selected, "original_sha256": digest,
+            })
+            print(json.dumps(selected["selected"], indent=2))
+            return
+        frozen = calibration.read_bytes()
+        selected = json.loads(frozen)
+        if selected["original_sha256"] != digest:
+            raise ValueError("Calibration requires a different frozen parent")
+        variants = {name: ChangeRule(**row["rule"]) for name, row in selected["selected"].items()}
+        report, windows = evaluate_change_rules(
+            args.data_root, args.control, parent, variants,
+        )
+    report["calibration_sha256"] = sha256(frozen).hexdigest()
+    report["simulation"] = {key: value for key, value in selected.items() if key != "grid"}
+    write_json(args.output / "summary.json", report)
+    windows.to_csv(args.output / "predictions_by_window.csv", index=False)
+    for name, model in report["models"].items():
+        print(name, model["paper_mean"]["paper_f1"], model["pooled_fault_metrics"]["confusion"])
+
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    revisions = parser.add_subparsers(required=True)
+    levels = revisions.add_parser("levels", help="Initial and short-window revisions")
+    levels.add_argument("--multiscale", action="store_true")
+    levels.set_defaults(run=run_levels_revision)
+    screen = revisions.add_parser("screen", help="Borderline screen revision")
+    screen.add_argument("--original", type=Path, default=Path("runs/3w-sensor-dynamics-multiscale/calibration.json"))
+    screen.set_defaults(run=run_screen_revision)
+    for command, output in ((levels, "3w-sensor-dynamics"), (screen, "3w-sensor-change")):
+        command.add_argument("phase", choices=("calibrate", "evaluate"))
+        command.add_argument("data_root", type=Path)
+        command.add_argument("--output", type=Path, default=Path("runs") / output)
+        command.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-legacy/predictions_by_window.csv"))
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    args.run(args)
 
 
 if __name__ == "__main__":

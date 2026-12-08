@@ -1,4 +1,4 @@
-"""Cross the four architectural choices in the frozen 3W flagship."""
+"""Evaluate all 24 combinations for the earlier and final ridge detectors."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from oil_well_fault_detection.three_w.detection_evaluation import (
     benchmark_control_cases, instance_metrics, paired_well_intervals, simulation_components, summarize_models,
 )
 from oil_well_fault_detection.three_w.metrics import fault_classification_metrics
-from oil_well_fault_detection.three_w.sensor_change import SCREEN, ChangeRule, fit_change_scorer
+from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN, SCREEN, ChangeRule, fit_change_scorer
 from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
 
 
@@ -66,20 +66,30 @@ def decisions(train, test, parent, screen) -> pd.DataFrame:
     return pd.DataFrame(alarms)
 
 
-def evaluate_real(data, control, reference_path, parent, screen):
+def fit_variants(data, control, parent, screen):
     rows = []
     for _, samples, reference in benchmark_control_cases(data, control):
         train, test, _ = scaled_windows(samples)
         alarms = decisions(train, test, parent, screen)
         rows.extend(reference.assign(model=name, predicted=np.where(alarms[name], -1, 1)) for name in alarms)
-    windows = pd.concat(rows, ignore_index=True)
+    return pd.concat(rows, ignore_index=True)
+
+
+def verified_variant(windows, name, reference_path, reference_model):
     keys = ["instance_path", "sample"]
     fields = ["actual", "predicted"]
     frozen = pd.read_csv(reference_path)
-    expected = frozen.loc[frozen["model"].eq(SCREEN)].set_index(keys)[fields].sort_index()
-    actual = windows.loc[windows["model"].eq(SCREEN)].set_index(keys)[fields].sort_index()
+    expected = frozen.loc[frozen["model"].eq(reference_model)].set_index(keys)[fields].sort_index()
+    actual = windows.loc[windows["model"].eq(name)].set_index(keys)[fields].sort_index()
     if len(expected) != 432 or not actual.equals(expected):
-        raise ValueError("The all-on ablation must reproduce every decision from the frozen flagship")
+        raise ValueError("The reference variant must reproduce every saved decision")
+    return expected
+
+
+def evaluate_real(data, control, reference_path, parent, screen):
+    windows = fit_variants(data, control, parent, screen)
+    expected = verified_variant(windows, SCREEN, reference_path, SCREEN)
+    keys = ["instance_path", "sample"]
     cases = instance_metrics(windows)
     report = summarize_models(cases, windows)
     intervals = paired_well_intervals(cases, baseline_model=SCREEN)
@@ -93,15 +103,65 @@ def evaluate_real(data, control, reference_path, parent, screen):
     return windows, report, intervals, differences
 
 
+def final_ablation(data, control, reference_path, config, earlier):
+    recent_settings = {key: earlier["parent"][key] for key in ("suffix_seconds", "suffix_weight")}
+    parent = DynamicsAlarm(**(recent_settings | config["parent"]), pca_weight=config["relationship"]["weight"])
+    screen = ChangeRule(**config["screen"])
+    flagship = Variant(
+        recent=bool(config["parent"].get("suffix_seconds")),
+        forecast=bool(parent.forecast_weight),
+        relationship=config["relationship"]["view"] if parent.pca_weight else "none",
+        screened=True,
+    )
+    windows = fit_variants(data, control, parent, screen)
+    expected = verified_variant(windows, flagship.name, reference_path, FULL_WINDOW_SCREEN)
+    variants = []
+    keys = ["instance_path", "sample"]
+    for variant in VARIANTS:
+        rows = windows.loc[windows["model"].eq(variant.name)].set_index(keys).sort_index()
+        if not rows["actual"].equals(expected["actual"]):
+            raise ValueError(f"Window alignment changed for {variant.name}")
+        counts = fault_classification_metrics(rows["actual"], rows["predicted"])["confusion"]
+        variants.append({
+            **asdict(variant),
+            "caught": counts["true_positive"], "falseAlarms": counts["false_positive"],
+            "correct": counts["true_positive"] + counts["true_negative"],
+        })
+    return {
+        "flagship": asdict(flagship), "variants": variants,
+        "weights": {"forecast": parent.forecast_weight, "relationship": parent.pca_weight, "recent": parent.suffix_weight},
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
-    parser.add_argument("simulations", type=Path)
-    parser.add_argument("--config", type=Path, default=Path("models/3w_short_window_reference.json"))
+    parser.add_argument("simulations", type=Path, nargs="?")
+    parser.add_argument("--final", action="store_true", help="Evaluate final flagship settings on the real windows")
+    parser.add_argument("--config", type=Path)
     parser.add_argument("--control", type=Path, default=Path("runs/3w-benchmark2-legacy/predictions_by_window.csv"))
-    parser.add_argument("--flagship", type=Path, default=Path("runs/3w-short-window-reference/predictions_by_window.csv"))
+    parser.add_argument("--flagship", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/3w-flagship-ablation"))
     args = parser.parse_args()
+    earlier_config = Path("models/3w_short_window_reference.json")
+    if args.final:
+        if args.simulations is not None:
+            parser.error("--final takes only the real data root")
+        config_path = args.config or Path("models/3w_main_model.json")
+        reference = args.flagship or Path("runs/3w-main-model-cuda/predictions_by_window.csv")
+        with threadpool_limits(limits=1):
+            report = final_ablation(
+                args.data, args.control, reference,
+                json.loads(config_path.read_bytes()), json.loads(earlier_config.read_bytes()),
+            )
+        args.output.mkdir(parents=True, exist_ok=True)
+        (args.output / "final.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(f"Verified 432 flagship predictions and ran {len(VARIANTS)} configurations.")
+        return
+    if args.simulations is None:
+        parser.error("the earlier ablation requires the simulated data root")
+    args.config = args.config or earlier_config
+    args.flagship = args.flagship or Path("runs/3w-short-window-reference/predictions_by_window.csv")
     config = json.loads(args.config.read_text(encoding="utf-8"))
     parent = DynamicsAlarm(**config["parent"], pca_weight=config["relationship"]["weight"])
     screen = ChangeRule(**config["screen"])

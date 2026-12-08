@@ -45,8 +45,8 @@ switches every model between the two setups.
 
 - Paper refits: [`audit_sampler_overlap.py`](../../src/validation/audit_sampler_overlap.py)
   runs each pinned notebook twice, with the published and the overlap-free windows.
-- Ridge refit: [`flagship_overlap.py`](../../src/validation/flagship_overlap.py). With the
-  published windows, the three refits reproduce all 1,296 original decisions.
+- Ridge refit and combined comparison: [`flagship_overlap.py`](../../src/validation/flagship_overlap.py).
+  With the published windows, the three refits reproduce all 1,296 original decisions.
 - Results: [summary](results/sampler_overlap/summary.json) ·
   [every window decision](results/sampler_overlap/predictions.csv) ·
   [ensemble and standalone models](results/ensemble_overlap/test_predictions.csv)

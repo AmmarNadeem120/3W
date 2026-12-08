@@ -26,7 +26,7 @@ from oil_well_fault_detection.three_w.benchmark2_comparison import (
 from oil_well_fault_detection.three_w.benchmark2_models import ComparisonSettings
 from oil_well_fault_detection.three_w.data import dataset_fingerprint
 from oil_well_fault_detection.three_w.detection_evaluation import aligned_benchmark_cases, simulation_cases
-from oil_well_fault_detection.three_w.operating_points import cutoff_sweep, summarize_decisions
+from oil_well_fault_detection.three_w.metrics import cutoff_sweep, summarize_decisions
 from src.validation.audit_sampler_overlap import separated_fit
 
 

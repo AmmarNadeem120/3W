@@ -6,7 +6,6 @@ AI assistance: OpenAI Codex drafted this exporter.
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -15,17 +14,13 @@ from statistics import mean, stdev
 
 import numpy as np
 import pandas as pd
-from threadpoolctl import threadpool_limits
 
 from oil_well_fault_detection.three_w.benchmark2_comparison import (
-    DAE_MODEL, FULL_ENSEMBLE, LSTM, PCA_MODEL, TRANSFORMER, scaled_windows,
+    DAE_MODEL, FULL_ENSEMBLE, LSTM, PCA_MODEL, TRANSFORMER,
 )
 from oil_well_fault_detection.three_w.detection_evaluation import benchmark_control_cases
-from oil_well_fault_detection.three_w.metrics import fault_classification_metrics
-from oil_well_fault_detection.three_w.operating_points import cutoff_sweep
-from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN, SCREEN, ChangeRule
-from oil_well_fault_detection.three_w.sensor_dynamics import DynamicsAlarm
-from src.scripts.studies.flagship_ablation import VARIANTS, Variant, decisions
+from oil_well_fault_detection.three_w.metrics import cutoff_sweep, fault_classification_metrics
+from oil_well_fault_detection.three_w.sensor_change import FULL_WINDOW_SCREEN, SCREEN
 from src.validation.ensemble_overlap import MEMBER_COLUMNS, SELECTION_RULE
 
 
@@ -198,48 +193,7 @@ def overlap_evidence(reference, models, path):
     }, separated
 
 
-def benchmark_ablations(data_root, flagship_file, config, reference, flagship_predictions):
-    """Compare all component settings at the deployed screen threshold."""
-    earlier = json.loads(Path("models/3w_short_window_reference.json").read_text(encoding="utf-8"))["parent"]
-    recent_settings = {key: earlier[key] for key in ("suffix_seconds", "suffix_weight")}
-    parent = DynamicsAlarm(**(recent_settings | config["parent"]), pca_weight=config["relationship"]["weight"])
-    screen = ChangeRule(**config["screen"])
-    predictions = {variant.name: {} for variant in VARIANTS}
-    with threadpool_limits(limits=1):
-        for _, samples, windows in benchmark_control_cases(data_root, flagship_file):
-            train, test, _ = scaled_windows(samples)
-            keys = list(windows[["instance_path", "sample"]].itertuples(index=False, name=None))
-            for name, alarms in decisions(train, test, parent, screen).items():
-                predictions[name].update(zip(keys, np.where(alarms, -1, 1), strict=True))
-
-    flagship = Variant(
-        recent=bool(config["parent"].get("suffix_seconds")),
-        forecast=bool(parent.forecast_weight),
-        relationship=config["relationship"]["view"] if parent.pca_weight else "none",
-        screened=True,
-    )
-    if encode(reference, predictions[flagship.name]) != flagship_predictions:
-        raise ValueError("The ablation preset must reproduce all exported flagship decisions")
-
-    actual = np.array([row["label"] for row in reference.values()])
-    if any(predicted.keys() != reference.keys() for predicted in predictions.values()):
-        raise ValueError("Incomplete ablation cohort")
-    rows = []
-    for variant in VARIANTS:
-        decisions_by_window = np.array([predictions[variant.name][key] for key in reference])
-        counts = fault_classification_metrics(actual, decisions_by_window)["confusion"]
-        rows.append({
-            **asdict(variant),
-            "caught": counts["true_positive"], "falseAlarms": counts["false_positive"],
-            "correct": counts["true_positive"] + counts["true_negative"],
-        })
-    return {
-        "flagship": asdict(flagship), "variants": rows,
-        "weights": {"forecast": parent.forecast_weight, "relationship": parent.pca_weight, "recent": parent.suffix_weight},
-    }
-
-
-def research_evidence(reference, main, runs):
+def research_evidence(reference, runs):
     def report(filename):
         return json.loads((runs / filename).read_text(encoding="utf-8"))
 
@@ -282,6 +236,7 @@ def research_evidence(reference, main, runs):
             "faultsCaught": counts["true_positive"], "falseAlarms": counts["false_positive"],
         })
     return {
+        "ablation": report("3w-flagship-ablation/final.json"),
         "gpu": {"models": gpu["models"]},
         "timing": {name: timing[name] for name in (*PROJECT_NAMES.values(), *PUBLISHED_NAMES.values())},
         "revisions": revisions,
@@ -315,12 +270,8 @@ def export(data_root: Path, runs: Path) -> dict:
     if len(reference) != 432:
         raise ValueError("Expected 432 matched Benchmark 2 windows")
 
-    main = json.loads(flagship_file.with_name("summary.json").read_text(encoding="utf-8"))
-    evidence = research_evidence(reference, main, runs)
+    evidence = research_evidence(reference, runs)
     gpu = evidence["gpu"]["models"]
-    evidence["ablation"] = benchmark_ablations(
-        data_root, flagship_file, main["frozen_config"], reference, gpu["flagship"]["decisions"],
-    )
     models = [
         {"id": key, "name": name, "study": "Project models", "predictions": gpu[key].pop("decisions")}
         for key, name in PROJECT_NAMES.items()

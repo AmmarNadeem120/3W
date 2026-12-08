@@ -89,6 +89,7 @@ thead { color: var(--muted); font-size: .88rem; }
 .matrix { border-spacing: 5px; border-collapse: separate; text-align: center; }
 .matrix caption { text-align: left; padding: 4px 5px; font-weight: 700; }
 .matrix tbody th { text-align: left; }
+.matrix-total { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
 .matrix th, .matrix td { border: 0; }
 .matrix td { min-width: 85px; border-radius: 8px; }
 .matrix td strong { display: block; font-size: 1.8rem; line-height: 1.2; }
@@ -133,7 +134,6 @@ dd { margin: 2px 0 0; color: var(--muted); }
 .reading-view .table-wrap { margin: 16px 0; }
 .reading-view table { min-width: 590px; }
 .reading-view .latency-table { min-width: 0; }
-.reading-view .weight-table { min-width: 500px; }
 .reading-view caption { text-align: left; font-size: .88rem; font-weight: 650; padding: 5px 10px; color: var(--accent); background: var(--inset); }
 .reading-view tbody th { font-weight: 600; }
 .key-row { background: var(--inset); }
@@ -153,6 +153,16 @@ dd { margin: 2px 0 0; color: var(--muted); }
 .cutoff-explorer input { width: 100%; margin-inline: 0; accent-color: var(--accent); }
 .cutoff-labels { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .85rem; }
 .cutoff-labels span:last-child { text-align: right; }
+.ablation-table, .weight-choice { margin-top: 18px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.ablation-table > summary, .weight-choice > summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+.weight-sweep { margin-top: 10px; }
+.weight-sweep th:not(:first-child), .weight-sweep td { text-align: right; }
+.weight-sweep .chosen { color: var(--accent); font-weight: 700; background: var(--raised); }
+.ablation-findings { margin: 12px 0 4px; padding-left: 20px; }
+.ablation-findings li { margin-block: 5px; }
+.ablation-all tbody tr { cursor: pointer; }
+.ablation-all tbody tr:hover, .ablation-all tbody tr:focus-visible { background: var(--raised); outline: none; }
+.ablation-all tbody tr.selected-row { background: var(--raised); box-shadow: inset 3px 0 0 var(--accent); }
 .ablation-explorer { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 16px; margin-top: 16px; }
 .ablation-controls { min-width: 0; margin: 0; padding: 0 14px 3px; border: 1px solid var(--rule); border-radius: 8px; background: var(--inset); }
 .ablation-controls legend { padding-inline: 5px; font-weight: 700; }
@@ -170,9 +180,6 @@ dd { margin: 2px 0 0; color: var(--muted); }
 .ablation-mix { padding: 8px 10px; border-radius: 6px; background: var(--raised); font-size: .88rem; }
 .ablation-mix strong, .ablation-mix span { display: block; }
 .ablation-mix span { color: var(--muted); }
-.weight-audit { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 10px; }
-.weight-audit h5 { margin: 18px 0 0; font-size: 1rem; }
-.weight-audit .inline-filter { margin-top: 12px; }
 .reading-view .ablation-metrics { min-width: 0; margin-top: 8px; font-size: .9rem; }
 .ablation-metrics th, .ablation-metrics td { padding-inline: 5px; }
 .ablation-metrics th:not(:first-child), .ablation-metrics td { text-align: right; }
