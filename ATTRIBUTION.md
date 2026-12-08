@@ -22,6 +22,9 @@ to extract the multipart 3W archive. The historical notebook environments also
 use tsfresh and plotting libraries. Their pinned packages and versions are in the
 dependency files. [Project requirements](requirements.txt) · [Vargas replay requirements](src/replays/3w_benchmark2_legacy_requirements.txt) · [Fernandes replay requirements](src/replays/3w_fernandes_replay_requirements.txt) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 
+The Windows launcher uses Astral's Python Build Standalone distribution for its
+project-local CPython 3.12.14 environment. [Pinned portable Python release](https://github.com/astral-sh/python-build-standalone/releases/tag/20260924)
+
 The Vargas replay uses the BSD-2-Clause STAC statistics library by Ismael
 Rodríguez-Fdez, Adrián Canosa, Manuel Mucientes, and Alberto Bugarín. The runner
 adapts the notebook’s Holm test call to the pinned STAC API. The replay bootstrap
