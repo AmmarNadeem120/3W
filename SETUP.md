@@ -2,20 +2,19 @@
 
 ## Requirements
 
-- 64-bit Windows with PowerShell
+- 64-bit Windows with PowerShell and the built-in `tar.exe`
 - An NVIDIA GPU with a driver compatible with the CUDA 12.4 build of PyTorch. Run `nvidia-smi` to check that Windows sees the GPU.
 - Internet access on the first run
-- [64-bit Python 3.12](https://www.python.org/downloads/release/python-31210/) registered with the Windows `py` launcher. Verify it with `py -3.12 --version`.
 - About 12 GB of free disk space (environments, the 3W archive and the extracted recordings)
 
 The neural networks, PCA, and ridge models all fit on CUDA. The timing study
 measures prediction on a single CPU thread after fitting. Vargas and Fernandes
 run in their original CPU model implementations to reproduce their published results.
 
-Python 3.12 is the only Python version you install. The launcher sets up the historical
-interpreters inside the extracted repository. Python 3.14 can coexist with Python 3.12.
-The pinned PyTorch build provides a Windows wheel for Python 3.12.
-[PyTorch CUDA wheel index](https://download.pytorch.org/whl/cu124/torch/)
+The launcher downloads a pinned, portable Python 3.12.14 build and the historical
+interpreters into `external/`. It creates its own environment even on a Windows PC
+with Python 3.14 or with no Python installed. The pinned PyTorch build provides a
+Windows wheel for Python 3.12. [Portable Python release](https://github.com/astral-sh/python-build-standalone/releases/tag/20260924) · [PyTorch CUDA wheel index](https://download.pytorch.org/whl/cu124/torch/)
 
 On a machine without CUDA, open [the benchmark explorer](docs/explorer/index.html)
 to review the saved predictions and timings. Full reproduction needs the GPU because
@@ -32,8 +31,8 @@ powershell -ExecutionPolicy Bypass -File src/reproduce.ps1
 
 [`src/reproduce.ps1`](src/reproduce.ps1) does the following, skipping anything already set up:
 
-1. Creates `.venv/` with Python 3.12 and installs `requirements.txt`, then checks that
-   PyTorch can see the GPU.
+1. Downloads and verifies the portable Python archive, creates `.venv/`, and installs
+   `requirements.txt`. It then checks that PyTorch can see the GPU.
 2. Downloads the notebook and four dataset volumes pinned in
    [`data/3w_source.json`](data/3w_source.json) and checks their SHA-256 hashes.
    [The extraction script](data/prepare_dataset.py) puts

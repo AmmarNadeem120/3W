@@ -6,9 +6,8 @@ Run it by double-clicking reproduce.bat in the repository root, or from PowerShe
 
   powershell -ExecutionPolicy Bypass -File src/reproduce.ps1
 
-Prerequisites (see SETUP.md): Windows, an NVIDIA CUDA GPU, internet access, and Python 3.12
-registered with the Windows "py" launcher. The two historical Python runtimes and package
-environments are set up locally under external/ on the first run.
+Prerequisites (see SETUP.md): Windows, an NVIDIA CUDA GPU, and internet access.
+The Python runtimes are set up locally under external/ on the first run.
 
 Every experiment writes under runs/. Before refreshing docs/, the script compares each fresh
 output with the committed copy and prints REPRODUCED or DIFFERS for each file (timings and
@@ -64,16 +63,6 @@ function Native([string]$exe, [string[]]$arguments) {
     if ($code -ne 0) { throw "$exe $($arguments -join ' ') failed (exit $code); see $log" }
 }
 
-function Find-ModernPython {
-    $install = 'Install 64-bit Python 3.12 with the Windows py launcher. See SETUP.md.'
-    if (-not (Get-Command py -ErrorAction SilentlyContinue)) { throw $install }
-    $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    $found = & py -3.12 -c "import sys; assert sys.maxsize > 2**32; print(sys.executable)" 2>$null
-    $ErrorActionPreference = $previous
-    if ($LASTEXITCODE -ne 0 -or -not $found) { throw $install }
-    return $found | Select-Object -Last 1
-}
-
 function Download([string]$url, [string]$path) {
     Say "download $url"
     New-Item -ItemType Directory -Force (Split-Path $path -Parent) | Out-Null
@@ -91,6 +80,32 @@ function Sha256([string]$path) {
     finally { $hasher.Dispose(); $stream.Dispose() }
 }
 
+function Get-BootstrapPython {
+    # Astral's x64 Windows distribution includes venv and ensurepip.
+    $runtime = 'external/python-3.12.14'
+    $python = Join-Path $runtime 'python/python.exe'
+    $ready = Join-Path $runtime '.ready'
+    if ((Test-Path -LiteralPath $python) -and (Test-Path -LiteralPath $ready)) {
+        return (Absolute $python)
+    }
+
+    $asset = 'cpython-3.12.14+20260924-x86_64-pc-windows-msvc-install_only_stripped.tar.gz'
+    $digest = 'c5bf8edfe858c1df9891be498b5bbc8761d383df5b9790658b088fea4870433a'
+    $archive = Join-Path 'external/downloads' $asset
+    if (-not (Test-Path -LiteralPath $archive) -or (Sha256 $archive) -ne $digest) {
+        $url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260924/$asset"
+        Download $url $archive
+    }
+    if ((Sha256 $archive) -ne $digest) { throw "Unexpected downloaded hash for $asset" }
+
+    $tar = (Get-Command tar.exe -ErrorAction Stop).Source
+    New-Item -ItemType Directory -Force $runtime | Out-Null
+    Native $tar @('-xzf', (Absolute $archive), '-C', (Absolute $runtime))
+    Native (Absolute $python) @('-c', "import sys; assert sys.version_info[:3] == (3, 12, 14) and sys.maxsize > 2**32")
+    New-Item -ItemType File -Force $ready | Out-Null
+    return (Absolute $python)
+}
+
 # ---------------------------------------------------------------- setup (first run only)
 Say '== setup'
 $cudaRequired = 'Full reproduction requires an NVIDIA GPU and a driver compatible with CUDA 12.4. To view the saved results without CUDA, open docs/explorer/index.html.'
@@ -99,7 +114,7 @@ if (-not (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { throw $cudaRe
 if (-not (Test-Path $Modern)) {
     if (-not $localModern) { throw "Modern environment not found at $Modern" }
     Say 'creating .venv (Python 3.12)'
-    Native (Find-ModernPython) @('-m', 'venv', '.venv')
+    Native (Get-BootstrapPython) @('-m', 'venv', '.venv')
 }
 $installFingerprint = "$(Sha256 'requirements.txt'):$(Sha256 'pyproject.toml')"
 $modernReady = '.venv/.requirements-sha256'
