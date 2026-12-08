@@ -178,8 +178,9 @@
         <p class="quiet">One CPU thread, the same 432 windows for every model, and three timed calls per window after warm-up.</p>
       </article>
       <article class="panel" id="ablation-study"><h3>Claim 13 · Flagship ablation study</h3>
-        <p>We tested all 24 combinations of four design choices on the same 432 real windows. Each combination used the same fitting windows, sensor scaling, normal reference windows, distance rule, and base cutoff of 3.25. Whenever the borderline check was on, it used the final 1.50 shift requirement.</p>
-        <p><strong>Sensor levels ask whether the readings look normal.</strong> For each sensor, the detector checks typical values, how much they vary, and the highest and lowest readings over three minutes. It compares those summaries with nine known-normal windows from the same recording.</p>
+        <p>We turned four design choices on and off in every combination: 24 detectors, each scored on the same 432 real windows with everything else fixed (fitting windows, sensor scaling, normal reference windows, distance rule, and the 3.25 cutoff). Three choices are architectural, whether a model branch is included. One is methodological, how the alarm decision is made. Like the main comparison, these runs use the published fitting windows, with overlap.</p>
+        <ul class="ablation-findings" id="ablation-findings"></ul>
+        <h4>Explore a combination</h4>
         <div class="ablation-explorer">
           <form id="ablation-controls" autocomplete="off">
             <fieldset class="ablation-controls">
@@ -189,7 +190,7 @@
               </div>
               <div class="ablation-choice">
                 <label class="ablation-toggle"><input type="checkbox" name="forecast" aria-describedby="ablation-forecast-description"> Forecast the next reading</label>
-                <p id="ablation-forecast-description" class="quiet">Uses recent readings to predict the next change. Unusually large prediction errors add evidence of a fault.</p>
+                <p id="ablation-forecast-description" class="quiet">Predicts the next change from recent readings. Large prediction errors add fault evidence.</p>
               </div>
               <div class="ablation-choice ablation-relationship">
                 <label for="ablation-relationship">Cross-sensor relationship</label>
@@ -198,66 +199,45 @@
                   <option value="cross_sensor">Cross-sensor ridge</option>
                   <option value="pca">PCA reconstruction</option>
                 </select>
-                <p id="ablation-relationship-description" class="quiet">Checks whether the current readings fit relationships learned from normal operation. Ridge predicts each sensor from the others at the same moment. PCA reconstructs the readings from their shared patterns.</p>
+                <p id="ablation-relationship-description" class="quiet">Checks that sensors agree as they normally do. Ridge predicts each sensor from the others; PCA rebuilds the readings from shared patterns.</p>
               </div>
               <div class="ablation-choice">
                 <label class="ablation-toggle"><input type="checkbox" name="screened" aria-describedby="ablation-screen-description"> Double-check borderline alarms</label>
-                <p id="ablation-screen-description" class="quiet">If the score is barely high enough for an alarm, also require an unusual shift between 30-second blocks of readings.</p>
+                <p id="ablation-screen-description" class="quiet">If a score barely clears the cutoff, also require an unusual shift between 30-second blocks.</p>
               </div>
               <div class="ablation-choice">
                 <label class="ablation-toggle"><input type="checkbox" name="recent" aria-describedby="ablation-recent-description"> Give the last 30 seconds extra weight</label>
-                <p id="ablation-recent-description" class="quiet">Scores the final 30 seconds on their own so a change near the end can stand out.</p>
+                <p id="ablation-recent-description" class="quiet">Scores the final 30 seconds separately so a late change stands out.</p>
               </div>
             </fieldset>
           </form>
           <section class="ablation-results" aria-labelledby="ablation-results-title">
             <h4 id="ablation-results-title">Measured results</h4>
             <p class="ablation-mix"><strong>Score weights</strong><span id="ablation-mix"></span></p>
-            <p class="quiet">The forecast and relationship branches keep their tested weights when enabled. Turning one off returns its weight to the level score. The borderline check acts after the scores are combined.</p>
+            <p class="quiet">Turning a branch off returns its weight to sensor levels.</p>
             <table class="ablation-metrics" aria-labelledby="ablation-results-title">
-              <thead><tr><th scope="col">Measure</th><th scope="col">Selected</th></tr></thead>
+              <thead><tr><th scope="col">Measure</th><th scope="col">This combination</th><th scope="col">Flagship</th></tr></thead>
               <tbody id="ablation-metrics"></tbody>
             </table>
             <p id="ablation-status" class="visually-hidden" role="status"></p>
           </section>
         </div>
-        <div class="table-wrap"><table>
-          <caption>Change one choice from the selected configuration</caption>
-          <thead><tr><th scope="col">Change</th><th scope="col">Correct decisions</th><th scope="col">Fault windows caught</th><th scope="col">False alarms</th></tr></thead>
-          <tbody id="ablation-paired"></tbody>
-        </table></div>
-        <p class="quiet">Each number shows the difference from the selected configuration.</p>
-        <p>These comparisons isolate choices at a common operating point. Each variant could achieve a different alarm tradeoff if tuned separately. We used this real benchmark during development, so differences of one or two windows should be read as results on these recordings.</p>
-        <section class="weight-audit" id="weight-selection" aria-labelledby="weight-selection-title">
-          <h4 id="weight-selection-title">How we chose the score weights</h4>
-          <p>The weights combine log distance ratios. Each ratio compares how far a window is from its normal references with how far those references typically are from one another. The forecast and relationship ratios are clipped to 0.5–3 before taking their logs, which limits how much either error can move the score. The weight on sensor levels is the remainder after the other weights are assigned.</p>
-          <p>We tried a coarse grid of 5%, 15%, and 30% on 5,112 labeled windows from 426 simulated recordings. The original comparisons used the short-window detector, kept the cutoff at 3.25, and left screening off. We looked for the most correct decisions within our development budget of 225 false alarms out of 2,556 normal windows (8.8%). In the ridge comparison, ties favored fewer false alarms, then the smaller weight.</p>
-          <h5>Forecast weight</h5>
-          <p>The forecast score measures how unusual the next-reading prediction error is. With PCA fixed at 5%, we varied the forecast weight and assigned the remaining weight to sensor levels.</p>
-          <div class="table-wrap"><table class="weight-table">
-            <thead><tr><th scope="col">Forecast weight</th><th scope="col">Correct / 5,112</th><th scope="col">Faults caught / 2,556</th><th scope="col">False alarms / 2,556</th></tr></thead>
-            <tbody id="forecast-weight-grid"></tbody>
+        <details class="ablation-table" id="ablation-table">
+          <summary>Summary table: all 24 combinations</summary>
+          <div class="table-wrap"><table class="ablation-all">
+            <caption>Most correct first. The highlighted row is the flagship. Click any row to load it above.</caption>
+            <thead><tr><th scope="col">Forecast</th><th scope="col">Relationship</th><th scope="col">Borderline check</th><th scope="col">Last-30 s score</th><th scope="col">Correct / 432</th><th scope="col">Faults caught / 216</th><th scope="col">False alarms / 216</th></tr></thead>
+            <tbody id="ablation-all"></tbody>
           </table></div>
-          <p><strong>Why 15%?</strong> A 5% forecast weight exceeded the budget with 241 false alarms. The 15% and 30% weights made the same decisions in this comparison. We kept 15% to put less weight on the forecast where the two settings performed equally.</p>
-          <h5>Cross-sensor relationship weight</h5>
-          <p>Sensor agreement means the readings fit their usual relationships. For example, flow can look typical on its own and still be unusually low for the current pressures. Ridge raises the score when a sensor differs from its prediction based on the other sensors. We held the forecast at 15% and tried the relationship check off, with PCA, and with ridge.</p>
-          <div class="table-wrap"><table class="weight-table">
-            <thead><tr><th scope="col">Relationship check</th><th scope="col">Weight</th><th scope="col">Correct / 5,112</th><th scope="col">Faults caught / 2,556</th><th scope="col">False alarms / 2,556</th></tr></thead>
-            <tbody id="relationship-weight-grid"></tbody>
-          </table></div>
-          <p><strong>Why 5% ridge?</strong> Compared with leaving the relationship check off, both PCA and ridge at 5% cleared 25 extra normal windows and kept all 2,354 detections. The three ridge weights tied, so we used the smallest. Ridge also gives a separate prediction error for each sensor. On the real benchmark, turning the relationship check off or using PCA gave the same totals as ridge with the other flagship settings fixed.</p>
-          <h5>Do the weight results hold after the design changes?</h5>
-          <p>We crossed four forecast weights (0%, 5%, 15%, and 30%) with seven relationship settings on the same simulation pool. Every setting used full-window levels and the final screen. This 28-setting check measures how the two weights interact after those design changes. A 15% forecast still gave the most correct decisions, 4,711. At that forecast weight, 5% ridge, 5% PCA and no relationship check made the same totals, so the final relationship weight adds no measurable accuracy. The deployed mix remains 80% levels, 15% forecast, and 5% ridge, and ridge is kept for its per-sensor residuals.</p>
-          <p class="quiet">The sweep compares the weights we tried. A different false-alarm budget or a different set of recordings could favor a different mix.</p>
-          <label class="inline-filter" for="sensitivity-forecast">Forecast weight <select id="sensitivity-forecast"></select></label>
-          <div class="table-wrap"><table class="weight-table">
-            <caption>Joint weight comparison with the final screen on</caption>
-            <thead><tr><th scope="col">Relationship check</th><th scope="col">Weight</th><th scope="col">Correct / 5,112</th><th scope="col">Faults caught / 2,556</th><th scope="col">False alarms / 2,556</th></tr></thead>
-            <tbody id="sensitivity-grid"></tbody>
-          </table></div>
-          <p id="sensitivity-summary" class="quiet"></p>
-          <p class="source-links"><a href="../results/3w_relationship_weight_audit.json">Weight audit results</a> · <a href="../../src/scripts/studies/ridge_weight_selection.py">Weight study code</a></p>
-        </section>
+        </details>
+        <details class="weight-choice" id="weight-selection">
+          <summary>How the score weights were chosen</summary>
+          <p>Weights were picked on the 5,112 simulated windows, never the real ones. The rule: the most correct decisions with at most <span id="weight-budget"></span> false alarms (8.8% of normal windows), and the smaller weight on a tie. Sensor levels get whatever weight is left. Both sweeps below use the final detector.</p>
+          <div class="table-wrap"><table class="weight-sweep" id="forecast-sweep"><caption>Forecast weight, with the relationship branch fixed at 5% ridge</caption></table></div>
+          <p><strong>Forecast: 15%.</strong> <span id="forecast-verdict"></span></p>
+          <div class="table-wrap"><table class="weight-sweep" id="relationship-sweep"><caption>Relationship branch, with the forecast fixed at 15%</caption></table></div>
+          <p><strong>Relationship: 5% ridge.</strong> <span id="relationship-verdict"></span></p>
+        </details>
         <p class="source-links"><a href="../../src/scripts/studies/flagship_ablation.py">Factorial ablation code</a> · <a href="../../src/scripts/reporting/build_demo.py">Final-settings comparisons</a></p>
       </article>
     </section>

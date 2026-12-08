@@ -14,10 +14,8 @@ To regenerate the results, extract the GitLab ZIP and double-click [`reproduce.b
 
 ## Video Links
 
-- Project demo — recording pending.
+- [Project demo (4:56)](videos/demo.mp4)
 - Technical walkthrough — recording pending.
-
-The [recording guide](videos/recording-guide.html) contains both scripts and their on-screen cues.
 
 ## Evaluation
 

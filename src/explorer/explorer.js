@@ -129,12 +129,13 @@ function renderMatrix(table, title, metrics) {
   table.caption.textContent = title;
   const matrix = table.tBodies[0];
   matrix.replaceChildren();
-  for (const [label, outcomesForLabel] of [["Fault", ["tp", "fn"]], ["Normal", ["fp", "tn"]]]) {
+  for (const [label, alarm, clear] of [["Fault", "tp", "fn"], ["Normal", "fp", "tn"]]) {
     const row = matrix.insertRow();
     const heading = element("th", label);
     heading.scope = "row";
+    heading.append(element("span", `${metrics[alarm] + metrics[clear]} windows`, "matrix-total"));
     row.append(heading);
-    for (const key of outcomesForLabel) {
+    for (const key of [alarm, clear]) {
       const cell = row.insertCell();
       cell.className = ["tp", "tn"].includes(key) ? "hit" : "error";
       cell.append(element("strong", metrics[key]), element("span", outcomeLabels[key]));
@@ -335,56 +336,6 @@ const relationshipLabel = {
   none: "Off", pca: "PCA", cross_sensor: "Cross-sensor ridge",
 };
 
-function renderWeightTrials({ forecast, relationship, sensitivity, falseAlarmBudget }, weights) {
-  const number = (value) => value.toLocaleString("en-US");
-  const counts = ({ correct, faults_caught, false_alarms }) =>
-    [correct, faults_caught, false_alarms].map(number);
-  const weightLabel = (weight) => `${Math.round(weight * 100)}%`;
-  for (const row of forecast) {
-    const entry = tableRow("forecast-weight-grid", [weightLabel(row.weight), ...counts(row)]);
-    entry.classList.toggle("key-row", row.weight === weights.forecast);
-  }
-  const { off, pca, cross_sensor_ridge: ridge } = relationship;
-  for (const [method, rows] of [["Off", [off]], ["PCA", pca], ["Cross-sensor ridge", ridge]]) {
-    for (const row of rows) {
-      const entry = tableRow("relationship-weight-grid", [method, weightLabel(row.weight), ...counts(row)]);
-      entry.classList.toggle("key-row", method === "Cross-sensor ridge" && row.weight === weights.relationship);
-    }
-  }
-  const picker = byId("sensitivity-forecast");
-  for (const weight of new Set(sensitivity.map((row) => row.forecast_weight))) {
-    picker.append(option(weight, weightLabel(weight)));
-  }
-  const isDeployed = (row) => row.forecast_weight === weights.forecast
-    && row.relationship === "cross_sensor" && row.relationship_weight === weights.relationship;
-  const deployed = sensitivity.find(isDeployed);
-  const withinBudget = sensitivity.filter((row) => row.false_alarms <= falseAlarmBudget);
-  const bestCorrect = Math.max(...withinBudget.map((row) => row.correct));
-  const leaders = withinBudget.filter((row) => row.correct === bestCorrect);
-  const summary = `The deployed weights got ${number(deployed.correct)} correct with ${number(deployed.false_alarms)} false alarms.`;
-  const best = `Within the ${number(falseAlarmBudget)}-false-alarm budget, the best result was ${number(bestCorrect)} correct across ${leaders.length} ${leaders.length === 1 ? "setting" : "settings"}.`;
-  const sameTotals = sensitivity.filter((row) => row !== deployed && row.forecast_weight === weights.forecast
-    && row.faults_caught === deployed.faults_caught && row.false_alarms === deployed.false_alarms);
-  const alternatives = sameTotals.map((row) => row.relationship === "none"
-    ? "relationship off" : `${weightLabel(row.relationship_weight)} ${relationshipLabel[row.relationship]}`);
-  const comparison = alternatives.length
-    ? `With the forecast fixed at ${weightLabel(weights.forecast)}, ${alternatives.join(" and ")} gave the same totals.` : "";
-  byId("sensitivity-summary").textContent = [summary, best, comparison].filter(Boolean).join(" ");
-
-  function showWeights() {
-    byId("sensitivity-grid").replaceChildren();
-    for (const row of sensitivity.filter((item) => item.forecast_weight === Number(picker.value))) {
-      const entry = tableRow("sensitivity-grid", [
-        relationshipLabel[row.relationship], weightLabel(row.relationship_weight), ...counts(row),
-      ]);
-      entry.classList.toggle("key-row", isDeployed(row));
-    }
-  }
-  picker.value = weights.forecast;
-  picker.addEventListener("change", showWeights);
-  showWeights();
-}
-
 function tableRow(id, values) {
   const row = byId(id).insertRow();
   const header = element("th", values[0]);
@@ -536,6 +487,60 @@ function renderEnsembleTuning({
     `Tuning produced ${correct(tuned) - correct(baseline)} more correct decisions by avoiding ${fewerAlarms} false alarms while missing ${fewerFaults} additional fault windows.`;
 }
 
+function renderWeights({ sensitivity, falseAlarmBudget }, { weights: deployed, variants, flagship }) {
+  const number = (value) => value.toLocaleString("en-US");
+  const pct = (weight) => `${Math.round(weight * 100)}%`;
+  byId("weight-budget").textContent = number(falseAlarmBudget);
+  const find = (forecast, relationship, weight) => sensitivity.find((row) =>
+    row.forecast_weight === forecast && row.relationship === relationship && row.relationship_weight === weight);
+
+  function sweep(id, columns, isChosen) {
+    const table = byId(id);
+    const head = table.createTHead().insertRow();
+    head.append(element("th", "Setting"));
+    const rows = [["Correct / 5,112", "correct"], ["Faults caught / 2,556", "faults_caught"], ["False alarms / 2,556", "false_alarms"]];
+    for (const [label] of columns) {
+      const cell = element("th", label);
+      cell.scope = "col";
+      head.append(cell);
+    }
+    const body = table.createTBody();
+    for (const [label, key] of rows) {
+      const row = body.insertRow();
+      const header = element("th", label);
+      header.scope = "row";
+      row.append(header);
+      for (const [, result] of columns) {
+        const cell = row.insertCell();
+        cell.textContent = number(result[key]) + (key === "false_alarms" && result.false_alarms > falseAlarmBudget ? " (over budget)" : "");
+      }
+    }
+    columns.forEach(([, result], index) => {
+      if (!isChosen(result)) return;
+      for (const row of table.rows) row.cells[index + 1].classList.add("chosen");
+    });
+  }
+
+  const forecastColumns = [0, 0.05, 0.15, 0.3].map((weight) => [pct(weight), find(weight, "cross_sensor", deployed.relationship)]);
+  sweep("forecast-sweep", forecastColumns, (row) => row.forecast_weight === deployed.forecast);
+  const [none, , chosen, heavy] = forecastColumns.map(([, row]) => row);
+  const pick = (choices) => variants.find((row) => Object.entries(choices).every(([key, value]) => row[key] === value));
+  const realExtraAlarms = pick({ ...flagship, forecast: false }).falseAlarms - pick(flagship).falseAlarms;
+  byId("forecast-verdict").textContent = `More forecast weight cuts false alarms from ${number(none.false_alarms)} to ${number(chosen.false_alarms)}. `
+    + `Below 15% the detector goes over the false-alarm budget, and 30% adds nothing (${number(heavy.correct)} vs. ${number(chosen.correct)} correct). `
+    + `This is the one weight that clearly matters, and the ablation agrees: removing the forecast adds ${number(realExtraAlarms)} false alarms on the real windows.`;
+
+  const relationshipColumns = [
+    ["Off", find(deployed.forecast, "none", 0)],
+    ...[0.05, 0.15, 0.3].map((weight) => [`Ridge ${pct(weight)}`, find(deployed.forecast, "cross_sensor", weight)]),
+    ["PCA 5%", find(deployed.forecast, "pca", 0.05)],
+  ];
+  sweep("relationship-sweep", relationshipColumns, (row) => row.relationship === "cross_sensor" && row.relationship_weight === deployed.relationship);
+  const correct = relationshipColumns.map(([, row]) => row.correct);
+  byId("relationship-verdict").textContent = `Every setting lands within ${number(Math.max(...correct) - Math.min(...correct))} correct decisions of the others, so this weight has no measurable effect. `
+    + "By the tie rule alone, turning the branch off would win. We keep it at the smallest tested weight anyway, because ridge reports which sensor disagrees with the others, and that costs nothing in accuracy.";
+}
+
 function renderAblation({ variants, flagship, weights }) {
   const controls = byId("ablation-controls");
   const flagshipButton = byId("ablation-flagship");
@@ -543,9 +548,7 @@ function renderAblation({ variants, flagship, weights }) {
     Object.entries(choices).every(([key, choice]) => row[key] === choice),
   );
   const flagshipVariant = findVariant(flagship);
-  const settings = Object.keys(flagship);
   const weightFormat = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
-  const signedCount = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero" });
   const faults = windows.filter((window) => window.actual).length;
   const normal = windows.length - faults;
   const measures = [
@@ -553,6 +556,8 @@ function renderAblation({ variants, flagship, weights }) {
     ["Fault windows caught", (row) => `${percent(row.caught / faults)} (${row.caught}/${faults})`],
     ["False alarms", (row) => `${percent(row.falseAlarms / normal)} (${row.falseAlarms}/${normal})`],
   ];
+
+  let highlightRow = () => {};
 
   function updateResults() {
     const choices = new FormData(controls);
@@ -576,19 +581,9 @@ function renderAblation({ variants, flagship, weights }) {
 
     byId("ablation-metrics").replaceChildren();
     for (const [label, value] of measures) {
-      tableRow("ablation-metrics", [label, value(selected)]);
+      tableRow("ablation-metrics", [label, value(selected), value(flagshipVariant)]);
     }
-    byId("ablation-paired").replaceChildren();
-    for (const other of variants.filter((row) => settings.filter((key) => row[key] !== selected[key]).length === 1)) {
-      let label;
-      if (other.forecast !== selected.forecast) label = other.forecast ? "Add forecast" : "Remove forecast";
-      else if (other.relationship !== selected.relationship) label = `Relationship score → ${relationshipLabel[other.relationship]}`;
-      else if (other.screened !== selected.screened) label = other.screened ? "Enable borderline check" : "Disable borderline check";
-      else label = other.recent ? "Add last-30-second level score" : "Remove last-30-second level score";
-      tableRow("ablation-paired", [
-        label, ...["correct", "caught", "falseAlarms"].map((metric) => signedCount.format(other[metric] - selected[metric])),
-      ]);
-    }
+    highlightRow(selected);
     byId("ablation-status").textContent = `${selected.correct} of ${windows.length} correct, ${selected.caught} faults caught, and ${selected.falseAlarms} false alarms.`;
   }
 
@@ -601,16 +596,62 @@ function renderAblation({ variants, flagship, weights }) {
     updateResults();
   }
 
+  // Plain-language findings: change one choice at a time from the flagship.
+  const withChange = (key, value) => findVariant({ ...flagship, [key]: value });
+  const delta = (row, metric) => row[metric] - flagshipVariant[metric];
+  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const forecastOff = withChange("forecast", false);
+  const screenOff = withChange("screened", false);
+  const recentOn = withChange("recent", true);
+  const relationshipNeutral = ["none", "pca"].every((value) =>
+    ["correct", "caught", "falseAlarms"].every((metric) => delta(withChange("relationship", value), metric) === 0));
+  const findings = [
+    `<strong>Forecast branch matters most.</strong> Removing it costs ${plural(-delta(forecastOff, "correct"), "correct decision")}: ${plural(delta(forecastOff, "falseAlarms"), "more false alarm")} for ${plural(delta(forecastOff, "caught"), "more fault")} caught.`,
+    `<strong>Borderline check helps a little.</strong> Turning it off adds ${plural(delta(screenOff, "falseAlarms"), "false alarm")}.`,
+    `<strong>Last-30-second score hurts.</strong> Adding it misses ${plural(-delta(recentOn, "caught"), "more fault")}, so the flagship leaves it out.`,
+    relationshipNeutral
+      ? "<strong>Relationship branch is neutral here.</strong> Ridge, PCA, or no relationship check give the same totals. Ridge is kept because it reports each sensor's prediction error."
+      : "<strong>Relationship branch changes the totals.</strong> Compare the rows below.",
+  ];
+  byId("ablation-findings").innerHTML = findings.map((text) => `<li>${text}</li>`).join("");
+
+  // Every combination, most correct first; clicking a row loads it into the controls.
+  const onOff = (value) => (value ? "On" : "Off");
+  const ordered = [...variants].sort((left, right) => right.correct - left.correct || left.falseAlarms - right.falseAlarms
+    || (right === flagshipVariant) - (left === flagshipVariant));
+  const rowOf = new Map();
+  for (const variant of ordered) {
+    const row = tableRow("ablation-all", [
+      onOff(variant.forecast), relationshipLabel[variant.relationship], onOff(variant.screened), onOff(variant.recent),
+      variant.correct, variant.caught, variant.falseAlarms,
+    ]);
+    if (variant === flagshipVariant) row.classList.add("key-row");
+    row.tabIndex = 0;
+    row.title = "Load this combination";
+    const load = () => {
+      setChoices({ recent: variant.recent, forecast: variant.forecast, relationship: variant.relationship, screened: variant.screened });
+      controls.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    row.addEventListener("click", load);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); load(); }
+    });
+    rowOf.set(variant, row);
+  }
+  highlightRow = (selected) => {
+    for (const [variant, row] of rowOf) row.classList.toggle("selected-row", variant === selected);
+  };
+
   controls.addEventListener("change", updateResults);
   flagshipButton.addEventListener("click", () => setChoices(flagship));
   setChoices(flagship);
 }
 
 function renderResearch() {
-  const { ablation, timing, weightTrials, ensembleTuning } = benchmarkData.research;
+  const { ablation, timing, ensembleTuning } = benchmarkData.research;
   renderEnsembleTuning(ensembleTuning);
   renderAblation(ablation);
-  renderWeightTrials(weightTrials, ablation.weights);
+  renderWeights(benchmarkData.research.weightTrials, ablation);
   for (const [name, median] of Object.entries(timing).sort((left, right) => left[1] - right[1])) {
     const model = models.find((model) => model.name === name);
     tableRow("timing-models", [nameOf(model), median.toFixed(3)]);

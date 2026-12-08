@@ -67,25 +67,25 @@ its interpreter with `-Modern`, `-Replay` or `-Fernandes`.
 | Flagship | [`run_flagship`](src/scripts/models/run_flagship.py) | [`3w_main_validation.json`](docs/results/3w_main_validation.json) | 2, 4, 11 |
 | GPU training summary | [`summarize_cuda_training`](src/scripts/reporting/summarize_cuda_training.py) | [`3w_cuda_training.json`](docs/results/3w_cuda_training.json) | 15 |
 | Fernandes replay | [`replay_fernandes.py`](src/replays/replay_fernandes.py) | [`3w_fernandes_lof_predictions.csv`](docs/results/3w_fernandes_lof_predictions.csv) | 1 |
-| Revisions 0 and 1 | [`run_sensor_dynamics`](src/scripts/models/run_sensor_dynamics.py) | [`3w_sensor_dynamics.json`](docs/results/3w_sensor_dynamics.json) | 9 |
-| Revision 2 (screen) | [`sensor_change`](src/scripts/studies/sensor_change.py) | [`3w_borderline_alarm_screening.json`](docs/results/3w_borderline_alarm_screening.json) | 9 |
+| Revisions 0 and 1 | [`ridge_revisions levels`](src/scripts/studies/ridge_revisions.py) | [`3w_sensor_dynamics.json`](docs/results/3w_sensor_dynamics.json) | 9 |
+| Revision 2 (screen) | [`ridge_revisions screen`](src/scripts/studies/ridge_revisions.py) | [`3w_borderline_alarm_screening.json`](docs/results/3w_borderline_alarm_screening.json) | 9 |
 | Score-weight audit | [`ridge_weight_selection`](src/scripts/studies/ridge_weight_selection.py) | [`3w_relationship_weight_audit.json`](docs/results/3w_relationship_weight_audit.json) | Design rationale |
 | Screen grid and final model | [`flagship_screen_validation`](src/scripts/studies/flagship_screen_validation.py) | [`3w_main_validation.json`](docs/results/3w_main_validation.json) | 2, 9, 11 |
-| Factorial ablation | [`flagship_ablation`](src/scripts/studies/flagship_ablation.py), [final-settings export](src/scripts/reporting/build_demo.py#L193) | [Earlier short-window results](docs/results/3w_flagship_ablation.json), [final flagship results](docs/explorer/index.html#ablation-study) | 13 |
+| Factorial ablation | [`flagship_ablation`](src/scripts/studies/flagship_ablation.py) | [Earlier short-window results](docs/results/3w_flagship_ablation.json), [final flagship results](docs/explorer/index.html#ablation-study) | 13 |
 | Log-average ensemble cutoff tuning | [`ensemble_overlap`](src/validation/ensemble_overlap.py) | [`ensemble_overlap/`](docs/validation/results/ensemble_overlap) | 7 |
 | Single-window latency | [`prediction_latency`](src/scripts/studies/prediction_latency.py) | [`3w_prediction_latency.json`](docs/results/3w_prediction_latency.json) | 12 |
-| Train/test overlap audit | [`audit_sampler_overlap`](src/validation/audit_sampler_overlap.py), [`flagship_overlap`](src/validation/flagship_overlap.py), [`summarize_overlap`](src/validation/summarize_overlap.py) | [`sampler_overlap/`](docs/validation/results/sampler_overlap) | 1, 2 |
+| Train/test overlap audit | [Published refits](src/validation/audit_sampler_overlap.py), [ridge refit and combined summary](src/validation/flagship_overlap.py) | [`sampler_overlap/`](docs/validation/results/sampler_overlap) | 1, 2 |
 | Explorer data | [`build_demo`](src/scripts/reporting/build_demo.py) | [`benchmark_data.js`](docs/explorer/benchmark_data.js) | — |
 
 ## Project Files
 
 | Folder | Contents |
 | --- | --- |
-| [`src/`](src) | The [`oil_well_fault_detection` package](src/oil_well_fault_detection), command-line entry points, published notebook replays, audit code, and explorer assets. |
+| [`src/`](src) | [Detector implementation](src/oil_well_fault_detection/three_w), [experiment commands](src/scripts), [published notebook replays](src/replays), [overlap and cutoff validation](src/validation), and [Explorer interface](src/explorer). |
 | [`data/`](data) | Pinned source manifest and dataset extraction script. |
 | [`models/`](models) | Frozen configurations for the project detectors and the Fernandes replay. Models fit separately on each recording at run time. |
-| [`notebooks/`](notebooks) | A reproducible analysis of the saved benchmark decisions. The historical replays download their published notebooks at pinned revisions. |
-| [`videos/`](videos) | [Browser-ready recording guide](videos/recording-guide.html) and destination for the two course videos. |
+| [`notebooks/`](notebooks) | Reserved for course notebooks. The launcher downloads the published notebooks at their pinned revisions. |
+| [`videos/`](videos) | Course video recordings, linked from the README. |
 | [`docs/`](docs) | Research report, saved results, window audit, and offline explorer. |
 
 ## Running One Step

@@ -197,12 +197,12 @@ Step 'Fernandes published replay (historical CPU)' @('runs/3w-fernandes/predicti
     'src/replays/replay_fernandes.py', $real, '--notebook', $fernandesNotebook, '--scores', $fernandesScores, '--output', 'runs/3w-fernandes/predictions.csv', '--latency-output', 'runs/3w-prediction-latency/fernandes.csv'
 ) '' -Force:$Retime
 # 4. Flagship development history: tuned on simulations, then scored on the real benchmark (Claim 9).
-Step 'revision 0: calibrate' runs/3w-sensor-dynamics/calibration.json $Modern @('-m', 'src.scripts.models.run_sensor_dynamics', 'calibrate', $sim)
-Step 'revision 0: evaluate' runs/3w-sensor-dynamics/summary.json $Modern @('-m', 'src.scripts.models.run_sensor_dynamics', 'evaluate', $real)
-Step 'revision 1: calibrate' runs/3w-sensor-dynamics-multiscale/calibration.json $Modern @('-m', 'src.scripts.models.run_sensor_dynamics', 'calibrate', $sim, '--multiscale', '--output', 'runs/3w-sensor-dynamics-multiscale')
-Step 'revision 1: evaluate' runs/3w-sensor-dynamics-multiscale/summary.json $Modern @('-m', 'src.scripts.models.run_sensor_dynamics', 'evaluate', $real, '--output', 'runs/3w-sensor-dynamics-multiscale')
-Step 'revision 2: calibrate' runs/3w-sensor-change/calibration.json $Modern @('-m', 'src.scripts.studies.sensor_change', 'calibrate', $sim)
-Step 'revision 2: evaluate' runs/3w-sensor-change/summary.json $Modern @('-m', 'src.scripts.studies.sensor_change', 'evaluate', $real)
+Step 'revision 0: calibrate' runs/3w-sensor-dynamics/calibration.json $Modern @('-m', 'src.scripts.studies.ridge_revisions', 'levels', 'calibrate', $sim)
+Step 'revision 0: evaluate' runs/3w-sensor-dynamics/summary.json $Modern @('-m', 'src.scripts.studies.ridge_revisions', 'levels', 'evaluate', $real)
+Step 'revision 1: calibrate' runs/3w-sensor-dynamics-multiscale/calibration.json $Modern @('-m', 'src.scripts.studies.ridge_revisions', 'levels', 'calibrate', $sim, '--multiscale', '--output', 'runs/3w-sensor-dynamics-multiscale')
+Step 'revision 1: evaluate' runs/3w-sensor-dynamics-multiscale/summary.json $Modern @('-m', 'src.scripts.studies.ridge_revisions', 'levels', 'evaluate', $real, '--output', 'runs/3w-sensor-dynamics-multiscale')
+Step 'revision 2: calibrate' runs/3w-sensor-change/calibration.json $Modern @('-m', 'src.scripts.studies.ridge_revisions', 'screen', 'calibrate', $sim)
+Step 'revision 2: evaluate' runs/3w-sensor-change/summary.json $Modern @('-m', 'src.scripts.studies.ridge_revisions', 'screen', 'evaluate', $real)
 $weightAudit = 'runs/3w-weight-audit/weight_audit.json'
 $weightAuditCurrent = (
     (Test-Path -LiteralPath $weightAudit) -and
@@ -211,9 +211,10 @@ $weightAuditCurrent = (
 Step 'score-weight audit' $weightAudit $Modern @('-m', 'src.scripts.studies.ridge_weight_selection', $sim) -Force:(-not $weightAuditCurrent)
 Step 'screen grid: calibrate' runs/3w-main-validation/frozen.json $Modern @('-m', 'src.scripts.studies.flagship_screen_validation', 'calibrate', $sim)
 Step 'screen grid: evaluate' runs/3w-main-validation/summary.json $Modern @('-m', 'src.scripts.studies.flagship_screen_validation', 'evaluate', $real)
-# 5. Factorial ablation of the flagship on both cohorts (Claims 9 and 13).
+# 5. Earlier revision on both cohorts and final ablation on real windows (Claims 9 and 13).
 Step 'ablation reference' runs/3w-short-window-reference/predictions_by_window.csv $Modern @('-m', 'src.scripts.models.run_flagship', $real, '--config', 'models/3w_short_window_reference.json', '--output', 'runs/3w-short-window-reference')
 Step 'ablation' runs/3w-flagship-ablation/summary.json $Modern @('-m', 'src.scripts.studies.flagship_ablation', $real, $sim)
+Step 'final flagship ablation' runs/3w-flagship-ablation/final.json $Modern @('-m', 'src.scripts.studies.flagship_ablation', '--final', $real)
 # 6. Claim 7: overlap-free cutoff tuning on simulations, frozen, then tested on real windows.
 Step 'Claim 7: split check' runs/3w-claim-7/raw_split_check.json $Modern @('-m', 'src.validation.ensemble_overlap', 'split-check', $sim, $real, '--output', 'runs/3w-claim-7')
 $claim7Policy = 'runs/3w-claim-7/validation_policy.json'
@@ -237,8 +238,9 @@ Step 'latency (CUDA fit, single-thread CPU prediction)' $latencySummary $Modern 
 # 8. Train/test overlap audit: published fit vs. overlap-removed fit (Claims 1 and 2).
 Step 'overlap: Vargas' runs/3w-sampler-overlap/vargas.csv $Replay @('src/validation/audit_sampler_overlap.py', 'vargas', $vargasNotebook, $real, 'runs/3w-sampler-overlap/vargas.csv') ''
 Step 'overlap: Fernandes' runs/3w-sampler-overlap/fernandes.csv $Fernandes @('src/validation/audit_sampler_overlap.py', 'fernandes', $fernandesNotebook, $real, 'runs/3w-sampler-overlap/fernandes.csv') ''
-Step 'overlap: flagship' runs/3w-sampler-overlap/flagship.csv $Modern @('-m', 'src.validation.flagship_overlap', $real, 'runs/3w-main-model-cuda/predictions_by_window.csv')
-Step 'overlap: summary' @('runs/3w-sampler-overlap/summary.json', 'runs/3w-sampler-overlap/predictions.csv') $Modern @('-m', 'src.validation.summarize_overlap')
+Step 'overlap: flagship and comparison' @(
+    'runs/3w-sampler-overlap/flagship.csv', 'runs/3w-sampler-overlap/summary.json', 'runs/3w-sampler-overlap/predictions.csv'
+) $Modern @('-m', 'src.validation.flagship_overlap', $real, 'runs/3w-main-model-cuda/predictions_by_window.csv')
 # ---------------------------------------------------------------- results and explorer
 Say '== results'
 Step 'build explorer data' '' $Modern @('-m', 'src.scripts.reporting.build_demo', $real, '--output', 'runs/benchmark_data.js')
