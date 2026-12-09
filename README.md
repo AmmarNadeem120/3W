@@ -14,8 +14,8 @@ To regenerate the results, extract the GitLab ZIP and double-click [`reproduce.b
 
 ## Video Links
 
-- [Project demo (4:56)](videos/demo.mp4)
-- Technical walkthrough — recording pending.
+- [Demo (4:56)](videos/Demo.mp4)
+- [Technical walkthrough (9:53)](videos/Technical%20walkthrough.mp4)
 
 ## Evaluation
 

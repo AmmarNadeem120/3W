@@ -158,6 +158,9 @@ dd { margin: 2px 0 0; color: var(--muted); }
 .weight-sweep { margin-top: 10px; }
 .weight-sweep th:not(:first-child), .weight-sweep td { text-align: right; }
 .weight-sweep .chosen { color: var(--accent); font-weight: 700; background: var(--raised); }
+.ablation-history tbody tr { background: var(--inset); }
+.ablation-history tbody th { color: var(--accent); }
+.ablation-history tbody .key-row { background: var(--raised); box-shadow: inset 3px 0 0 var(--accent); }
 .ablation-findings { margin: 12px 0 4px; padding-left: 20px; }
 .ablation-findings li { margin-block: 5px; }
 .ablation-all tbody tr { cursor: pointer; }
