@@ -320,16 +320,33 @@ function evaluate() {
 
 function renderIterations() {
   const { gpu, revisions } = benchmarkData.research;
-  for (const row of revisions) {
-    tableRow("ridge-revisions", [
-      row.description, row.correct, percent(row.microF1), row.faultsCaught, row.falseAlarms,
-    ]);
-  }
   const current = gpu.models.flagship;
   const normalWindows = windows.filter((window) => !window.actual).length;
-  tableRow("ridge-revisions", ["Revision 3 · Keep only what the ablation supported",
-    current.faults_caught + normalWindows - current.false_alarms,
-    percent(current.micro_f1), current.faults_caught, current.false_alarms]).classList.add("key-row");
+  const finalRevision = {
+    description: "Revision 3 · Keep only what the ablation supported",
+    correct: current.faults_caught + normalWindows - current.false_alarms,
+    microF1: current.micro_f1,
+    faultsCaught: current.faults_caught,
+    falseAlarms: current.false_alarms,
+  };
+  const settings = [
+    ["Starting model", "30%", "PCA (5%)", "Off", "Off"],
+    ["Revision 1", "15%", "PCA (5%)", "12%", "Off"],
+    ["Revision 2", "15%", "Ridge (5%)", "12%", "1.25× shift"],
+    ["Revision 3 · Flagship", "15%", "Ridge (5%)", "Off", "1.50× shift"],
+  ];
+  [...revisions, finalRevision].forEach((revision, index) => {
+    const history = tableRow("ridge-revisions", [
+      revision.description, revision.correct, percent(revision.microF1), revision.faultsCaught, revision.falseAlarms,
+    ]);
+    const ablation = tableRow("ablation-revisions", [
+      ...settings[index], revision.correct, revision.faultsCaught, revision.falseAlarms,
+    ]);
+    if (revision === finalRevision) {
+      history.classList.add("key-row");
+      ablation.classList.add("key-row");
+    }
+  });
 }
 
 const relationshipLabel = {

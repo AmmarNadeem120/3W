@@ -178,6 +178,12 @@
         <p class="quiet">One CPU thread, the same 432 windows for every model, and three timed calls per window after warm-up.</p>
       </article>
       <article class="panel" id="ablation-study"><h3>Claim 13 · Flagship ablation study</h3>
+        <div class="table-wrap"><table class="ablation-history">
+          <caption>Model revisions on the same 432 real test windows</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Forecast weight</th><th scope="col">Sensor relationship</th><th scope="col">Last-30-second weight</th><th scope="col">Borderline check</th><th scope="col">Correct / 432</th><th scope="col">Faults caught / 216</th><th scope="col">False alarms / 216</th></tr></thead>
+          <tbody id="ablation-revisions"></tbody>
+        </table></div>
+        <p>Revision 3 is the reference for the controlled comparisons below. The ablation uses its 15% forecast weight and 1.50× shift requirement whenever those components are on.</p>
         <p>We turned four design choices on and off in every combination: 24 detectors, each scored on the same 432 real windows with everything else fixed (fitting windows, sensor scaling, normal reference windows, distance rule, and the 3.25 cutoff). Three choices are architectural, whether a model branch is included. One is methodological, how the alarm decision is made. Like the main comparison, these runs use the published fitting windows, with overlap.</p>
         <ul class="ablation-findings" id="ablation-findings"></ul>
         <h4>Explore a combination</h4>
