@@ -1,7 +1,7 @@
 """Refit cross-sensor ridge and summarize overlap for all three detectors.
 
 AI assistance: OpenAI Codex implemented the paired overlap check.
-Claude (Anthropic) wrote the combined summary.
+An AI coding tool wrote the combined summary.
 """
 
 from __future__ import annotations
