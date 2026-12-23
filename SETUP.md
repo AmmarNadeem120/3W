@@ -21,6 +21,20 @@ Without CUDA, read the [technical report](docs/3W_REPORT.pdf) and inspect the
 and [timings](docs/results/3w_prediction_latency.json). Full reproduction needs
 CUDA because it refits the project models.
 
+## Report Tables
+
+To verify the report tables from the saved evidence, no GPU or downloads are
+needed. From the repository root with Python 3.10 or newer:
+
+```powershell
+py -3 -m src.scripts.reporting.build_report_tables --check
+```
+
+Omit `--check` to regenerate `docs/report_tables.tex`. With a local LaTeX
+installation, run `pdflatex -output-directory=docs docs/3W_REPORT.tex` twice
+to rebuild the PDF and resolve citations. This is separate from the CUDA
+benchmark reproduction below.
+
 ## One-Step Reproduction
 
 On GitHub, choose **Code > Download ZIP**, extract it, and double-click

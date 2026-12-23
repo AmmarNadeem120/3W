@@ -1,6 +1,6 @@
-\documentclass[10pt,letterpaper]{article}
-\usepackage[margin=0.85in]{geometry}
-\usepackage{amsmath,booktabs,tabularx,array}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,float}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Reproducing and Auditing Petrobras 3W Benchmark 2},pdfauthor={Ammar Nadeem}}
 \ifdefined\pdfgentounicode
@@ -8,197 +8,281 @@
   \pdfgentounicode=1
 \fi
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
-\setlength{\abovecaptionskip}{5pt}
-\setlength{\belowcaptionskip}{4pt}
+\setlength{\parskip}{5pt}
 \setlength{\emergencystretch}{2em}
+\setlength{\abovecaptionskip}{6pt}
 \newcommand{\projectrepo}{https://github.com/AmmarNadeem120/3W/blob/main}
 \newcommand{\evidence}[2]{\href{\projectrepo/#1}{#2}}
+\InputIfFileExists{docs/report_tables.tex}{}{\input{report_tables.tex}}
 \title{\textbf{Reproducing and Auditing Petrobras 3W Benchmark 2}\\[3pt]
 \large Oil-well fault detection on matched windows}
-\author{Ammar Nadeem\\\small Duke University}
-\date{\small Technical report}
+\author{Ammar Nadeem \\ Duke University}
+\date{\small Technical report based on an individual ECE 386 / CS 372 project}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Can a detector fitted only on healthy sensor readings improve on published
-3W oil-well fault detection results? I replayed the Vargas Isolation Forest
-and Fernandes Local Outlier Factor (LOF) baselines and compared them with a
-screened cross-sensor detector on the same 432 labeled windows. The screened
-detector reached 87.50\% accuracy, versus 72.69\% and 87.04\%, respectively.
-It raised 20 fewer false alarms than LOF but caught 18 fewer fault windows.
-I found that 16 normal test windows reused readings from fitting. Keeping all
-test windows fixed and refitting on earlier readings preserved the accuracy
-ranking: 87.04\% for the screened detector, 85.65\% for LOF, and 70.37\% for
-Isolation Forest. These are within-recording comparisons on a cohort used
-during development, not estimates of performance on unseen wells.
+Can a detector fitted to healthy sensor readings improve on published
+3W oil-well fault detection results? I reproduced the Vargas Isolation Forest
+and Fernandes Local Outlier Factor (LOF) baselines and compared reconstruction,
+forecasting, and screened cross-sensor detectors on the same 432 labeled windows.
+The screened detector achieved 87.50\% accuracy against 72.69\% for Vargas and
+87.04\% for Fernandes. It raised 20 fewer false alarms than LOF but detected
+18 fewer fault windows. In the original sampler, 16 normal test windows reused
+fitting observations. Refitting on earlier readings while keeping all test
+windows fixed preserved the ranking: 87.04\%, 85.65\%, and 70.37\% for the screened
+detector, LOF, and Isolation Forest, respectively. Ablations attribute more of
+the final error tradeoff to the causal forecast than to the choice of ridge
+versus PCA for cross-sensor residuals. These are within-recording results on a
+cohort used during development, not a test on unseen wells.
 \end{abstract}
 
 \section{Introduction}
-An oil-well sensor can look unusual because a fault is developing or because
-normal operating conditions have shifted. The 3W dataset provides labeled
-examples of rare events in multivariate well recordings \cite{vargas}.
-Its second benchmark asks models fitted to healthy windows to score later
-windows. Fernandes et al. compared one-class classifiers under this protocol
-\cite{fernandes}. This study reproduces the two published references, compares
-a detector based on sensor levels and residuals, and measures how the
-published overlap between fitting and test readings affects the comparison.
+A fault detector for oil wells must distinguish abnormal changes from normal
+variation in pressures, temperatures, and flow. The public 3W dataset provides
+examples of eight undesirable event types in multivariate oil-well time series
+\cite{vargas,dataset}. Benchmark 2 adopts a one-class setup: fit on normal
+readings from the recording to be monitored and score labeled windows from that
+recording. Vargas et al. released the original notebook; Fernandes et al.
+compared additional one-class approaches and reported results for LOF
+\cite{fernandes,fernandes-notebook}. Replaying those notebooks provides stronger
+comparability than quoting numbers from separate experiments.
 
-\section{Experimental setup}
+This study asks three questions: which detector makes more correct calls at its
+reported alarm setting, what does it trade in missed faults versus false alarms,
+and do the conclusions survive removal of shared fitting and test readings?
+The main results and their limits appear below. The appendices document the
+baseline replays, threshold selection, detector revisions, and complete final
+factorial ablation. The report describes recorded runs; it is not a claim of
+new training or independent confirmation on a new cohort.
+
+\section{Data and evaluation}
 \label{sec:setup}
-The released benchmark retained 36 of 52 candidate real recordings from 15
-wells. Each recording is fitted separately on nine healthy windows and scored
-on six normal and six fault windows. A window contains 180 one-second readings.
-Across recordings there are 216 fault and 216 normal windows. I verified that
-the replayed notebooks use the same fitting and test indices. With 12 test
-windows per recording, mean per-recording micro-F1 equals pooled accuracy.
-The fault and false-alarm counts below are pooled across all windows.
+\textbf{Cohorts.} The pinned 3W release supplied 52 candidate real recordings
+and 865 simulated candidates for the six event codes considered by Benchmark 2.
+The published protocol retained 36 real recordings from 15 physical wells.
+The simulation studies use 426 eligible recordings; simulations cover four of
+the six codes present in the real cohort. Eligibility depends on a usable
+initial normal period and the required samples. Appendix~\ref{app:replay}
+lists cohort counts and replay environments.
 
-\textbf{Published baselines.} The pinned Vargas notebook replay on Python 3.6.8
-and scikit-learn 0.20.2 matched the 2,592 saved decisions across the six original
-classifiers. The Fernandes notebook replay matched all 36 published recording
-scores \cite{fernandes-notebook}. Its pooled fault and false-alarm counts come
-from the rerun, not from counts published in the paper. The
-\evidence{ATTRIBUTION.md}{pinned sources and attribution} document both replays.
+\textbf{Unit of prediction.} Each selected recording contributes nine healthy
+fitting windows, six normal evaluation windows, and six fault evaluation
+windows. A window is 180 one-second readings. Fault-labeled windows can span
+onset or the established fault regime; a window decision is not a continuously
+timed alarm. Every comparison in Table~\ref{tab:main} uses the same 432 evaluation
+windows, identified by recording and sample index. The model is fitted separately
+for each recording. This is not a random split across wells.
 
-\textbf{Overlap audit.} In the published sampler, 16 of 216 normal test windows
-in 13 recordings shared readings with fitting windows; the largest overlap
-was 107 of 180 readings. No fault test window shared readings. In the separate
-fit, the nine healthy windows for affected recordings were moved earlier so
-fitting ends before the first test reading. The evaluation windows, algorithms,
-and alarm settings stay fixed. The \evidence{docs/validation/OVERLAP_AUDIT.md}{audit}
-links the refit code and per-window decisions.
+\textbf{Metrics.} For single-label predictions, micro-F1 across the two
+classes equals accuracy. All recordings contribute 12 evaluation windows, so
+the mean per-recording micro-F1 also equals pooled accuracy. Fault precision,
+recall, and false-positive rate use pooled window counts and treat faults as
+the positive class. Recording-level detection means at least one sampled fault
+window raised an alarm. ``First sampled'' means an alarm on the earliest-ending
+sampled fault window, not detection at the physical fault onset. Delays are
+measured from annotated onset to the earliest detected window end and exclude
+missed recordings. They do not measure continuous detection latency.
 
-\section{Screened cross-sensor detector}
-The detector fits a scaler and two ridge regressions on healthy readings.
-The cross-sensor regression predicts each sensor from the other sensors at the
-same timestamp. A causal ridge forecast uses prior readings and changes over
-1, 5, and 15 observations to predict the next change. The base score combines
-full-window sensor levels, cross-sensor residuals, and forecast residuals.
-Each component is a dimensionless distance ratio relative to healthy
-reference windows. Residual ratios, marked with an asterisk, are clipped to
-$[0.5,3]$ before scoring:
+\section{Detector design}
+\label{sec:method}
+\subsection{Preprocessing and healthy-window references}
+The comparison preserves the notebook's sampling and zero fill for missing
+sensor values. The project preprocessing selects sensors and fits a standard
+scaler on the healthy fitting rows only: the feature filter allows at most 10\%
+missing values at input to the filter and requires population standard deviation
+above 0.01. Because the sampler zero-fills first, the missingness check operates
+on its input, not a separate missingness audit of the raw signal. Sensors
+whose numerical scale cannot be resolved are also excluded. The scaler is
+then fixed for evaluation. The detector summarizes each channel in each
+window using median, mean, standard deviation, variance, maximum, and minimum.
+This applies to raw standardized levels as well as to the two residual views.
+
+For one view, let $z$ be its feature vector, and let $z_i$ be the nine healthy
+reference vectors. The test distance $d(z)$ is the mean Euclidean distance to
+its $k$ closest references. To estimate a healthy scale $d_0$, compute the same
+mean for each healthy reference with that reference excluded, then take the
+median of the nine means. The final configuration uses $k=9$ for evaluation
+and eight available neighbors in the leave-one-out reference calculation. The
+score is a log distance ratio with a floor on $d_0$, not a fault probability.
+
+\subsection{Sensor relationships and causal changes}
+For the cross-sensor view, one ridge regression per channel predicts its
+reading from the other channels at the same timestamp. The forecast instead
+predicts the next change from the previous level and changes over 1, 5, and 15
+readings. It never uses future observations for a forecast. The regressions
+are fitted separately on healthy samples with an unpenalized intercept and
+an L2 penalty of $0.01n$ in the centered normal equations, where $n$ is the
+number of training rows for the corresponding regression. At scoring time the
+model measures the distribution of residuals across the window, not just one
+large residual. This distinction lets a window be unusual even if its absolute
+sensor levels are plausible. If only one sensor remains after filtering, the
+cross-sensor view contributes zero log score.
+
+Let $r_{\mathrm{levels}}$, $r_{\mathrm{cross}}$, and $r_{\mathrm{forecast}}$
+be the distance ratios. The two residual ratios are clipped to $[0.5,3]$, as
+indicated by an asterisk. The final weighted score is
 \[
-\log S = 0.80\log r_{\mathrm{levels}} + 0.05\log r^{*}_{\mathrm{cross}}
-    + 0.15\log r^{*}_{\mathrm{forecast}}.
+\log S=0.80\log r_{\mathrm{levels}}+0.05\log r_{\mathrm{cross}}^{*}
+          +0.15\log r_{\mathrm{forecast}}^{*}.
 \]
-The detector clears windows with $S\leq 3.25$ and alarms when
-$S>3.25e^{0.025}$. In between, it alarms only if the change across 30-reading
-blocks exceeds $1.50$ times the reference change score. The
-\evidence{models/3w_main_model.json}{detector settings},
-\evidence{docs/results/3w_relationship_weight_audit.json}{weight trials}, and
-\evidence{docs/results/3w_main_validation.json}{screen checks} are available.
+A separate score $D$ describes unusual changes across six 30-reading blocks.
+It uses their per-sensor medians: the last two adjacent differences, the
+first-to-last difference, and the largest absolute adjacent difference. These
+features are compared with healthy references using the same distance rule.
+The alarm policy is
+\[
+\begin{cases}
+\text{clear}, & S\leq 3.25,\\
+\text{alarm if }D>1.50, & 3.25<S\leq 3.25e^{0.025},\\
+\text{alarm}, & S>3.25e^{0.025}.
+\end{cases}
+\]
+The screen can remove marginal alarms but cannot create one. Its upper bound
+is about 3.332 on the ratio scale. Appendix~\ref{app:calibration} documents
+how the reference settings, residual weights, and screen were compared.
 
-\section{Results}
-\subsection{Matched benchmark comparisons}
-\begin{table}[htbp]
+\section{Matched results and overlap audit}
+\label{sec:results}
+The original sampler uses period-specific strides. In the normal period it
+can step forward by less than the length of a window, so adjacent fitting and
+evaluation windows can share rows even if their start times differ. Comparing
+raw indices showed that 16 normal test windows from 13 recordings were affected;
+the worst shared 107 of 180 rows. No fault window shared fitting observations.
+Both historical notebooks select the same fitting and test indices. In the
+separated fit, affected recordings keep nine healthy fitting windows, spread
+between the original first fit start and the latest start ending before the
+first evaluation reading. The other recordings and all evaluation windows,
+algorithm implementations, and alarm settings stay fixed.
+
+\begin{table}[H]
 \centering
-\caption{The same 432 windows are scored under both fitting protocols. Faults
-caught and false alarms each have a denominator of 216.}
+\caption{Matched performance on the 432 real windows. Counts of caught faults
+and false alarms each have a denominator of 216.}
 \label{tab:main}
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
 \toprule
 Detector & Correct & Accuracy & Faults caught & False alarms \\
 \midrule
-\multicolumn{5}{@{}l}{\textit{Published fitting windows}} \\
-Vargas Isolation Forest & 314 & 72.69\% & 154 & 56 \\
-Fernandes LOF & 376 & 87.04\% & \textbf{198} & 38 \\
-Screened cross-sensor & \textbf{378} & \textbf{87.50\%} & 180 & \textbf{18} \\
-\addlinespace
-\multicolumn{5}{@{}l}{\textit{Fitting windows without overlap}} \\
-Vargas Isolation Forest & 304 & 70.37\% & 151 & 63 \\
-Fernandes LOF & 370 & 85.65\% & \textbf{199} & 45 \\
-Screened cross-sensor & \textbf{376} & \textbf{87.04\%} & 186 & \textbf{26} \\
+\MainRows
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The screened detector makes the most correct decisions under both protocols
-(Table~\ref{tab:main}). With published fits it improves on Vargas by 64 windows,
-catching 26 more faults and raising 38 fewer false alarms. Its advantage over
-Fernandes is two correct windows; 20 fewer false alarms come at the cost of
-18 fewer detected faults. After refitting without shared readings it makes six more
-correct decisions than Fernandes, with 19 fewer false alarms and 13 fewer
-fault detections. These are comparisons at the reported alarm settings,
-not at a common false-alarm rate.
+With the published fit, the screened detector improves on Vargas by 64 correct
+windows, with 26 more detections and 38 fewer false alarms. Against Fernandes,
+it gains two correct windows: it avoids 20 false alarms while missing 18
+additional faults. The separated fit leaves a six-window accuracy advantage
+over Fernandes, with 19 fewer false alarms and 13 fewer detections. It also
+shows all three models raising more false alarms once fit and evaluation are
+separated. These differences are measured at the reported alarm settings,
+not at a matched false-alarm rate. Because refitting also changes which
+healthy readings are available, the difference between protocols is a
+sensitivity check, not a pure estimate of the effect of deleting overlap.
 
-\subsection{What drove the result?}
-\begin{table}[htbp]
+\textbf{Uncertainty and operating costs.} A descriptive paired bootstrap
+against Vargas resampled the 15 physical wells with replacement (10,000
+replicates), keeping all recordings from each sampled well and both models'
+decisions paired. The published-fit accuracy gain was 14.81 percentage points
+(95\% percentile interval: 9.72 to 20.71 points). This describes stability within
+that cohort; it does not account for model selection on those recordings.
+The two-window margin against LOF is not evidence of a statistically reliable
+advantage. Under a simple cost per window, the published-fit screened detector
+has lower observed cost than LOF only when the cost of a missed fault divided
+by the cost of a false alarm is below $20/18$. At higher ratios LOF has lower
+observed cost. Real deployment costs need not follow this window-based model.
+
+\textbf{Sampled detection.} Against Vargas, the screened detector detected
+35 of 36 recordings versus 33 of 36, with no false alarm in 29 versus 10.
+But it detected the first sampled fault window in 16 recordings versus 18.
+Median sampled delay among detected recordings was 122 seconds versus zero
+seconds for Vargas. Fewer false alarms and more detected windows therefore do
+not imply earlier detection. These saved onset diagnostics compare the
+screened detector with Vargas; they are not time-to-detection data for LOF.
+
+\section{Model comparisons and ablations}
+\subsection{Reconstruction, forecasting, and ensemble}
+The standalone experiments compare PCA and a denoising autoencoder that
+reconstruct sensor readings with a stacked LSTM and a causal Transformer that
+predict the next reading. All use mean squared residuals over a window. PCA
+and the autoencoder encode simultaneous sensors; the forecasters learn from
+time order, reset at window boundaries, and add their predicted change to the
+previous reading. The default alarm compares an error score against its largest
+healthy score. The experiments and hyperparameters are specified in
+Appendix~\ref{app:training}.
+
+\begin{table}[H]
 \centering
-\caption{One-at-a-time changes from the final screened detector, using published
-fitting windows and the same 432 evaluation windows.}
-\label{tab:ablation}
-\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\caption{Exploratory score models. All rows score the 432 real windows with
+published fits; the tuned ensemble uses the cutoff chosen on simulations.}
+\label{tab:models}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
 \toprule
-Variant & Correct & Faults caught & False alarms \\
+Detector & Correct & Accuracy & Faults caught & False alarms \\
 \midrule
-Final screened detector & 378 & 180 & 18 \\
-Remove forecast residual & 371 & 184 & 29 \\
-Remove relationship residual & 378 & 180 & 18 \\
-Replace relationship regression with PCA & 378 & 180 & 18 \\
-Disable the borderline screen & 377 & 180 & 19 \\
-Add a separate last-30-reading score & 377 & 179 & 18 \\
+\NeuralRows
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The forecast accounts for seven extra correct decisions in this ablation:
-it avoids 11 false alarms while missing four additional fault windows. The
-screen avoids one false alarm without losing a detection. Removing the
-cross-sensor relationship component or replacing it with PCA leaves aggregate
-counts unchanged at the final operating point. The results do not isolate
-ridge regression as the reason for the benchmark advantage. The
-\evidence{docs/results/3w_final_flagship_ablation.json}{full 24-variant ablation}
-keeps all combinations, not just the one-at-a-time changes in Table~\ref{tab:ablation}.
+The standalone LSTM made the most correct decisions of the four, but it raised
+more false alarms than the Vargas comparator (71 versus 56). The Transformer
+raised fewer false alarms (50) but detected fewer fault windows (147 versus 154).
+The autoencoder detected nearly all fault windows but also flagged 174 normal
+windows. Averaging log-normalized scores helped contain extreme member scores,
+but the default ensemble cutoff still produced 156 false alarms. Freezing a
+cutoff selected on simulations raised real-window accuracy to 81.02\%, with
+139 detections and five false alarms. With separated fits, the same cutoff
+produced 80.09\%, with 139 detections and nine false alarms. The gain came from
+changing the alarm policy, with the member fits and scores held fixed within
+protocol, not from better forecasting. Appendix~\ref{app:training} shows the
+calibration and the confusion counts under both protocols.
 
-\subsection{Secondary comparison: tuning the neural ensemble}
-A four-model log average combines PCA and autoencoder reconstruction with LSTM
-and Transformer forecast scores. Its alarm multiplier was chosen on 5,112
-windows from 426 simulations, with fewer false alarms breaking accuracy ties.
-The multiplier was frozen before real-window scoring; the cohorts share no
-raw recording files. On the overlap-free real windows, tuning raised accuracy
-from 62.50\% to 80.09\% and cut false alarms from 158 to nine, while detections
-fell from 212 to 139. The ensemble architecture had already been explored on
-the benchmark, so this only isolates the effect of the frozen cutoff.
-\evidence{docs/validation/results/ensemble_overlap/test_summary.json}{Saved cutoff results}.
+\subsection{What mattered in the screened detector?}
+I crossed four choices: the last-30-reading level feature, the causal forecast,
+the relationship model (none, PCA, or ridge), and the borderline screen.
+All 24 combinations use the same scaler, windows, prototype distance, and
+base cutoff; when a residual view is disabled, its weight goes back to levels.
+In the final configuration, including the forecast yielded seven additional
+correct calls: 11 fewer false alarms and four fewer detections. The screen
+removed one more false alarm without losing a detection. Removing the
+relationship view or switching it to PCA produced the same aggregate counts
+as the final ridge version. At this operating point, those results do not
+identify ridge as the cause of the gain. The revision sequence and every
+final-setting combination are in Appendix~\ref{app:ablation}.
+
+\subsection{Prediction cost}
+In the original timing run, the screened model took 3.94 ms per window,
+versus 9.86 ms for LOF and 29.00 ms for Vargas Isolation Forest. The timing
+includes inference-time scaling, feature extraction, scoring, and the decision
+for a pre-sliced window on one CPU thread. It excludes loading recordings,
+slicing windows, and model fitting. These are implementation-specific times;
+they are not GPU timing, cross-hardware speedups, or guarantees about the
+end-to-end delay of an online alert. See the full timing table in
+Appendix~\ref{app:training}.
 
 \section{Limitations and conclusion}
-Removing overlapping readings does not undo model development on the real
-cohort or establish transfer to unseen wells. Each model assumes earlier
-healthy history from the recording it will score. The test also uses balanced,
-sampled three-minute windows, not continuous monitoring. An independent
-follow-up should freeze the detector and threshold on development wells,
-evaluate on held-out wells, and report false alarms per hour and time to
-detection. On this benchmark, the screened detector wins on accuracy, while
-Fernandes LOF catches more faults. The choice between them depends on the
-cost of missed faults versus nuisance alarms.
+Earlier healthy readings from the monitored recording are assumed available.
+The real benchmark cohort informed exploratory model and feature revisions;
+removing direct overlap does not turn the cohort into an independent test.
+The simulation experiments differ in purpose: the ensemble cutoff used
+strictly earlier fitting timestamps; other weight and screen studies used a
+separate calibration workflow and are not independent validation on real wells.
+The 107-recording screen check is a subset of a simulation pool used previously,
+not an untouched external dataset. Balanced evaluation windows also do not
+represent the prevalence of faults in service.
 
-\section{Reproducibility}
-Use \evidence{SETUP.md}{the reproduction guide} to rerun the pinned notebooks,
-refit the models, and compare saved outputs. For a check without CUDA, the
-\evidence{docs/validation/results/sampler_overlap/predictions.csv}{per-window CSV}
-contains recording IDs, labels, and decisions for all detectors and both fits
-in Table~\ref{tab:main}. The
-\evidence{docs/validation/results/sampler_overlap/summary.json}{summary JSON}
-contains the pooled counts. The archived browser explorer is not needed to
-read the evidence or rerun the report experiments.
+For an independent follow-up, split by physical well before choosing features
+or thresholds; choose operating points on a development set at a common
+false-alarm target; and evaluate chronologically on held-out wells with usable
+healthy history. Run the detector continuously and measure false alarms per
+hour, time to first detection, and missed events. The demonstrated result here
+is narrower: a detector fitted to local healthy history improves accuracy over
+both published comparators on matched windows, including the no-overlap refit,
+with a larger margin over Vargas than over Fernandes and a clear recall tradeoff.
 
-\begin{thebibliography}{9}
-\bibitem{vargas} R. E. V. Vargas et al.
-\newblock A realistic and public dataset with rare undesirable real events in oil wells.
-\newblock \emph{Journal of Petroleum Science and Engineering}, 181:106223, 2019.
-\newblock \href{https://doi.org/10.1016/j.petrol.2019.106223}{doi:10.1016/j.petrol.2019.106223}.
-
-\bibitem{fernandes} W. Fernandes Jr., K. S. Komati, and K. A. S. Gazolli.
-\newblock Anomaly detection in oil-producing wells: a comparative study of one-class classifiers in a multivariate time series dataset.
-\newblock \emph{Journal of Petroleum Exploration and Production Technology}, 14:343--363, 2024.
-\newblock \href{https://doi.org/10.1007/s13202-023-01710-6}{doi:10.1007/s13202-023-01710-6}.
-
-\bibitem{fernandes-notebook} W. Fernandes Jr.
-\newblock Published real-instance notebook with feature extraction, revision \texttt{265efc5}.
-\newblock \href{https://github.com/wanderfernandesjunior/mestrado/tree/265efc54dd79a53677def8b32bd3959b494cc78c}{Pinned notebook repository}.
-\end{thebibliography}
-
+\clearpage
+\appendix
+\InputIfFileExists{docs/report_appendix.tex}{}{\input{report_appendix.tex}}
 \end{document}
