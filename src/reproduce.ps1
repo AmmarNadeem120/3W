@@ -15,7 +15,7 @@ file digests excluded). The comparison is also saved in runs/reproduce.log.
 -Resume skips completed steps. -Retime refreshes the timings even with -Resume.
 -NoOpen leaves the browser closed.
 
-AI assistance: Claude (Anthropic) wrote this pipeline from the project's documented commands.
+AI assistance: An AI coding tool wrote this pipeline from the project's documented commands.
 #>
 param(
     [string]$Modern = '.venv/Scripts/python.exe',

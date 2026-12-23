@@ -38,7 +38,7 @@ in the neural comparisons.
 
 ## AI assistance
 
-OpenAI Codex and Anthropic Claude helped implement, test, and document the
+OpenAI Codex and other AI coding tools helped implement, test, and document the
 project under Ammar’s direction. Source files identify AI assistance where
 applicable. The examples below describe the substantive work and how it was
 checked or revised.
@@ -47,8 +47,8 @@ checked or revised.
 | --- | --- |
 | Data and published replays | Codex wrote the pinned archive extraction, paper-compatible sampling, and notebook replay harnesses. It investigated library-version differences and added checks against the saved Vargas decisions and Fernandes recording scores. |
 | Model implementation | Codex implemented the shared preprocessing, PCA, denoising autoencoder, stacked LSTM, and causal Transformer. It compared several ways of combining their scores and implemented the four-model log average at Ammar’s direction. It fixed a numerical overflow from a near-constant sensor and addressed cases where PCA could select zero components. At Ammar’s direction, it added the causal ridge forecast, contemporaneous cross-sensor regression, and borderline alarm check, then compared controlled variants. |
-| Training and evaluation | Codex moved project fitting to CUDA, verified neural weight updates, and added single-thread CPU inference timing. Codex and Claude audited which fitting and test windows shared readings. Claude independently checked this against the raw recordings. Codex implemented the simulation-only ensemble cutoff sweep and checked the frozen rule on real recordings. Claude cross-checked the selection from saved validation scores. |
-| Reproduction | Claude assembled and tested the end-to-end reproduction script on a clean checkout, added output verification and a producer for the overlap summary, and reorganized the repository around the course deliverables. Codex added the pinned Windows replay bootstrap, updated the ZIP launcher, and verified explorer results against saved decisions. |
+| Training and evaluation | Codex moved project fitting to CUDA, verified neural weight updates, and added single-thread CPU inference timing. An AI-assisted audit identified shared readings between fitting and test windows; a separate check confirmed the overlap against the raw recordings. Codex implemented the simulation-only ensemble cutoff sweep and checked the frozen rule on real recordings. The selection was cross-checked against saved validation scores with AI assistance. |
+| Reproduction | AI-assisted work included assembling and testing the end-to-end reproduction script on a clean checkout, adding output verification and a producer for the overlap summary, and organizing the repository around the course deliverables. Codex added the pinned Windows replay bootstrap, updated the ZIP launcher, and verified explorer results against saved decisions. |
 | Report and walkthrough | Codex drafted and revised the report, explorer, README, recording scripts, reflection text, and self-assessment evidence links from the saved experiments. The browser recording guide uses the same figures and examples as the explorer and report. Ammar set the presentation priorities and reviewed which findings to emphasize. |
 
 Earlier AI-assisted exploration included a TCN prototype, optimizer trials,
