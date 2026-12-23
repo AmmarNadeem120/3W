@@ -1,32 +1,33 @@
 # 3W Oil-Well Fault Detection
 
-I reproduced two published Petrobras 3W Benchmark 2 baselines and developed a screened cross-sensor detector that had the **highest measured accuracy under both fitting protocols**. All comparisons score the same **432 labeled windows from 36 real recordings**.
+I reproduced two published baselines for Petrobras 3W Benchmark 2 and built a fault detector that reached **87.50% accuracy**, compared with **87.04% for Fernandes** and **72.69% for Vargas**. All three detectors scored the same 432 labeled windows from 36 real oil-well recordings.
 
-## Results
+## Benchmark Comparison
 
-| Detector | Published fit | Fit without overlap | Fault windows caught (published fit) | False alarms (published fit) |
+| Detector | Accuracy, published fit | Accuracy, no overlap | Fault windows caught* | False alarms* |
 | --- | ---: | ---: | ---: | ---: |
-| Vargas Isolation Forest | 72.69% | 70.37% | 154/216 | 56/216 |
-| Fernandes Local Outlier Factor | 87.04% | 85.65% | **198/216** | 38/216 |
-| Screened cross-sensor detector | **87.50%** | **87.04%** | 180/216 | **18/216** |
+| [Vargas et al.](https://doi.org/10.1016/j.petrol.2019.106223): Isolation Forest | 72.69% | 70.37% | 154 | 56 |
+| [Fernandes et al.](https://doi.org/10.1007/s13202-023-01710-6): Local Outlier Factor | 87.04% | 85.65% | **198** | 38 |
+| This project: screened cross-sensor detector | **87.50%** | **87.04%** | 180 | **18** |
 
-The percentages are accuracy, equivalent here to the benchmark's mean micro-F1. On the published fit, my detector made 64 more correct decisions than Vargas and two more than Fernandes. Compared with Fernandes, it raised 20 fewer false alarms but caught 18 fewer fault windows.
+\* Counts use the published fit: 216 fault windows and 216 normal windows. Accuracy equals the benchmark's mean micro-F1 here.
 
-## What I Did
+- **Vargas:** Isolation Forest led the six classifiers in the original benchmark. The new detector made **64 more correct calls**, catching **26 more fault windows** and raising **38 fewer false alarms**.
+- **Fernandes:** The replay matched the paper's **87.04%** for Local Outlier Factor. The new detector made **two more correct calls** and raised **20 fewer false alarms**, but caught **18 fewer fault windows**.
+- **Overlap check:** The published fit reused readings in 16 normal test windows. Refitting without shared readings kept the same accuracy ranking. All three detectors were still scored on the same 432 windows. This is not an independent test on new wells.
 
-1. **Reproduced both paper baselines.** I reran the pinned notebooks, matched the published results, and compared the detectors on the same labeled windows. Each fit uses nine healthy windows from its own recording.
-2. **Audited the split.** The published sampler reused readings in 16 normal test windows. I reran all three detectors with earlier, nonoverlapping fitting windows and kept the evaluation windows unchanged. The accuracy ranking held.
-3. **Compared what actually helped.** I tested reconstruction, neural forecasting, an ensemble, and the screened detector. In the final ablation, dropping the forecasting component cost seven correct decisions; swapping the ridge relationship component for PCA did not change aggregate accuracy.
+## Architecture Results
 
-This was a within-recording benchmark, and the real recordings informed detector development. The no-overlap results address shared readings, not independent generalization to new wells or continuous monitoring.
+| Model | Accuracy, published fit | Fault windows caught | False alarms |
+| --- | ---: | ---: | ---: |
+| PCA reconstruction | 66.44% | 211 | 140 |
+| Denoising autoencoder | 59.03% | 213 | 174 |
+| Stacked LSTM | 76.16% | 184 | 71 |
+| Causal Transformer | 72.45% | 147 | 50 |
+| Four-model ensemble, default cutoff | 62.96% | 212 | 156 |
+| Four-model ensemble, tuned cutoff | 81.02% | 139 | 5 |
+| **Screened cross-sensor detector** | **87.50%** | **180** | **18** |
 
-## Evidence And Reproduction
+The LSTM was the most accurate standalone neural model. Tuning the ensemble made it much less prone to false alarms, but it missed more faults. The final detector combines unusual sensor levels, disagreements between sensors, and next-reading forecast errors, with an extra check for borderline alarms. In the ablation, the forecast added **seven correct calls**; swapping the cross-sensor ridge component for PCA did not change overall accuracy.
 
-- [Full technical report](docs/3W_REPORT.pdf): matched benchmark results, model comparisons, revision history, calibration and timing studies, and the complete factorial ablation.
-- [Overlap audit](docs/validation/OVERLAP_AUDIT.md) and [per-window predictions](docs/validation/results/sampler_overlap/predictions.csv): evidence for both fitting protocols.
-- [Final ablation data](docs/results/3w_final_flagship_ablation.json): counts for all 24 detector variants.
-- [Setup and reproduction](SETUP.md): clone this repository or use **Code > Download ZIP** on GitHub. Run [`reproduce.bat`](reproduce.bat) on Windows with a CUDA-capable NVIDIA GPU to refit the models and check against the saved results.
-
-This was an individual project by Ammar Nadeem. I directed the research, set the evaluation criteria, and interpreted the results. See [attribution](ATTRIBUTION.md) for published work, software, and AI assistance.
-
-The original course presentation is preserved in the [archive](archive/README.md).
+[Full technical report](docs/3W_REPORT.pdf) | [Per-window predictions](docs/validation/results/sampler_overlap/predictions.csv) | [Reproduction](SETUP.md) | [Attribution](ATTRIBUTION.md)
