@@ -1,0 +1,353 @@
+\section{Cohorts, replay, and overlap details}
+\label{app:replay}
+The 3W archive and notebooks are pinned by revision and SHA-256 in the
+\evidence{data/3w_source.json}{Vargas manifest} and
+\evidence{models/3w_fernandes_reference.json}{Fernandes manifest}.
+The input schema contains eight candidate sensor channels: \texttt{P-PDG},
+\texttt{P-TPT}, \texttt{T-TPT}, \texttt{P-MON-CKP}, \texttt{T-JUS-CKP},
+\texttt{P-JUS-CKGL}, \texttt{T-JUS-CKGL}, and \texttt{QGL}. Code 0 supplies
+healthy labels; fault-regime labels use the event code and transition labels
+use that code plus 100. The per-window binary comparison uses normal and fault,
+not six-way event classification. Both historical replays use the authors'
+notebook feature extraction, not simplified reimplementations of the published
+classifier. The Vargas replay checks the \texttt{tsfresh} feature calculators
+and 2,592 saved window decisions (432 each for six classifiers).
+
+\begin{table}[H]
+\centering
+\caption{Cohort composition from the saved real-window predictions and simulation manifest.
+Each recording contributes six normal and six fault evaluation windows.}
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+\toprule
+Code & Event type & Real recordings & Simulated recordings \\
+\midrule
+\CohortRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Vargas notebook reproduction over 36 recordings. Mean and sample SD
+are across recording-level micro-F1 scores.}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Classifier & Mean & Sample SD (pp) & Mismatched decisions \\
+\midrule
+\ReplayRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Vargas uses Python 3.6.8, scikit-learn 0.20.2, and \texttt{tsfresh} 0.12.0.
+The replay matches the notebook's means and standard deviations and reproduces
+its Friedman result ($p\approx1.45\times10^{-9}$) and Holm comparisons. Those
+tests describe the original six-classifier replay; they do not test the
+new detector. Fernandes uses Python 3.8.11 and scikit-learn 0.24.2 and matches
+the saved micro-F1 of each recording, including the mean of 87.04\% and a
+recording-level sample SD of 14.01 points. See the
+\evidence{docs/results/3w_benchmark2_legacy.json}{Vargas replay output} and
+\evidence{docs/results/3w_fernandes_lof_predictions.csv}{Fernandes decisions}.
+
+The overlap audit measured the intersection of fitting and test row indices
+within each recording before preprocessing. In one example, the first normal
+test window of \texttt{WELL-00011} shared observations from 11:12:35 through
+11:14:21 with its final fitting window. In the affected recordings the new
+fit starts are evenly spaced by integer index, and every replacement row is
+checked for a normal label and a position before the earliest test index.
+Refitting can change predictions even on windows that did not directly share
+a reading. The \evidence{docs/validation/OVERLAP_AUDIT.md}{audit} links the
+exact indices procedure, evidence, and both baseline notebooks.
+
+\section{Neural recipes, cutoff tuning, and timing}
+\label{app:training}
+PCA fits a subspace by SVD to flattened, standardized healthy readings and
+retains $\lfloor s/2\rfloor$ directions for $s$ usable sensors. The autoencoder
+uses a symmetric MLP of width 16, GELU activations, and a bottleneck of
+$\max(1,\lfloor s/2\rfloor)$; training inputs receive Gaussian noise of standard
+deviation 0.1. The two-layer LSTM uses hidden size 16. The Transformer has one
+encoder layer of width 16 with two attention heads, learned absolute positions,
+a feedforward width of 32, and a causal mask. Both forecasters use 10\% dropout
+and map the hidden state to the next-reading residual. All neural fits use Adam
+for 20 epochs, learning rate 0.003, weight decay $10^{-4}$, and seed 1. The
+autoencoder minibatches contain 128 readings; forecasting minibatches contain
+three windows. The \evidence{docs/results/3w_cuda_training.json}{CUDA run summary}
+records 108 neural fits with updated weights, three per real recording.
+
+For member $j$, let $e_j$ be window MSE and $m_j$ its maximum over healthy fitting
+windows, floored at $10^{-12}$. The ensemble score
+$s=\tfrac{1}{4}\sum_{j=1}^{4}\log(1+e_j/m_j)$ limits the influence of an extreme
+member score. Let $c_0$ be the largest healthy ensemble score. A window alarms
+when $s>\tau c_0$, with $\tau=1$ by default. Tuning enumerated all 3,197
+distinct alarm patterns from scalar cutoffs on 5,112 simulation evaluation
+windows (including the all-alarm case). Selection maximized accuracy, breaking
+ties with fewer false alarms. It chose $\tau=5.645794917$, with 4,699 correct
+decisions, 2,337 detections, and 194 false alarms, versus 3,197 correct, 2,491
+detections, and 1,850 false alarms at the default cutoff. Among cutoffs near
+the optimum, 5.530919 scores 4,692 correct (2,337 detected, 201 alarms) and
+5.658063 scores 4,692 correct (2,330 detected, 194 alarms).
+
+\begin{table}[H]
+\centering
+\caption{Frozen cutoff transfer. Default and tuned scores use the same fitted
+members within a protocol; only the cutoff differs.}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Protocol and cutoff & Correct & Accuracy & Faults caught & False alarms \\
+\midrule
+\EnsembleRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The \evidence{docs/validation/results/ensemble_overlap/raw_split_check.json}{raw split check}
+shows that fitting precedes evaluation for all 426 calibration and 36 real
+recordings under the separated protocol (296 simulation and 13 real fits moved),
+with no recordings shared across cohorts. The
+\evidence{docs/validation/results/ensemble_overlap/validation_policy.json}{frozen policy}
+and \evidence{docs/validation/results/ensemble_overlap/validation_scores.csv}{validation scores}
+identify the selected cutoff, its digest, and the sweep inputs.
+
+\begin{table}[H]
+\centering
+\caption{Recorded one-thread CPU prediction times. One warm-up and three measured
+calls per window; entries are medians of the 432 per-window medians.}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Detector & Median (ms) \\
+\midrule
+\TimingRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The timing host was an AMD Ryzen 7 5800X running Windows. Models for the
+project were fitted on a GeForce RTX 3060 using PyTorch 2.5.1 + CUDA 12.4;
+the old baselines use their CPU implementations. The timing harness compares
+each timed decision to the warm-up result and its saved benchmark decision.
+The \evidence{docs/results/3w_prediction_latency.json}{timing output} records exact versions.
+
+\section{Prototype and screen calibration}
+\label{app:calibration}
+The original prototype search compared $k=3$ and $k=9$ with Euclidean distance
+and $k=9$ with city-block distance; each residual weight was selected from
+0.05, 0.15, and 0.30. Score-ratio cutoffs spanned 0.80 through 3.00 in steps of
+0.05 and additionally 3.25, 3.50, 4, 5, and 6. The multiscale variant also
+considered the last 30 or 60 readings, mixed into the level view at 0.15 or
+0.30. The selection maximized recording-mean micro-F1 subject to its specified
+false-positive budget; ties favored lower false-positive rates and lower total
+residual weight. The selected full-window and short-window versions both used
+nine Euclidean neighbors and a base cutoff of 3.25. The
+\evidence{docs/results/3w_sensor_dynamics.json}{saved results} record the selected
+settings and real scores for each component comparison.
+
+The subsequent weight audit is a different experiment: it holds the earlier
+short-window reference, base cutoff, and distance rule fixed, disables the
+screen, and uses a budget of 225 false alarms across 2,556 healthy simulation
+windows. In the forecast sweep, PCA remains at 5\%; in the relationship sweep,
+forecasting remains at 15\%. When alternatives tie, the lower tested weight is
+preferred. The 5\% forecast setting exceeded the budget. Increasing forecast
+weight from 15\% to 30\% did not change the counts; at 15\% forecast, all three
+ridge weights yielded the same counts. Relative to the relationship-off
+setting, 5\% ridge avoided 25 false alarms without changing the fault count.
+These are simulation results about earlier short-window settings, not a proof
+that ridge explains the final real-window result. A separate 28-cell sensitivity
+grid uses final full-window settings with the screen enabled; it remains in the
+\evidence{docs/results/3w_relationship_weight_audit.json}{weight audit output}.
+
+\begin{table}[H]
+\centering
+\caption{Weight audit on 5,112 simulated windows with the screen off.}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Component varied & Weight & Correct & Faults caught & False alarms \\
+\midrule
+\WeightRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The temporal-change study compared three representations: block-median shifts,
+quantiles of the last 60 readings, and recent five-reading increments. It
+tested using the signal to rescue near-threshold clears, screen borderline
+alarms, or adjust the score by a clipped correction. Screening was the best of
+these variants by accuracy on the recorded original real windows: the frozen
+short-window rule made 376 correct decisions, screening made 377, score fusion
+376, and shift confirmation 375. The
+\evidence{docs/results/3w_borderline_alarm_screening.json}{screening experiments}
+include the changed decisions and simulation selection details.
+
+The final screen was checked on a 107-recording stratified subset of the same
+eligible simulation pool (seed 1; 1,284 scored windows). The grid crossed three
+log-band widths and three shift ratios. Candidates could not exceed the 50
+false alarms from the 0.025 / 1.25 reference; ties in accuracy were broken by
+fewer alarms, then narrower band, then lower ratio. The 0.025 / 1.50 and
+0.025 / 2.00 settings tied on counts; the lower ratio was selected. Its
+configuration digest was checked before evaluating the real cohort. The
+\evidence{docs/results/3w_main_validation.json}{screen calibration output}
+includes all simulation IDs and the selected and frozen real comparisons.
+
+\begin{table}[H]
+\centering
+\caption{Final screen recheck on the 107-recording simulation subset.}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Log-band width & Shift ratio & Correct & Faults caught & False alarms \\
+\midrule
+\ScreenRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Revision sequence and full ablation}
+\label{app:ablation}
+The full-window prototype used 30\% forecast and 5\% PCA relationship
+weight. The next revision added a last-30-reading level score and reduced
+the forecast weight to 15\%. That combined change added four fault detections
+and one false alarm. The screen then cleared one marginal false alarm in
+\texttt{WELL-00017}, on a normal window ending 191 seconds before annotated
+onset: the base ratio was 3.25043 but the shift ratio was only 0.87178, below
+the 1.25 confirmation threshold used then. Switching PCA to ridge at those
+settings preserved all 432 decisions. Subsequent component comparisons showed
+that lowering the forecast weight without the separate last-30 feature already
+raised the full-window model to 377 correct calls. The final revision removed
+the separate short-window score and raised the confirmation ratio after the
+simulation recheck. The model-development sequence reused the real cohort.
+
+\begin{table}[H]
+\centering
+\caption{Recorded development sequence using the published real-window fit.}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Detector revision & Correct & Accuracy & Faults caught & False alarms \\
+\midrule
+\RevisionRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{All 24 variants under the final-settings ablation. ``Recent'' is a
+separate last-30-reading level input. The final configuration is in bold.}
+\small
+\begin{tabularx}{\linewidth}{@{}lllXrrr@{}}
+\toprule
+Recent & Forecast & Relationship & Screen & Correct & Faults caught & False alarms \\
+\midrule
+\AblationRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The final grid is distinct from the earlier
+\evidence{docs/results/3w_flagship_ablation.json}{short-window ablation}, which
+tested the 1.25 confirmation rule on simulated and real windows and verified its
+own 432 reference predictions. The final grid verifies the 432 decisions of the
+frozen full-window detector instead. Both JSON outputs are available without
+the archived HTML explorer.
+
+\section{Error breakdowns}
+The rate table separates fault precision, recall, and F1 from micro-F1 across
+both labels. The latter is equivalent to accuracy here, not the F1 score of
+the fault class. All rates in this section are computed from pooled window
+counts. The screened detector has lower false-positive rates and higher
+precision than either published comparator in both protocols. LOF retains
+the highest recall; on the published fit it also has slightly higher fault F1
+than the screened detector despite lower accuracy. These differences help
+explain why the choice of a metric matters.
+
+\begin{table}[H]
+\centering
+\caption{Fault-class metrics on matched windows at the reported operating points.
+FPR is the fraction of normal windows that raise an alarm.}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Detector & Precision & Recall & FPR & Fault F1 \\
+\midrule
+\RateRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Recorded predictions grouped by event code under the published fit.
+Each model cell is faults caught / false alarms (two counts, not a fraction).
+Normal windows within each event group are as numerous as fault windows.}
+\begin{tabularx}{\linewidth}{@{}lXrrrr@{}}
+\toprule
+Code & Recordings & Fault windows & Vargas & Fernandes & Screened \\
+\midrule
+\EventRows
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Event grouping is descriptive. Small groups and multiple recordings from the
+same well are reasons not to overinterpret a difference of a few windows.
+For the paired well bootstrap against Vargas, the analysis joins both models'
+recording-level scores before resampling;
+the original saved intervals are linked in the next section. Neither the
+event grouping nor the bootstrap substitutes for a new test cohort.
+
+\section{Reproducibility and evidence}
+The repository's \evidence{SETUP.md}{reproduction guide} describes the Windows
+launcher, pinned runtimes, dataset manifests, and how to rerun the experiments.
+The original runs separate three operations: historical notebook replays,
+CUDA fits of the project models, and single-thread CPU timing after fitting.
+An NVIDIA GPU is required for the CUDA fits. The table-generation step uses
+only the Python standard library and committed evidence, so it can be checked
+without training, original archives, or the browser explorer.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth}X@{}}
+\toprule
+Question & Evidence \\
+\midrule
+Do the baseline replays match? &
+  \evidence{docs/results/3w_benchmark2_legacy.json}{Vargas notebook comparison};
+  \evidence{docs/results/3w_fernandes_lof_predictions.csv}{Fernandes window decisions} \\
+Do matched results agree with labels? &
+  \evidence{docs/validation/results/sampler_overlap/predictions.csv}{Per-window CSV};
+  \evidence{docs/validation/results/sampler_overlap/summary.json}{confusion counts by fit} \\
+How was the final model chosen? &
+  \evidence{models/3w_main_model.json}{Frozen configuration};
+  \evidence{docs/results/3w_relationship_weight_audit.json}{weight audit};
+  \evidence{docs/results/3w_main_validation.json}{screen validation and paired well summaries} \\
+What changes if a component is removed? &
+  \evidence{docs/results/3w_final_flagship_ablation.json}{Final factorial grid};
+  \evidence{docs/results/3w_flagship_ablation.json}{earlier short-window factorial grid} \\
+Does the ensemble cutoff transfer? &
+  \evidence{docs/validation/results/ensemble_overlap/validation_policy.json}{Simulation selection};
+  \evidence{docs/validation/results/ensemble_overlap/test_summary.json}{real results} \\
+Can these tables be verified without GPU training? &
+  \evidence{src/scripts/reporting/build_report_tables.py}{Report table generator and checks};
+  \evidence{docs/report_tables.tex}{generated tables} \\
+\bottomrule
+\end{tabularx}
+
+\section*{Contributions and disclosure}
+This was an individual course project. I directed the research, chose the
+evaluation criteria, and interpreted the results. See the
+\evidence{ATTRIBUTION.md}{attribution statement} for the dataset, published
+notebooks, software, and AI assistance in implementation, testing, and writing.
+
+\begin{thebibliography}{9}
+\bibitem{vargas} R. E. V. Vargas et al.
+\newblock A realistic and public dataset with rare undesirable real events in oil wells.
+\newblock \emph{Journal of Petroleum Science and Engineering}, 181:106223, 2019.
+\newblock \href{https://doi.org/10.1016/j.petrol.2019.106223}{doi:10.1016/j.petrol.2019.106223}.
+
+\bibitem{dataset} R. E. V. Vargas.
+\newblock Dataset with rare undesirable real events in oil wells, version 1.
+\newblock Mendeley Data. \href{https://doi.org/10.17632/r7774rwc7v.1}{doi:10.17632/r7774rwc7v.1}.
+
+\bibitem{fernandes} W. Fernandes Jr., K. S. Komati, and K. A. S. Gazolli.
+\newblock Anomaly detection in oil-producing wells: a comparative study of one-class classifiers in a multivariate time series dataset.
+\newblock \emph{Journal of Petroleum Exploration and Production Technology}, 14:343--363, 2024.
+\newblock \href{https://doi.org/10.1007/s13202-023-01710-6}{doi:10.1007/s13202-023-01710-6}.
+
+\bibitem{fernandes-notebook} W. Fernandes Jr.
+\newblock Published real-instance notebook with feature extraction, revision \texttt{265efc5}.
+\newblock \href{https://github.com/wanderfernandesjunior/mestrado/tree/265efc54dd79a53677def8b32bd3959b494cc78c}{Pinned notebook repository}.
+\end{thebibliography}
