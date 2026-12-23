@@ -5,8 +5,8 @@ Phases, run in this order:
   calibrate    fit and score the 426 simulated recordings, select and freeze the cutoff multiplier
   evaluate     score the 432 real windows under both protocols with the frozen cutoff and save the four member refits
 
-AI assistance: OpenAI Codex drafted this study; Claude (Anthropic) merged its helpers into
-this file and added the split-check phase.
+AI assistance: OpenAI Codex drafted this study; another AI coding tool merged its helpers
+into this file and added the split-check phase.
 """
 
 import argparse
