@@ -1,0 +1,231 @@
+{
+  "flagship": {
+    "recent": false,
+    "forecast": true,
+    "relationship": "cross_sensor",
+    "screened": true
+  },
+  "variants": [
+    {
+      "recent": false,
+      "forecast": false,
+      "relationship": "none",
+      "screened": false,
+      "caught": 185,
+      "falseAlarms": 30,
+      "correct": 371
+    },
+    {
+      "recent": false,
+      "forecast": false,
+      "relationship": "none",
+      "screened": true,
+      "caught": 184,
+      "falseAlarms": 29,
+      "correct": 371
+    },
+    {
+      "recent": false,
+      "forecast": false,
+      "relationship": "pca",
+      "screened": false,
+      "caught": 185,
+      "falseAlarms": 30,
+      "correct": 371
+    },
+    {
+      "recent": false,
+      "forecast": false,
+      "relationship": "pca",
+      "screened": true,
+      "caught": 184,
+      "falseAlarms": 29,
+      "correct": 371
+    },
+    {
+      "recent": false,
+      "forecast": false,
+      "relationship": "cross_sensor",
+      "screened": false,
+      "caught": 185,
+      "falseAlarms": 30,
+      "correct": 371
+    },
+    {
+      "recent": false,
+      "forecast": false,
+      "relationship": "cross_sensor",
+      "screened": true,
+      "caught": 184,
+      "falseAlarms": 29,
+      "correct": 371
+    },
+    {
+      "recent": false,
+      "forecast": true,
+      "relationship": "none",
+      "screened": false,
+      "caught": 180,
+      "falseAlarms": 20,
+      "correct": 376
+    },
+    {
+      "recent": false,
+      "forecast": true,
+      "relationship": "none",
+      "screened": true,
+      "caught": 180,
+      "falseAlarms": 18,
+      "correct": 378
+    },
+    {
+      "recent": false,
+      "forecast": true,
+      "relationship": "pca",
+      "screened": false,
+      "caught": 180,
+      "falseAlarms": 19,
+      "correct": 377
+    },
+    {
+      "recent": false,
+      "forecast": true,
+      "relationship": "pca",
+      "screened": true,
+      "caught": 180,
+      "falseAlarms": 18,
+      "correct": 378
+    },
+    {
+      "recent": false,
+      "forecast": true,
+      "relationship": "cross_sensor",
+      "screened": false,
+      "caught": 180,
+      "falseAlarms": 19,
+      "correct": 377
+    },
+    {
+      "recent": false,
+      "forecast": true,
+      "relationship": "cross_sensor",
+      "screened": true,
+      "caught": 180,
+      "falseAlarms": 18,
+      "correct": 378
+    },
+    {
+      "recent": true,
+      "forecast": false,
+      "relationship": "none",
+      "screened": false,
+      "caught": 185,
+      "falseAlarms": 31,
+      "correct": 370
+    },
+    {
+      "recent": true,
+      "forecast": false,
+      "relationship": "none",
+      "screened": true,
+      "caught": 184,
+      "falseAlarms": 30,
+      "correct": 370
+    },
+    {
+      "recent": true,
+      "forecast": false,
+      "relationship": "pca",
+      "screened": false,
+      "caught": 185,
+      "falseAlarms": 31,
+      "correct": 370
+    },
+    {
+      "recent": true,
+      "forecast": false,
+      "relationship": "pca",
+      "screened": true,
+      "caught": 184,
+      "falseAlarms": 29,
+      "correct": 371
+    },
+    {
+      "recent": true,
+      "forecast": false,
+      "relationship": "cross_sensor",
+      "screened": false,
+      "caught": 185,
+      "falseAlarms": 31,
+      "correct": 370
+    },
+    {
+      "recent": true,
+      "forecast": false,
+      "relationship": "cross_sensor",
+      "screened": true,
+      "caught": 184,
+      "falseAlarms": 29,
+      "correct": 371
+    },
+    {
+      "recent": true,
+      "forecast": true,
+      "relationship": "none",
+      "screened": false,
+      "caught": 179,
+      "falseAlarms": 20,
+      "correct": 375
+    },
+    {
+      "recent": true,
+      "forecast": true,
+      "relationship": "none",
+      "screened": true,
+      "caught": 179,
+      "falseAlarms": 18,
+      "correct": 377
+    },
+    {
+      "recent": true,
+      "forecast": true,
+      "relationship": "pca",
+      "screened": false,
+      "caught": 179,
+      "falseAlarms": 19,
+      "correct": 376
+    },
+    {
+      "recent": true,
+      "forecast": true,
+      "relationship": "pca",
+      "screened": true,
+      "caught": 179,
+      "falseAlarms": 18,
+      "correct": 377
+    },
+    {
+      "recent": true,
+      "forecast": true,
+      "relationship": "cross_sensor",
+      "screened": false,
+      "caught": 179,
+      "falseAlarms": 19,
+      "correct": 376
+    },
+    {
+      "recent": true,
+      "forecast": true,
+      "relationship": "cross_sensor",
+      "screened": true,
+      "caught": 179,
+      "falseAlarms": 18,
+      "correct": 377
+    }
+  ],
+  "weights": {
+    "forecast": 0.15,
+    "relationship": 0.05,
+    "recent": 0.15
+  }
+}

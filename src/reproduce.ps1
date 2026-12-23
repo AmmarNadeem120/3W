@@ -1,6 +1,6 @@
 <#
-One-file reproduction: sets up what is missing, reruns the explorer and report experiments, refreshes the
-results in docs/, rebuilds the explorer data and opens docs/explorer/index.html.
+One-file reproduction: sets up what is missing, reruns the report experiments,
+and checks and refreshes the saved results in docs/.
 
 Run it by double-clicking reproduce.bat in the repository root, or from PowerShell:
 
@@ -13,7 +13,7 @@ Every experiment writes under runs/. Before refreshing docs/, the script compare
 output with the committed copy and prints REPRODUCED or DIFFERS for each file (timings and
 file digests excluded). The comparison is also saved in runs/reproduce.log.
 -Resume skips completed steps. -Retime refreshes the timings even with -Resume.
--NoOpen leaves the browser closed.
+-NoOpen is accepted for compatibility; this script no longer opens a browser.
 
 AI assistance: An AI coding tool wrote this pipeline from the project's documented commands.
 #>
@@ -108,7 +108,7 @@ function Get-BootstrapPython {
 
 # ---------------------------------------------------------------- setup (first run only)
 Say '== setup'
-$cudaRequired = 'Full reproduction requires an NVIDIA GPU and a driver compatible with CUDA 12.4. To view the saved results without CUDA, open docs/explorer/index.html.'
+$cudaRequired = 'Full reproduction requires an NVIDIA GPU and a driver compatible with CUDA 12.4. The report and saved evidence in docs/ can be read without CUDA.'
 if (-not (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { throw $cudaRequired }
 
 if (-not (Test-Path $Modern)) {
@@ -256,11 +256,8 @@ Step 'overlap: Fernandes' runs/3w-sampler-overlap/fernandes.csv $Fernandes @('sr
 Step 'overlap: flagship and comparison' @(
     'runs/3w-sampler-overlap/flagship.csv', 'runs/3w-sampler-overlap/summary.json', 'runs/3w-sampler-overlap/predictions.csv'
 ) $Modern @('-m', 'src.validation.flagship_overlap', $real, 'runs/3w-main-model-cuda/predictions_by_window.csv')
-# ---------------------------------------------------------------- results and explorer
+# ---------------------------------------------------------------- report evidence
 Say '== results'
-Step 'build explorer data' '' $Modern @('-m', 'src.scripts.reporting.build_demo', $real, '--output', 'runs/benchmark_data.js')
 Step 'compare with committed results' '' $Modern @('-m', 'src.scripts.reporting.publish_results', '--check') -Report
 Step 'refresh docs/ results' '' $Modern @('-m', 'src.scripts.reporting.publish_results')
-Copy-Item -LiteralPath 'runs/benchmark_data.js' -Destination 'docs/explorer/benchmark_data.js'
 Say "finished $(Get-Date)"
-if (-not $NoOpen) { Start-Process (Resolve-Path docs/explorer/index.html).Path }

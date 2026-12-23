@@ -16,9 +16,10 @@ interpreters into `external/`. It creates its own environment even on a Windows 
 with Python 3.14 or with no Python installed. The pinned PyTorch build provides a
 Windows wheel for Python 3.12. [Portable Python release](https://github.com/astral-sh/python-build-standalone/releases/tag/20260924) · [PyTorch CUDA wheel index](https://download.pytorch.org/whl/cu124/torch/)
 
-On a machine without CUDA, open [the benchmark explorer](docs/explorer/index.html)
-to review the saved predictions and timings. Full reproduction needs the GPU because
-it refits the project models. The launcher checks that PyTorch can use CUDA.
+Without CUDA, read the [technical report](docs/3W_REPORT.pdf) and inspect the
+[saved predictions](docs/validation/results/sampler_overlap/predictions.csv)
+and [timings](docs/results/3w_prediction_latency.json). Full reproduction needs
+CUDA because it refits the project models.
 
 ## One-Step Reproduction
 
@@ -45,47 +46,39 @@ powershell -ExecutionPolicy Bypass -File src/reproduce.ps1
    copies the Vargas notebook from the pinned revision, and downloads the historical STAC
    statistics module and the Fernandes notebook and published scores pinned in
    [`models/3w_fernandes_reference.json`](models/3w_fernandes_reference.json).
-4. Runs the experiments behind the explorer and report in dependency order. Each writes under `runs/`.
+4. Runs the report experiments in dependency order. Each writes under `runs/`.
 5. Compares every fresh output with the committed copy in `docs/` and prints
    `REPRODUCED` or `DIFFERS` for each file. Timings and file digests are excluded.
-6. Copies the fresh evidence into `docs/`, builds
-   [`docs/explorer/benchmark_data.js`](docs/explorer/benchmark_data.js) directly from the new runs, and
-   opens the explorer.
+6. Copies the fresh evidence into `docs/`. It does not build or open a browser viewer.
 
 Allow one to two hours for the first run. Local environments, raw recordings, and
 intermediate runs live in Git-ignored folders. The run log is `runs/reproduce.log`.
 Use `git diff docs` to see changes after the script refreshes the saved evidence. Add
-`-Resume` to continue after an interruption without repeating finished steps, or
-`-NoOpen` to skip opening the browser. If an environment already exists elsewhere, pass
+`-Resume` to continue after an interruption without repeating finished steps.
+If an environment already exists elsewhere, pass
 its interpreter with `-Modern`, `-Replay` or `-Fernandes`.
 
-| Step | Code | Committed result | Claims |
-| --- | --- | --- | --- |
-| Vargas replay | [`replay_vargas.py`](src/replays/replay_vargas.py) | [`3w_benchmark2_legacy.json`](docs/results/3w_benchmark2_legacy.json) | 1 |
-| Neural comparison and four-model log average | [`compare_architectures`](src/scripts/models/compare_architectures.py) | [`3w_benchmark2_comparison.json`](docs/results/3w_benchmark2_comparison.json) | 5, 6, 8, 14 |
-| Flagship | [`run_flagship`](src/scripts/models/run_flagship.py) | [`3w_main_validation.json`](docs/results/3w_main_validation.json) | 2, 4, 11 |
-| GPU training summary | [`summarize_cuda_training`](src/scripts/reporting/summarize_cuda_training.py) | [`3w_cuda_training.json`](docs/results/3w_cuda_training.json) | 15 |
-| Fernandes replay | [`replay_fernandes.py`](src/replays/replay_fernandes.py) | [`3w_fernandes_lof_predictions.csv`](docs/results/3w_fernandes_lof_predictions.csv) | 1 |
-| Revisions 0 and 1 | [`ridge_revisions levels`](src/scripts/studies/ridge_revisions.py) | [`3w_sensor_dynamics.json`](docs/results/3w_sensor_dynamics.json) | 9 |
-| Revision 2 (screen) | [`ridge_revisions screen`](src/scripts/studies/ridge_revisions.py) | [`3w_borderline_alarm_screening.json`](docs/results/3w_borderline_alarm_screening.json) | 9 |
-| Score-weight audit | [`ridge_weight_selection`](src/scripts/studies/ridge_weight_selection.py) | [`3w_relationship_weight_audit.json`](docs/results/3w_relationship_weight_audit.json) | Design rationale |
-| Screen grid and final model | [`flagship_screen_validation`](src/scripts/studies/flagship_screen_validation.py) | [`3w_main_validation.json`](docs/results/3w_main_validation.json) | 2, 9, 11 |
-| Factorial ablation | [`flagship_ablation`](src/scripts/studies/flagship_ablation.py) | [Earlier short-window results](docs/results/3w_flagship_ablation.json), [final flagship results](docs/explorer/index.html#ablation-study) | 13 |
-| Log-average ensemble cutoff tuning | [`ensemble_overlap`](src/validation/ensemble_overlap.py) | [`ensemble_overlap/`](docs/validation/results/ensemble_overlap) | 7 |
-| Single-window latency | [`prediction_latency`](src/scripts/studies/prediction_latency.py) | [`3w_prediction_latency.json`](docs/results/3w_prediction_latency.json) | 12 |
-| Train/test overlap audit | [Published refits](src/validation/audit_sampler_overlap.py), [ridge refit and combined summary](src/validation/flagship_overlap.py) | [`sampler_overlap/`](docs/validation/results/sampler_overlap) | 1, 2 |
-| Explorer data | [`build_demo`](src/scripts/reporting/build_demo.py) | [`benchmark_data.js`](docs/explorer/benchmark_data.js) | — |
+| Experiment | Code | Saved evidence |
+| --- | --- | --- |
+| Vargas replay | [`replay_vargas.py`](src/replays/replay_vargas.py) | [Reference results](docs/results/3w_benchmark2_legacy.json) |
+| Fernandes replay | [`replay_fernandes.py`](src/replays/replay_fernandes.py) | [LOF window decisions](docs/results/3w_fernandes_lof_predictions.csv) |
+| Screened detector | [`run_flagship`](src/scripts/models/run_flagship.py), [`flagship_screen_validation`](src/scripts/studies/flagship_screen_validation.py) | [Screen checks](docs/results/3w_main_validation.json), [settings](models/3w_main_model.json) |
+| Train/test overlap | [Published refits](src/validation/audit_sampler_overlap.py), [screened-detector refit](src/validation/flagship_overlap.py) | [Matched decisions and summary](docs/validation/results/sampler_overlap) |
+| Final ablation | [`flagship_ablation`](src/scripts/studies/flagship_ablation.py) | [24-variant grid](docs/results/3w_final_flagship_ablation.json) |
+| Score-weight audit | [`ridge_weight_selection`](src/scripts/studies/ridge_weight_selection.py) | [Weight trials](docs/results/3w_relationship_weight_audit.json) |
+| Neural comparison | [`compare_architectures`](src/scripts/models/compare_architectures.py) | [Reconstruction and forecasting results](docs/results/3w_benchmark2_comparison.json) |
+| Ensemble cutoff tuning | [`ensemble_overlap`](src/validation/ensemble_overlap.py) | [Calibration and real-window results](docs/validation/results/ensemble_overlap) |
+| Prediction timing | [`prediction_latency`](src/scripts/studies/prediction_latency.py) | [Single-window latency](docs/results/3w_prediction_latency.json) |
 
 ## Project Files
 
 | Folder | Contents |
 | --- | --- |
-| [`src/`](src) | [Detector implementation](src/oil_well_fault_detection/three_w), [experiment commands](src/scripts), [published notebook replays](src/replays), [overlap and cutoff validation](src/validation), and [Explorer interface](src/explorer). |
+| [`src/`](src) | [Detector implementation](src/oil_well_fault_detection/three_w), [experiment commands](src/scripts), [published notebook replays](src/replays), and [overlap and cutoff validation](src/validation). |
 | [`data/`](data) | Pinned source manifest and dataset extraction script. |
 | [`models/`](models) | Frozen configurations for the project detectors and the Fernandes replay. Models fit separately on each recording at run time. |
 | [`notebooks/`](notebooks) | Reserved for course notebooks. The launcher downloads the published notebooks at their pinned revisions. |
-| [`videos/`](videos) | Course video recordings, linked from the README. |
-| [`docs/`](docs) | Research report, saved results, window audit, and offline explorer. |
+| [`docs/`](docs) | Research report, saved results, and window audit. |
 
 ## Running One Step
 
@@ -103,17 +96,12 @@ have run once. The replay verifies both source checksums and checks every window
 decision, the six mean and standard-deviation pairs, and the Friedman and Holm tests
 against the saved notebook.
 
-## Benchmark Explorer
-
-Open [`docs/explorer/index.html`](docs/explorer/index.html) in a browser. It runs offline
-from `benchmark_data.js` and needs no Python.
-
 ## Reproduce Inference Timing
 
 After a successful run, refresh the timing study with:
 
 ```powershell
-.\reproduce.bat -Resume -Retime -NoOpen
+.\reproduce.bat -Resume -Retime
 ```
 
 This reruns the two published replay timings and refits the project models on CUDA
@@ -122,7 +110,7 @@ CPU thread. Each window contains 180 readings. The harness runs one warm-up pred
 and takes the median of three timed predictions. The table reports the median of
 those 432 window medians for each model. Each timed decision is checked against the
 warm-up and the benchmark decision. The log-average ensemble uses its
-simulation-selected cutoff, as it does in the explorer.
+simulation-selected cutoff.
 
 The timer covers standardization, feature extraction, scoring, and the alarm decision.
 It starts after the recording is loaded, the window is sliced, and the model is fitted.

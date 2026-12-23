@@ -35,9 +35,9 @@ algorithm and alarm rule, and the project detectors’ settings.
 
 False alarms rise for every detector once the overlap is gone, which is what the overlap
 would predict. Among the three main detectors, ridge still makes the most correct decisions
-and raises the fewest false alarms, and Fernandes still catches the most faults. The Claim 7 cutoff study
-uses these overlap-free fits throughout. The explorer's **Fitting protocol** selector
-switches every model between the two setups.
+and raises the fewest false alarms, and Fernandes still catches the most faults.
+The [ensemble cutoff study](results/ensemble_overlap/raw_split_check.json) uses
+overlap-free fits for cutoff selection and reports both protocols on the real windows.
 
 ## Evidence and reproduction
 
