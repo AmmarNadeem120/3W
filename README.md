@@ -1,37 +1,30 @@
 # 3W Oil-Well Fault Detection
 
-Can we improve on the published 3W Benchmark 2 results by building and comparing different machine learning models for oil-well fault detection? I reproduced Vargas Isolation Forest and Fernandes Local Outlier Factor and compared my detectors with both on the same 432 labeled windows from real recordings.
+I reproduced two published Petrobras 3W Benchmark 2 baselines and developed a screened cross-sensor detector that had the **highest measured accuracy under both fitting protocols**. All comparisons score the same **432 labeled windows from 36 real recordings**.
 
-## What it Does
+## Results
 
-The project compares PCA and autoencoder reconstruction, LSTM and Transformer forecasting, their four-model log-average ensemble, and a screened cross-sensor ridge detector. Each learns normal behavior from nine healthy windows per recording and scores three-minute windows for faults. The explorer compares their decisions with the published baselines, replays individual recordings, and shows how design choices affected the ridge detector.
-
-## Quick Start
-
-Open [the benchmark explorer](docs/explorer/index.html) from a local checkout. Choose a project model, a published model, and a fitting protocol, then click **Run evaluation**. Both protocols score the same 432 real windows. The explorer works offline.
-
-To regenerate the results, extract the GitLab ZIP and double-click [`reproduce.bat`](reproduce.bat) on a Windows PC with a CUDA-capable NVIDIA GPU. The launcher downloads its Python runtimes, sets up the environments, runs the experiments, and opens the explorer. [Setup](SETUP.md)
-
-## Video Links
-
-- [Demo (4:56)](videos/Demo.mp4)
-- [Technical walkthrough (9:53)](videos/Technical%20walkthrough.mp4)
-
-## Evaluation
-
-These detectors scored the same 432 windows from 36 real recordings using the published fitting windows. Mean micro-F1 equals the proportion of correct decisions on this benchmark.
-
-| Detector | Mean micro-F1 | Fault precision | Fault recall | False-positive rate |
+| Detector | Published fit | Fit without overlap | Fault windows caught (published fit) | False alarms (published fit) |
 | --- | ---: | ---: | ---: | ---: |
-| Vargas Isolation Forest | 72.69% | 73.33% | 71.30% | 25.93% |
-| Fernandes Local Outlier Factor | 87.04% | 83.90% | **91.67%** | 17.59% |
-| Four-model log-average ensemble | 81.02% | **96.53%** | 64.35% | **2.31%** |
-| Cross-sensor ridge | **87.50%** | 90.91% | 83.33% | 8.33% |
+| Vargas Isolation Forest | 72.69% | 70.37% | 154/216 | 56/216 |
+| Fernandes Local Outlier Factor | 87.04% | 85.65% | **198/216** | 38/216 |
+| Screened cross-sensor detector | **87.50%** | **87.04%** | 180/216 | **18/216** |
 
-Ridge caught 180 fault windows and raised 18 false alarms. It improved both counts against Vargas. Fernandes caught 198 fault windows and raised 38 false alarms, so ridge traded some detections for fewer false alarms. The published sampler reused readings in 16 normal test windows. After moving the affected fitting windows earlier and keeping all 432 test windows, ridge scored 87.04%, Fernandes 85.65%, and Vargas 70.37%. [Research report](docs/3W_REPORT.pdf) · [Overlap audit](docs/validation/OVERLAP_AUDIT.md)
+The percentages are accuracy, equivalent here to the benchmark's mean micro-F1. On the published fit, my detector made 64 more correct decisions than Vargas and two more than Fernandes. Compared with Fernandes, it raised 20 fewer false alarms but caught 18 fewer fault windows.
 
-The ensemble cutoff was selected on simulations. With earlier fitting windows to remove overlap, the tuned log-average ensemble scored 80.09%, caught 139 fault windows, and raised nine false alarms. The flagship revisions and ablation show which changes helped on the benchmark. [Explorer experiments](docs/explorer/index.html#evidence)
+## What I Did
 
-## Individual Contributions
+1. **Reproduced both paper baselines.** I reran the pinned notebooks, matched the published results, and compared the detectors on the same labeled windows. Each fit uses nine healthy windows from its own recording.
+2. **Audited the split.** The published sampler reused readings in 16 normal test windows. I reran all three detectors with earlier, nonoverlapping fitting windows and kept the evaluation windows unchanged. The accuracy ranking held.
+3. **Compared what actually helped.** I tested reconstruction, neural forecasting, an ensemble, and the screened detector. In the final ablation, dropping the forecasting component cost seven correct decisions; swapping the ridge relationship component for PCA did not change aggregate accuracy.
 
-I, Ammar Nadeem, completed this project individually. I directed the research, set the evaluation criteria, and decided which experiments and conclusions to include. The attribution document credits the published work, software, and AI assistance. [Attribution](ATTRIBUTION.md)
+This was a within-recording benchmark, and the real recordings informed detector development. The no-overlap results address shared readings, not independent generalization to new wells or continuous monitoring.
+
+## Evidence And Reproduction
+
+- [Technical report](docs/3W_REPORT.pdf): methods, baseline replays, and ablations.
+- [Overlap audit](docs/validation/OVERLAP_AUDIT.md) and [per-window predictions](docs/validation/results/sampler_overlap/predictions.csv): evidence for both fitting protocols.
+- [Setup and reproduction](SETUP.md): clone this repository or use **Code > Download ZIP** on GitHub. Run [`reproduce.bat`](reproduce.bat) on Windows with a CUDA-capable NVIDIA GPU to refit the models and check against the saved results.
+- [Offline explorer](docs/explorer/index.html) and [technical walkthrough](videos/Technical%20walkthrough.mp4): optional ways to inspect the results. To use the explorer, open the HTML file from a local checkout.
+
+This was an individual project by Ammar Nadeem. I directed the research, set the evaluation criteria, and interpreted the results. See [attribution](ATTRIBUTION.md) for published work, software, and AI assistance.
