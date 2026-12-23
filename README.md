@@ -24,7 +24,9 @@ This was a within-recording benchmark, and the real recordings informed detector
 
 - [Technical report](docs/3W_REPORT.pdf): methods, baseline replays, and ablations.
 - [Overlap audit](docs/validation/OVERLAP_AUDIT.md) and [per-window predictions](docs/validation/results/sampler_overlap/predictions.csv): evidence for both fitting protocols.
+- [Final ablation data](docs/results/3w_final_flagship_ablation.json): counts for all 24 detector variants.
 - [Setup and reproduction](SETUP.md): clone this repository or use **Code > Download ZIP** on GitHub. Run [`reproduce.bat`](reproduce.bat) on Windows with a CUDA-capable NVIDIA GPU to refit the models and check against the saved results.
-- [Offline explorer](docs/explorer/index.html) and [technical walkthrough](videos/Technical%20walkthrough.mp4): optional ways to inspect the results. To use the explorer, open the HTML file from a local checkout.
 
 This was an individual project by Ammar Nadeem. I directed the research, set the evaluation criteria, and interpreted the results. See [attribution](ATTRIBUTION.md) for published work, software, and AI assistance.
+
+The original course presentation is preserved in the [archive](archive/README.md).

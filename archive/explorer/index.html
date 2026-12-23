@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Evaluate 3W oil-well fault detectors against labeled test windows.">
   <title>3W Oil-Well Fault Detection · Benchmark Explorer</title>
-  <link rel="stylesheet" href="../../src/explorer/style.css">
+  <link rel="stylesheet" href="style.css">
   <script src="benchmark_data.js" defer></script>
-  <script src="../../src/explorer/explorer.js" defer></script>
+  <script src="explorer.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>3W Fault Detection</a>
-      <a class="report-link" href="../3W_REPORT.pdf">Research report</a>
+      <a class="report-link" href="../../docs/3W_REPORT.pdf">Research report</a>
     </div>
   </header>
   <main class="shell">
@@ -43,7 +43,7 @@
       <h2 id="architecture-title">Model architecture</h2>
       <dl><div><dt>What it learns</dt><dd id="architecture-fit"></dd></div>
           <div><dt>What triggers an alarm</dt><dd id="architecture-alarm"></dd></div>
-          <div class="full-row" id="train-test-overlap"><dt id="protocol-title">How it was fit and tested</dt><dd><span id="protocol-fit"></span> <a href="../validation/OVERLAP_AUDIT.md">Overlap audit</a></dd></div></dl>
+          <div class="full-row" id="train-test-overlap"><dt id="protocol-title">How it was fit and tested</dt><dd><span id="protocol-fit"></span> <a href="../../docs/validation/OVERLAP_AUDIT.md">Overlap audit</a></dd></div></dl>
     </section>
 
     <section class="results" aria-labelledby="results-title">
@@ -144,7 +144,7 @@
           <tbody id="ensemble-grid"></tbody>
         </table></div>
         <p id="ensemble-tradeoff"></p>
-        <p class="source-links"><a href="../validation/results/ensemble_overlap/validation_policy.json">Selected cutoff and settings</a> · <a href="../validation/results/ensemble_overlap/validation_scores.csv">Validation scores</a> · <a href="../validation/results/ensemble_overlap/test_summary.json">Real test results</a> · <a href="../../src/validation/ensemble_overlap.py">Evaluation code</a></p>
+        <p class="source-links"><a href="../../docs/validation/results/ensemble_overlap/validation_policy.json">Selected cutoff and settings</a> · <a href="../../docs/validation/results/ensemble_overlap/validation_scores.csv">Validation scores</a> · <a href="../../docs/validation/results/ensemble_overlap/test_summary.json">Real test results</a> · <a href="../../src/validation/ensemble_overlap.py">Evaluation code</a></p>
       </article>
       <article class="panel" id="iterations" aria-labelledby="iterations-title">
         <h3 id="iterations-title">Claim 9 · Flagship model iterations</h3>
@@ -170,7 +170,7 @@
           <div><dt>Changed</dt><dd>Removed the recent score, returning its 12% to full-window levels, and raised the shift requirement to 1.50 after checking it on simulations. Final mix: 80% full-window levels, 5% ridge, 15% forecast.</dd></div>
           <div><dt>Result</dt><dd>180 faults caught and 18 false alarms. Overall, five more faults caught than the starting model with no added false alarms.</dd></div>
         </dl>
-        <p class="source-links"><a href="../results/3w_sensor_dynamics.json">Starting model and revision 1</a> · <a href="../results/3w_borderline_alarm_screening.json">Revision 2 screen</a> · <a href="../results/3w_main_validation.json">Final screen check</a> · <a href="#ablation-study">Ablation study</a></p>
+        <p class="source-links"><a href="../../docs/results/3w_sensor_dynamics.json">Starting model and revision 1</a> · <a href="../../docs/results/3w_borderline_alarm_screening.json">Revision 2 screen</a> · <a href="../../docs/results/3w_main_validation.json">Final screen check</a> · <a href="#ablation-study">Ablation study</a></p>
       </article>
       <article class="panel" id="prediction-latency"><h3>Claim 12 · How long does scoring take?</h3>
         <p>Each request starts with one 180-reading sensor window in memory and ends with an alarm or clear decision. Timing includes standardization and feature extraction. Reading files, cutting windows and fitting models happen before the timer starts.</p>
@@ -244,7 +244,7 @@
           <div class="table-wrap"><table class="weight-sweep" id="relationship-sweep"><caption>Relationship branch, with the forecast fixed at 15%</caption></table></div>
           <p><strong>Relationship: 5% ridge.</strong> <span id="relationship-verdict"></span></p>
         </details>
-        <p class="source-links"><a href="../../src/scripts/studies/flagship_ablation.py">Factorial ablation code</a> · <a href="../../src/scripts/reporting/build_demo.py">Final-settings comparisons</a></p>
+        <p class="source-links"><a href="../../src/scripts/studies/flagship_ablation.py">Factorial ablation code</a> · <a href="../../docs/results/3w_final_flagship_ablation.json">Final-settings comparisons</a></p>
       </article>
     </section>
     <section id="glossary" class="reading-view" hidden aria-labelledby="glossary-title">

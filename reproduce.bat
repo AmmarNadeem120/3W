@@ -1,5 +1,5 @@
 @echo off
-rem Regenerate the benchmark results and open the explorer. See SETUP.md.
+rem Regenerate the benchmark report's saved evidence. See SETUP.md.
 cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -File "src\reproduce.ps1" %*
 set "reproduce_exit=%ERRORLEVEL%"

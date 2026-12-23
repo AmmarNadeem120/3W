@@ -34,6 +34,7 @@ SNAPSHOTS = {
     RESULTS / "3w_borderline_alarm_screening.json": {"temporal_changes": "3w-sensor-change/summary.json"},
     RESULTS / "3w_relationship_weight_audit.json": "3w-weight-audit/weight_audit.json",
     RESULTS / "3w_flagship_ablation.json": "3w-flagship-ablation/summary.json",
+    RESULTS / "3w_final_flagship_ablation.json": "3w-flagship-ablation/final.json",
     RESULTS / "3w_prediction_latency.json": "3w-prediction-latency.json",
     **{VALIDATION / "ensemble_overlap" / name: f"3w-claim-7/{name}" for name in (
         "raw_split_check.json", "validation_policy.json", "validation_scores.csv",
