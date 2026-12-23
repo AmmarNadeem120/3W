@@ -5,7 +5,7 @@ src/reproduce.ps1 writes under runs/. Without --check this script refreshes thos
 With --check it compares each fresh output with the saved copy and reports any difference,
 ignoring timing measurements and file digests.
 
-AI assistance: Claude (Anthropic) wrote this script.
+AI assistance: An AI coding tool wrote this script.
 """
 
 from __future__ import annotations
