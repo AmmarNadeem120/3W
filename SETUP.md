@@ -22,7 +22,7 @@ it refits the project models. The launcher checks that PyTorch can use CUDA.
 
 ## One-Step Reproduction
 
-Download the source ZIP from GitLab, extract it, and double-click
+On GitHub, choose **Code > Download ZIP**, extract it, and double-click
 [`reproduce.bat`](reproduce.bat) in the extracted folder. From PowerShell you can also run:
 
 ```powershell
