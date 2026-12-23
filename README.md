@@ -14,7 +14,12 @@ I reproduced two published baselines for Petrobras 3W Benchmark 2 and built a fa
 
 - **Vargas:** Isolation Forest led the six classifiers in the original benchmark. The new detector made **64 more correct calls**, catching **26 more fault windows** and raising **38 fewer false alarms**.
 - **Fernandes:** The replay matched the paper's **87.04%** for Local Outlier Factor. The new detector made **two more correct calls** and raised **20 fewer false alarms**, but caught **18 fewer fault windows**.
-- **Overlap check:** The published fit reused readings in 16 normal test windows. Refitting without shared readings kept the same accuracy ranking. All three detectors were still scored on the same 432 windows. This is not an independent test on new wells.
+
+## Results Without Overlap
+
+The [overlap audit](docs/validation/OVERLAP_AUDIT.md) found that **16 of 216 normal test windows**, across 13 recordings, shared sensor readings with fitting windows. No fault windows overlapped. I moved the affected fitting windows earlier and refit all three detectors, keeping the same 432 test windows and alarm settings.
+
+**Our detector still had the highest accuracy: 87.04%, vs. 85.65% for Fernandes and 70.37% for Vargas.** It made **6 more correct calls than Fernandes and 72 more than Vargas**. Compared with Fernandes, it raised 19 fewer false alarms but caught 13 fewer fault windows. This tests whether the result holds without shared readings, not whether it generalizes to new wells.
 
 ## Architecture Results
 
